@@ -182,8 +182,12 @@ function hint(){
  save();scene()
 }
 // The break was filmed in the island's own light: twenty frames, what lies behind the paper and what lies in front of it.
-const FILM=['img/crack-b.webp','img/crack-f.webp'],reel=[];
-function film9(){if(!reel.length)for(const s of FILM){const i=new Image();i.src=s;reel.push(i)}root.querySelectorAll('.film').forEach((e,i)=>e.style.backgroundImage='url('+FILM[i%2]+')')}
+// It is fetched as soon as the island is seen and then kept, so a slow line never leaves the paper without its cookie. What failed is asked for again.
+const FILM=['img/crack-b.webp','img/crack-f.webp'],reel=[];let reel9=null;
+const load9=()=>reel9??=Promise.all(FILM.map(async(s,i)=>{if(!reel[i]){const r=await fetch(s);if(!r.ok)throw Error(s);const m=new Image();m.src=URL.createObjectURL(await r.blob());await m.decode();reel[i]=m}})).then(()=>{film9();return true},()=>{reel9=null;return false}),
+// Ready to be shown at this very moment. A line that stays silent is not waited for longer than this.
+ready9=async()=>{const t0=performance.now();while(performance.now()-t0<8000){if(await Promise.race([load9(),new Promise(f=>setTimeout(f,8000-(performance.now()-t0)))])){await Promise.all(reel.map(m=>m.decode().catch(()=>{})));return true}await new Promise(f=>setTimeout(f,500))}return false};
+function film9(){if(!reel[0]||!reel[1])return void load9();root.querySelectorAll('.film').forEach((e,i)=>e.style.backgroundImage='url('+reel[i%2].src+')')}
 function roll9(){const l=[...root.querySelectorAll('.film')],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now(),step=t=>{const f=calm?19:Math.min(19,Math.max(0,Math.floor((t-t0)/36)));for(const e of l)e.style.backgroundPosition=(f%5)*25+'% '+Math.floor(f/5)*100/3+'%';if(f<19&&l[0]?.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)}
 // A cookie already opened, just as it was left: broken, with its paper out and the words on it.
 const laid=c=>'<div class="crk open laid"><i class="film"></i><span class="slot"><span class="slip'+(c.text.length>20?' s3':c.text.length>10?' s2':'')+'">'+(c.type==='쿠폰'?'<small>쿠폰</small>':'')+'<b>'+esc(c.text)+'</b></span></span><i class="film on"></i></div>';
@@ -191,7 +195,7 @@ const laid=c=>'<div class="crk open laid"><i class="film"></i><span class="slot"
 function crack(c){
  const gull=!c.id,cp=c.type==='쿠폰',t=gull?'들켰다, 끼룩!':c.text;
  card('<h2>'+(gull?'갈매기의 연습 쿠키':ga(c.from)+(c.how==='mail'?' 보낸 쿠키':' 숨긴 쿠키'))+'</h2><button class="crk'+(gull?' gu':'')+'" id="crk" aria-label="쿠키 열기">'+cookieArt+'<i class="film"></i><span class="slot"><span class="slip'+(t.length>20?' s3':t.length>10?' s2':'')+'">'+(cp?'<small>쿠폰</small>':'')+'<b>'+esc(t)+'</b></span></span><i class="film on"></i></button><button class="no" data-do="shut">나중에 열기</button>');
- film9();$('#crk').onclick=()=>{setTimeout(roll9,470);snap9(.47);$('#crk').classList.add('open');$('#crk').onclick=null;
+ film9();$('#crk').onclick=async()=>{const e=$('#crk');e.onclick=null;const ok=await ready9();if(!e.isConnected||$('#crk')!==e)return;e.classList.toggle('bare',!ok);film9();setTimeout(roll9,470);snap9(.47);e.classList.add('open');
   if(gull){foot9('<button class="go late" data-do="shut"'+(WALKS?'>산책 계속하기':'>계속 둘러보기')+'</button>');return}
   if(!c.opened){c.opened=now();save()}foot9(cp?'<button class="go late" data-do="want" data-id="'+c.id+'">쓸래</button><button class="no late" data-do="keep9">바구니에 넣기</button>':'<button class="go late" data-do="keep9">바구니에 넣기</button>');hud()}
 }
@@ -499,7 +503,7 @@ function boot(canvas){
  setInterval(()=>{if(A().tab()==='isle'&&!duel&&!Island.editing())scene()},60000);setTimeout(sync,400);setInterval(ring9,1500);return ok
 }
 // The island has just been shown, for the first time or after decorating.
-function enter(fresh){
+function enter(fresh){load9();
  const p=A().phone(),turned=p!==S.phone;S.phone=p;for(const a of document.querySelector('#play9').getAnimations())a.cancel();clearTimeout(coming);
  if(Island.editing()){hush();return void(G.dataset.view='deco')}
  if(sheet&&!duel)shut();if(duel)offPier();hiding=null;overview();if(fresh||turned){const hi=()=>{if(Walk.falling())return void(coming=setTimeout(hi,300));if(A().tab()==='isle'&&!sheet&&!duel&&!Island.editing()&&G.dataset.view==='map')greet()};coming=setTimeout(hi,turned?1500:fresh==='fall'?4000:1700)}
