@@ -119,7 +119,7 @@ detail=(c,calm)=>{
  (e?'<div class="jig em" style="--r:'+'.8'+'"><iframe src="'+esc(e)+'" title="인스타그램 게시물" scrolling="no" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>':c.reel?'<div class="jig"><header><img src="img/'+c.reel+'.webp" alt=""><div>'+esc(c.from)+'<small>인스타그램 릴스</small></div></header><button data-do="jopen" aria-label="릴스 보기"><img src="img/'+c.reel+'.webp" alt=""><svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button></div>':'')+
  (c.title?'<div class="jbig">'+esc(c.title)+'</div>':'')+(c.memo?'<p class="jmemo">'+esc(c.memo)+'</p>':'')+
  (web(c)?'<div class="jlk go"><i>'+(sign(c)||clip(19))+'</i><span>'+esc(web(c))+'</span><button class="pl9" data-do="jopen">열기</button></div>':'')+
- (c.by===mine()?'<button class="ok pri" data-do="jedit">'+(has({title:c.title||'',memo:c.memo||''})?'수정하기':'제목·메모 적기')+'</button>'+(J.items.filter(x=>x.by===mine()).length<2?'<button class="del gray no1" data-do="jonly">지우기</button>':'<button class="del" data-do="jask">지우기</button>')+'':''),calm);
+ (c.by===mine()?'<button class="ok pri" data-do="jedit">'+(has({title:c.title||'',memo:c.memo||''})?'수정하기':'제목·메모 적기')+'</button>'+'<button class="del" data-do="jask">지우기</button>'+'':''),calm);
 };
 document.addEventListener('scroll',e=>{const r=e.target;if(!r.classList?.contains('jrail')||r.closest('#pal2'))return;const i=Math.round(r.scrollLeft/r.clientWidth),n=r.children.length;r.parentNode.querySelectorAll('u').forEach((u,k)=>u.classList.toggle('on',k===i));r.parentNode.querySelectorAll('button').forEach(b=>b.hidden=b.dataset.v==='1'?i>=n-1:i<=0)},true);
 
@@ -235,7 +235,6 @@ Object.assign(acts,{
  jsee(b){const c=find(b.dataset.id);if(c)detail(c)},jturn(b){const r=b.parentNode.querySelector('.jrail');r.scrollBy({left:+b.dataset.v*r.clientWidth,behavior:still?'auto':'smooth'})},
  jopen(){const c=find(open),u=c?.url&&link(c.url);if(!u)return tell9('예시 링크라서 열리지 않아요');window.open(u.href,'_blank','noopener')},
  jedit(){const c=find(open);if(c)pal.over(()=>form({...blank(),...c,url:c.url||(c.web||''),set:[...c.set||[]],photo:c.kind==='photo'}))},
- jonly(){tell9('하나뿐이라 아직 지울 수 없어요. 하나 더 담으면 지울 수 있어요')},
  jask(){pal.over(()=>sheet('<h2 id="palt">이 글을 지울까요?</h2><p style="margin-top:6px">'+esc(a.jo('과','와'))+' 함께 보던 화면에서도 사라져요.</p><button class="ok red" data-do="jdel">지우기</button><button class="del gray" data-do="shutpal">그대로 두기</button>'))},
  jdel(){J.items=J.items.filter(c=>c.id!==open);save();tidy();pal.away();list();toast('지웠어요')},
  async jupd(){const c=find(open),x=cur;if(!c||!x)return;if(!ready())return tell9('하나는 적어주세요');let set;try{set=await store(x.set)}catch{return tell9('사진을 저장하지 못했어요. 다시 눌러주세요')}

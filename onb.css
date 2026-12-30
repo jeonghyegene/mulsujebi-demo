@@ -68,7 +68,7 @@
 #phone:has(#isle.shut0:not([hidden])) #nav.b{translate:0 0}
 /* On a short phone the colours come before the calendar that shows them. */
 @media(max-height:700px){#onb .cal,#onb .fl0:has(#obname),#onb .fl0:has(#obname)+.hint{order:1}}
-.gb0 em{display:flex;gap:4px;font-style:normal}.rows .no1,#pal .sf>.no1{color:#7c8791!important}.rows .no1 small{display:block;margin-top:2px;font-size:14px;font-weight:500;color:#66707a}
+.gb0 em{display:flex;gap:4px;font-style:normal}
 /* The chosen colour comes in slowly, on the calendar and on the button. */
 @property --cam{syntax:"<color>";inherits:true;initial-value:#20b389}
 .cal i{position:relative;overflow:hidden}.cal .both{background:var(--me)!important}.cal .both::after{content:"";position:absolute;inset:0 0 0 50%;background:var(--you)}
