@@ -90,7 +90,7 @@
 .mo0 em{background:linear-gradient(45deg,#ffc94d 22%,#2fc79b 78%)}.mo0 q{position:absolute;inset:2px;border-radius:50%;border:1.2px solid #fff;background-repeat:no-repeat;background-origin:border-box;quotes:none}
 #onb.cv0 h1{margin:0;text-align:center;font-size:23px;line-height:34px;font-weight:680;letter-spacing:-.045em}.cv0 h1 span{display:block;opacity:0;transform:translateY(10px)}
 .go .mo0 i{animation:mo1 .42s calc(2s + var(--d)*.06s) cubic-bezier(.2,.8,.3,1) both}.go .mo0 .hx0{animation:none;opacity:1;transform:none;background:none}.go .mo0 u{animation:mo2 .42s calc(2.18s + var(--d)*.06s) cubic-bezier(.2,.8,.3,1) both}
-.go h1 span{animation:mo4 .5s .55s cubic-bezier(.2,.8,.2,1) both}
+.go h1 span{animation:mo4 .5s .55s cubic-bezier(.2,.8,.2,1) both}.go h1 span+span{animation-delay:2.2s}
 @keyframes mo1{to{opacity:1;transform:none}}@keyframes mo2{to{transform:none}}@keyframes mo4{to{opacity:1;transform:none}}
 /* Mine and yours come in from either side and lie over each other; a ring in both colours closes round them. All is measured by the width of the month. */
 .mo0{position:relative}.dx0{position:absolute;left:26%;top:50%;width:48%;aspect-ratio:1;margin-top:-24%;opacity:0}.dy0,.dx0 :is(.p1,.p2){position:absolute;inset:0}
