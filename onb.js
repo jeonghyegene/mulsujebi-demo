@@ -119,7 +119,9 @@ function resume(){
  let j=null;try{j=JSON.parse(localStorage.getItem(JOIN))}catch{}
  if(j?.at&&localStorage.getItem(OUT)){out=true;K='A';at='join';mail=j.mail||'';a.enter();return cover()}
  if(!j?.at){const c=/[?&]i=([A-Za-z0-9]{6})(&|$)/.exec(location.search)?.[1];begin(c?'B':'A');if(c){const r=run;setTimeout(()=>r===run&&filled(c),700)}return a.enter()}
- ({K,name,col,mail,invited,expired,linked,opened,dated}=j);learned=j.learned??!/^(me|tie|cut|pinch)$/.test(j.at);const S=a.S;
+ ({K,name,col,mail,invited,expired,linked,opened,dated}=j);
+ // The name given on signing up is mine on both phones.
+ if(name&&!a.S.flip&&(a.S.alt?.name??'자기')==='자기'){(a.S.alt??={}).name=name;a.save()}learned=j.learned??!/^(me|tie|cut|pinch)$/.test(j.at);const S=a.S;
  if(opened){at='main';dot();a.pearl9();let w=null;try{w=JSON.parse(localStorage.getItem(SEEN))}catch{}if(w?.home)return;if(w&&w.tab!=='log')a.show(w.tab);return a.enter()}
  // The made-up year of the pinching step may have been written down with the rest.
  if(j.since)S.since=j.since;S.photos=S.photos.filter(p=>!p.eg);shot=S.photos.some(p=>p.by==='me');OB.quiet=true;OB.solo=!linked;a.save();a.draw();dot();a.enter();
@@ -325,7 +327,7 @@ Object.assign(acts,{
  ob_skip(){const S=a.S;clearTimeout(due);invited=linked=opened=learned=dated=true;expired=live=false;at='main';OB.solo=false;a.NAME=HER;if(S.since>=plus(today(),-9))S.since=plus(today(),-484);S.fell=2;S.at3=Date.now();a.save();put9();try{localStorage.setItem(SEEN,JSON.stringify({tab:'isle',home:false}))}catch{}setTimeout(()=>location.reload(),350)},
  ob_back(){calm=K==='A';at==='me'?go(FLOW[K][0]):(run++,STEP[FLOW[K][0]]())},
  ob_col(b){if(b.getAttribute('aria-disabled'))return toast(HER+'가 이미 고른 색이에요');col=b.dataset.c;const c=a.S.col;c.me=col;if(clash)onb.querySelector('[data-do=ob_col2]').disabled=false;else if(K==='A')c.you=col==='#ffc94d'?'#ff8f7a':'#ffc94d';a.tint();onb.querySelectorAll('.cs0 button').forEach(x=>{const on=x===b;x.setAttribute('aria-checked',on);if(!x.getAttribute('aria-disabled'))x.innerHTML=on?icon('Check',22):''})},
- ob_me(b){if(K==='B')linked=true;OB.solo=!linked;a.save();hello(b)},ob_next(){tidy();if(at==='pinch'){learned=true;if(back1){back1=false;return go('main')}}next()},
+ ob_me(b){(a.S.alt??={}).name=nick();if(K==='B')linked=true;OB.solo=!linked;a.save();hello(b)},ob_next(){tidy();if(at==='pinch'){learned=true;if(back1){back1=false;return go('main')}}next()},
  ob_shoot:camera,
  ob_kakao(){sent0();pal.close();toast('데모라 카카오톡은 열리지 않아요');if(at==='ask')at='main';put9();accept()},
  async ob_copy(){sent0();let ok=true;try{await navigator.clipboard.writeText(URL0)}catch{ok=false}pal.close();toast(ok?'초대 링크를 복사했어요':'초대 링크를 만들었어요');if(at==='ask')at='main';put9();accept()},
