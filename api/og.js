@@ -40,8 +40,23 @@ number=u=>{let s=u.href;for(let i=0;i<2;i++)try{s=decodeURIComponent(s)}catch{br
 place=async(u,end)=>{for(let i=0;i<=HOPS&&u&&isNaver(u);i++){const n=number(u);if(n)return n;u=await hop(u.href,end)}return''},
 spot=html=>{const a=html.match(/"roadAddress"\s*:\s*"((?:[^"\\]|\\.)+)"/)||html.match(/"address"\s*:\s*"((?:[^"\\]|\\.)+)"/);let note='';if(a)try{note=plain(JSON.parse('"'+a[1]+'"')).slice(0,200)}catch{}
  return{title:title(html).replace(/\s*[:\-–|·]\s*(네이버.*|naver.*)$/i,'').trim(),note}};
+// A place on Google's map: the shared link leads to an address that itself holds the name and where it is. The page adds the picture Google gives for previews.
+const isGoogle=u=>/^(maps\.app\.goo\.gl|goo\.gl|g\.co|consent\.google\.[a-z.]+)$/.test(u.hostname)||/^maps\.google\.[a-z.]+$/.test(u.hostname)||/^(www\.)?google\.[a-z.]+$/.test(u.hostname)&&/^\/maps\b/.test(u.pathname),
+POINT=/^[-+\d.°'"NSEW\s,]+$/i,
+// "name, address"; a Korean address may also stand before or right after the name.
+apart=s=>{s=plain(s);if(!s||POINT.test(s)||/^place_id:/i.test(s))return null;const m=s.match(/^(.+?)(?:,\s+|\s+·\s+)(.+)$/);if(m&&!/^\d+(-\d+)?$/.test(m[1]))return{title:m[1].slice(0,120),note:m[2].slice(0,200)};
+ const k=s.match(/^((?:대한민국\s+)?\S+(?:도|시)\s.*?(?:로|길|동|리|가)\s?\d+(?:-\d+)?)\s+(.+)$/);return k?{title:k[2].slice(0,120),note:k[1].slice(0,200)}:{title:s.slice(0,120),note:''}},
+named=u=>{const m=u.pathname.match(/\/maps\/(?:place|search)\/([^/@]+)/);let s=u.searchParams.get('q')||u.searchParams.get('query')||'';if(m)try{s=decodeURIComponent(m[1].replace(/\+/g,' '))}catch{}return apart(s)},
+shown=(html,at)=>{const m=metasOf(html),i=image(html,at,m);return{...(apart(title(html,m).replace(/\s*[-–|]\s*google\s*(maps|지도)$/i,''))||{title:'',note:''}),image:/googleusercontent\.com|ggpht\.com|staticmap|streetview/i.test(i)?i:''}},
+google=async(u,end)=>{
+ for(let i=0;i<=HOPS&&u&&isGoogle(u);i++){
+  const on=/^consent\./.test(u.hostname)&&u.searchParams.get('continue')||u.searchParams.get('link');if(on){u=good(on);continue}
+  if(/^\/maps\b/.test(u.pathname)&&/google\./.test(u.hostname)){const n=named(u);let s={title:'',note:'',image:''};try{const p=await get(u.href,Math.min(end,Date.now()+5000));s=shown(text(p),p.url);const l=named(p.url);if(!n&&l)s={...s,title:l.title,note:l.note||s.note}}catch{}
+   return{title:n?.title||s.title,note:n?.note||s.note,image:s.image}}
+  u=await hop(u.href,end)}
+ return{title:'',image:''}};
 const look=async(t,end)=>{
- const u=good(t);if(isInsta(u)){const p=await post(u,end);return{title:'',image:'',...(p?{link:'https://www.instagram.com/'+p.kind+'/'+p.id+'/'}:{})}}
+ const u=good(t);if(isGoogle(u))return google(u,end);if(isInsta(u)){const p=await post(u,end);return{title:'',image:'',...(p?{link:'https://www.instagram.com/'+p.kind+'/'+p.id+'/'}:{})}}
  if(isNaver(u)){const n=await place(u,end);if(n)try{const page=await get('https://m.place.naver.com/place/'+n+'/home',end),html=text(page),s=spot(html);if(s.title)return{...s,image:image(html,page.url)}}catch{}}
  const ask=ASK.find(a=>a[0].test(u.hostname));if(ask)try{const d=JSON.parse(text(await get(ask[1]+encodeURIComponent(u.href),end,'data')));if(d.title)return{title:[...plain(String(d.title))].slice(0,120).join(''),image:String(d.thumbnail_url||'')}}catch{}
  if(u.hostname==='blog.naver.com')u.hostname='m.blog.naver.com';const page=await get(u.href,end),html=text(page);const name=title(html);
@@ -61,4 +76,4 @@ module.exports=async(req,res)=>{
   })(),new Promise((_,no)=>stop=setTimeout(()=>no(new Error('slow')),WAIT))])
  }catch{if(!res.headersSent)none()}finally{clearTimeout(stop)}
 };
-Object.assign(module.exports,{spot,number,place,post,title,image,text,open,good});
+Object.assign(module.exports,{named,apart,isGoogle,shown,spot,number,place,post,title,image,text,open,good});

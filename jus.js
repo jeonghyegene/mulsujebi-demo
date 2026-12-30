@@ -195,9 +195,9 @@ pal.addEventListener('mousedown',e=>{if(e.target.closest?.('[data-do=jpaste]'))e
 // Where a place is begins with the name of a province or a great city. It parts a name and an address that have run together.
 const WHERE=/^(.+?)\s*((?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|충청|전북|전남|전라|경북|경남|경상|제주)[가-힣]{0,6}\s+[가-힣\d]+(?:시|군|구|읍|면|동|로|길)(?:\s|$).*)$/,
 // The short address of a map holds no Korean, so whatever Korean follows it is not part of it.
-SHORT=/^(https?:\/\/(?:naver\.me|kko\.to|kko\.kakao\.com|maps\.app\.goo\.gl)\/[\w\-./?=&%]+)/i,
+SHORT=/^(https?:\/\/(?:naver\.me|kko\.to|kko\.kakao\.com|maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w\-./?=&%]+)/i,
 pick=t=>{let m=t.match(/https?:\/\/\S+/i)?.[0];m=m?.match(SHORT)?.[1]||m;return m?link(m):/\s/.test(t.trim())?null:link(t)},// What a map or a shop writes around the address it shares. A map gives the name of the place and then where it is; those are better than anything its page says.
-MAPS=/(^|\.)(naver\.me|map\.naver\.com|place\.naver\.com|kko\.to|kko\.kakao\.com|map\.kakao\.com|maps\.app\.goo\.gl)$/i,TAG=/^\[\s*(네이버\s*지도|네이버\s*플레이스|카카오\s*맵|카카오\s*지도|naver\s*map|kakao\s*map)\s*\]\s*/i,
+MAPS=/(^|\.)(naver\.me|map\.naver\.com|place\.naver\.com|kko\.to|kko\.kakao\.com|map\.kakao\.com|maps\.app\.goo\.gl|goo\.gl|maps\.google\.[a-z.]+)$/i,TAG=/^\[\s*(네이버\s*지도|네이버\s*플레이스|카카오\s*맵|카카오\s*지도|naver\s*map|kakao\s*map)\s*\]\s*/i,
 around=(t,u)=>{const l=t.replace(/https?:\/\/\S+/gi,m=>'\n'+(SHORT.test(m)?m.replace(SHORT,''):'')).split(/[\r\n]+/).map(s=>s.trim()).filter(Boolean),map=l.some(s=>TAG.test(s))||MAPS.test(u.hostname),w=l.map(s=>s.replace(TAG,'')).filter(s=>s&&!/^\[[^\]]*\]$/.test(s)),two=map&&w.length===1&&w[0].match(WHERE);if(two)w.splice(0,1,two[1],two[2]);return{map,first:(w[0]||'').slice(0,120),rest:w.slice(1).join('\n').slice(0,1000)}},
 setUrl=(t,loud)=>{const u=pick(t);if(!u){if(loud)tell9('복사한 링크가 없어요');return false}cur.url=u.href;delete cur.typed;nope=u.href;
  const w=around(t,u);cur.words=/https?:/i.test(t)?w.first:'';if(w.map&&cur.words){if(!cur.title.trim())cur.title=cur.ogt=w.first;if(!cur.memo.trim()&&w.rest)cur.memo=cur.ogm=w.rest}delete cur.real;
