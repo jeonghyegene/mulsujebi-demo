@@ -106,7 +106,7 @@ function begin(k){
  K=k;at=FLOW[k][0];col='#2fc79b';clash=dated=false;run++;tipping=0;seeing=learned=back1=false;part='';unlit();clearInterval(clock);OB.sent=OB.uncam=null;OB.dress=false;OB.quiet=true;Walk.veil({folk:[true,true],flag:true,t:0});tidy();pal.hard?.();
  linked=opened=live=expired=invited=shot=false;OB.solo=k==='A';
  const b=k==='B';lack=0;
- a.fresh0(b?past():[],{name:b?HER:'상대',since:b?plus(today(),-3):today(),col:{me:col,you:HERCOL},look:{me:{hat:-1,rock:1},you:b?{hat:-1,glasses:true}:{hat:-1,rock:1}},nm9:'혜광도',wy9:'함께한 지',sky:'day'});
+ a.fresh0(b?past():[],{name:b?HER:'상대',since:b?plus(today(),-3):today(),col:{me:col,you:HERCOL},look:{me:{hat:-1,rock:1},you:b?{hat:-1,glasses:true}:{hat:-1,rock:1}},nm9:b?'몽돌섬':'',wy9:'함께한 지',sky:'day'});
  jus.reset(b?HERS():[]);phone.classList.remove('obn','obi');dot();go(at)
 }
 // Which view was open is noted as the page goes away.
@@ -245,7 +245,7 @@ const URL0=location.origin+location.pathname+'?i=7K2Q9D',sent0=()=>{invited=true
 let due=0;const free=()=>!pal.open&&!$('#pal2').open&&!$('#day').open&&onb.hidden&&!$('#shot').classList.contains('on'),when=(ms,ok,f)=>{clearTimeout(due);due=setTimeout(function t(){if(!ok())return;if(!free()||document.hidden)return void(due=setTimeout(t,400));f()},ms)},
 accept=()=>when(3400,()=>K==='A'&&invited&&!expired&&!linked,()=>link1()),
 // Whoever is looking at the fog sees it lift; anyone elsewhere finds a dot on the menu instead.
-open9=()=>when(1900,()=>linked&&!opened&&!live&&a.tab==='isle',()=>OB.opening());
+open9=()=>when(650,()=>linked&&!opened&&!live&&a.tab==='isle',()=>OB.opening());
 // both: she had begun alone as well, so each day keeps what either of us put there.
 function link1(both=false){
  if(K!=='A'||linked)return;linked=true;if(both===true){a.S.col.you=HERCOL;a.tint();const l=past().filter(p=>p.d<today());a.S.photos.push(...l);if(l.length&&a.S.since>l[0].d)a.S.since=l[0].d;if(!(lack&2))jus.join(HERS().slice(0,2))}OB.solo=false;a.NAME=HER;a.save();unlit();at='main';put9();a.draw();jus.draw();if(a.tab==='isle')OB.fogged();dot();open9();
@@ -269,7 +269,8 @@ const tidy=()=>{for(const q of['.fogp','#isle>.fog','.tt0','.bn0','.fg0','.wl0']
 // The island itself, with its buttons and its menu put away.
 function isle0(v){off0();live=true;OB.quiet=true;a.S.at3=Date.now();a.S.fell=2;phone.classList.remove('obn');phone.classList.add('obi');$('#isle').classList.remove('shut0');$('.fogp')?.remove();a.deco=false;OB.dress=false;Walk.veil(v);if(a.tab!=='isle')a.show('isle');else a.isle()}
 function open1(){
- const r=run;tidy();isle0({folk:[true,true],flag:true,t:0});const i=$('#isle');i.insertAdjacentHTML('beforeend',FOG);const f=i.querySelector('.fog');const v=Walk.view,T=still?1:2700;v.zoom=.62;
+ // The word that they are joined stays up while the fog lifts, so nobody has to wait to read it.
+ const r=run,n=$('.bn0');tidy();if(n)phone.append(n);isle0({folk:[true,true],flag:true,t:0});const i=$('#isle');i.insertAdjacentHTML('beforeend',FOG);const f=i.querySelector('.fog');const v=Walk.view,T=still?1:2700;v.zoom=.62;
  setTimeout(()=>{if(r!==run)return;f.classList.add('go');const t0=performance.now(),z=now=>{if(r!==run)return;const u=Math.min(1,(now-t0)/T);v.zoom=.62+.62*(1-(1-u)**3);if(u<1)requestAnimationFrame(z);else{f.remove();ready1()}};requestAnimationFrame(z)},still?0:200)
 }
 const ready1=()=>{at='fog';cap(K==='A'?'둘의 섬을 만들어볼까요?':HER+'가 먼저 만든 섬이에요',K==='A'?'이름을 짓고 깃발을 고르면 섬이 열려요.':'이름과 깃발을 보고 내 돌멩이를 만나러 가요.',low('ob_main','나중에')+big('ob_plan',K==='A'?'섬 만들기':'우리 섬 보기'))};
