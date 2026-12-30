@@ -284,7 +284,7 @@ async function tips1(){
   // The light goes out so the walk to the cookie can be watched.
   if(!ok())return;Walk.goto(...P);for(let n=0;n<120&&a.soras<=had;n++){await wait(100);if(!ok())return}
  }
- await wait(1900);if(!ok())return;phone.classList.remove('tip1');await wait(250);
+ await wait(1400);if(!ok())return;phone.classList.remove('tip1');await wait(250);
  await step({n:2,ok:'다음',h:'모래쿠키로 꾸며보세요',p:'모은 쿠키로 섬과 내 돌멩이를<br>꾸밀 수 있어요.',spot:()=>mid($('#hud3 .dc9'),50)});if(!ok())return;await wait(350);
  await step({n:3,ok:'확인',h:'심심할 땐 같이 놀아요',p:'이 버튼이 보이는 곳을 누르면<br>둘이 놀 수 있어요.',spot:()=>mid(inner('#tag-basket'),44)});if(!ok())return;
  await wait(300);if(ok()){tipping=0;at='main';OB.quiet=false;put9()}

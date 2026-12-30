@@ -137,19 +137,13 @@ function walk(){
  if(!S.seen.walk){S.seen.walk=1;save();line('밀어서 걸어봐',2600)}
  const c=hunt();if(c?.hint>2)Walk.guide(c.spot)
 }
-function endWalk(){const t=trip;overview();gathered(t)}
-function gathered(t){
- if(!t?.n)return;const d=t.days[t.days.length-1],l=S.recs.filter(r=>r.d===d);
- const e=$('#sum');e.innerHTML='<button data-do="days" data-d="'+t.days.join()+'">'+(l.length>1?md(d)+', 우리가 주운 두 모래쿠키':md(d)+', '+(l[0].by===mine()?'내가':ga(l[0].by))+' 남긴 모래쿠키')+'<i>›</i></button>';on('#sum',1);clearTimeout(gathered.off);gathered.off=setTimeout(()=>on('#sum',0),14000)
-}
+function endWalk(){overview()}
 // ---------- Shells ----------
 function shellGot(key,at){
- const s=R.beach(S).find(s=>s.key===key);if(!s)return;if(!WALKS)trip??={n:0,days:[],row:0};let pair=null,n=0;for(const id of s.ids){const p=R.pick(S,id,mine(),now());if(p){n++;if(trip&&!trip.days.includes(p.rec.d))trip.days.push(p.rec.d);if(p.pair)pair=p.rec}}
+ const s=R.beach(S).find(s=>s.key===key);if(!s)return;if(!WALKS&&(!trip||performance.now()-trip.last>6000))trip={n:0,days:[],row:0,last:0};let pair=null,n=0;for(const id of s.ids){const p=R.pick(S,id,mine(),now());if(p){n++;if(trip&&!trip.days.includes(p.rec.d))trip.days.push(p.rec.d);if(p.pair)pair=p.rec}}
  if(!n)return;if(trip){trip.n+=n;trip.row=performance.now()-(trip.last||0)<6000?trip.row+1:0;trip.last=performance.now()}
  note(660*Math.pow(1.122,Math.min(12,trip?.row||0)),.22,.13);save();pop('+'+n,at);const e=$('#got');e.innerHTML=soraArt+(trip?.n||n);on('#got',1);clearTimeout(e.t);e.t=setTimeout(()=>on('#got',0),1800);
  if(pair)waves(at,pair.d);scene();
- // Without a walk to end, the sum comes once I have stood still for a moment.
- if(!WALKS){clearTimeout(gathered.t);const wait=()=>{if(Walk.going())return gathered.t=setTimeout(wait,500);const t=trip;trip=null;if(G.dataset.view==='map'&&!sheet)gathered(t)};gathered.t=setTimeout(wait,1100)}
 }
 function waves([x,y],d){for(const w of [0,1]){const e=document.createElement('i');e.className='wave';e.style.cssText='left:'+(x+(w?16:-16))+'px;top:'+(y+26)+'px;border-color:'+tint(w);G.append(e);e.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(1.5)',opacity:0}],{duration:1500,delay:w*160,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'}).onfinish=()=>e.remove()}note(988,.6,.09,'sine',.12)}
 function days(l){
@@ -371,7 +365,7 @@ function news(){
 const find=id=>S.cookies.find(c=>c.id===+id);
 const acts={
  walk(){there(walk)},endwalk(){endWalk()},hush(){hush()},shut(){shut()},hint(){hint()},bagopen(){bagOpen()},again(){shut();hush();A().again()},more(){more()},photo1(){shut();A().first()},
- days(b){on('#sum',0);hush();days(b.dataset.d.split(','))},stone(){pier()},letter(){letter()},wants(){for(const c of wanted())c.seenw=now();save();hud();over9(()=>basket('out'))},gift(){shut();S.cookies.push({id:S.nextId++,from:1-mine(),to:mine(),type:'쿠폰',text:['어깨 안마 10분','야식 한 번 쏘기','소원 하나 들어주기'][S.nextId%3],how:'mail',cond:'now',set:now(),open:now(),spot:null,found:null,opened:null,want:null,done:null,seen:[],hint:0});save();setTimeout(ring9,700)},bottle(){bottle()},act(){use()},
+ days(b){hush();days(b.dataset.d.split(','))},stone(){pier()},letter(){letter()},wants(){for(const c of wanted())c.seenw=now();save();hud();over9(()=>basket('out'))},gift(){shut();S.cookies.push({id:S.nextId++,from:1-mine(),to:mine(),type:'쿠폰',text:['어깨 안마 10분','야식 한 번 쏘기','소원 하나 들어주기'][S.nextId%3],how:'mail',cond:'now',set:now(),open:now(),spot:null,found:null,opened:null,want:null,done:null,seen:[],hint:0});save();setTimeout(ring9,700)},bottle(){bottle()},act(){use()},
  mtab(b){basket(b.dataset.v)},basket(){basket()},write(){write()},ty(b){draft.type=b.dataset.v;pressed(b);$('#ctx').placeholder=draft.type==='쿠폰'?'내일 아침은 내가 차릴게':'오늘 웃는 거 귀여웠어'},
  how(){if(!text9())return;there(choose)},mailnow(){if(!text9())return;draft.how='mail';S.cookies.push(cookieFrom());save();shut();toast(call(other())+'에게 알림을 보냈어요');scene()},
  log(){A().log()},dex(){A().dex()},flag(){A().theme()},home(){A().deco()},
