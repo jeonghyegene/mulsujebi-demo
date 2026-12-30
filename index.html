@@ -1498,7 +1498,7 @@ document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.
 let vk=null,vw=null,vk0=null;
 // Its photos are images drawn together with the day, for the same reason as on the cards.
 const pic5=(p,c,id)=>'<img class="'+c+'" alt="'+(c==='blr'?'':who(p)+'의 사진')+'" decoding="sync" draggable="false"'+(id?' data-id="'+p.id+'"':'')+' src="'+p.src+'">',
-vday=d=>'<div class="ttl">'+md(d)+'<small>'+nth(d)+'일째</small></div>'+(of(d).length>1?'<button class="r50 cutb" data-do="cut" data-k="'+d+'" aria-label="우리두컷으로 공유하기">'+icon('Share',21)+'</button>':'')+of(d).map(p=>'<div class="pic">'+(of(d).length>1?pic5(p,'mid',true):pic5(p,'blr')+pic5(p,'org',!!p.v))+tag(p,true,true)+'</div>').join(''),
+vday=d=>'<div class="ttl">'+md(d)+(OB.closed()?'':'<small>'+nth(d)+'일째</small>')+'</div>'+(of(d).length>1&&!OB.closed()?'<button class="r50 cutb" data-do="cut" data-k="'+d+'" aria-label="우리두컷으로 공유하기">'+icon('Share',21)+'</button>':'')+of(d).map(p=>'<div class="pic">'+(of(d).length>1?pic5(p,'mid',true):pic5(p,'blr')+pic5(p,'org',!!p.v))+tag(p,true,true)+'</div>').join(''),
 vnear=n=>{const a=days();return a[a.indexOf(vk)+n]||null};
 // Two photos share the screen. The chosen square is shown whole in the middle of its half, and what lies around it in the picture itself fills the rest.
 // Only where the picture has nothing more to give does it grow, by just as much as it takes to reach the edges.
@@ -1706,11 +1706,14 @@ setInterval(()=>Play.sync(),4000)}
 // The first day on which both have left a photo is told of, once: the two come together, and can be looked at.
 let two1=null;
 const pair1=()=>{const T=today(),both=k=>of(k).some(p=>p.by==='me')&&of(k).some(p=>p.by==='you');return!S.two1&&both(T)&&!days().some(k=>k!==T&&both(k))},
-duo1=f=>{if(!pair1())return false;S.two1=1;save();two1={f,see:false};const pic=b=>'<span class="pic" '+sq(of(today()).find(p=>p.by===b))+'></span>';
+// While the island is still closed nothing is made of it, then or later: the day we met is not known yet, and our two cuts carry it.
+duo1=f=>{if(!pair1())return false;S.two1=1;save();if(OB.closed())return false;two1={f,see:false};const pic=b=>'<span class="pic" '+sq(of(today()).find(p=>p.by===b))+'></span>';
  sheet('<h2 id="palt">우리의 첫 두 컷이 모였어요</h2><p style="margin-top:4px">오늘 하루가 두 사람의 사진으로 채워졌어요.</p><div class="two1" role="img" aria-label="나와 '+esc(NAME)+'의 오늘 사진">'+pic('me')+pic('you')+'</div><button class="ok pri" data-do="two1">오늘의 두 컷 보기</button>');return true};
-acts.two1=()=>{if(two1)two1.see=true;$('#pal').close();see(today());setTimeout(()=>$('#day').open&&!$('#pal').open&&OB.share?.(),still?0:900)};
+acts.two1=()=>{if(two1)two1.see=true;$('#pal').close();see(today())};
 {const end=()=>{const f=two1?.f;two1=null;f?.()};$('#pal').addEventListener('close',()=>setTimeout(()=>{if(two1&&!two1.see&&!$('#pal').open)end()},120));$('#day').addEventListener('close',()=>setTimeout(()=>two1?.see&&end(),120))}
-let calm1=0;setInterval(()=>{if(S.two1||!pair1()||tab!=='log'||cam||fly8||sentId||zm||pn8||gliding||flow9||hand||run||OB.early()||OB.busy||OB.lit?.()||document.hidden||!phone.classList.contains('in')||document.querySelector('dialog[open]')||$('#toast').classList.contains('on'))return void(calm1=0);if(++calm1>2)duo1()},600);
+// The first time a day with both our photos is looked at large, the way to pass it on is pointed out.
+let calm2=0;setInterval(()=>{if(S.tip2||OB.closed()||!$('#day').open||$('#pal').open||OB.lit?.()||document.hidden||!document.querySelector('#days>:not([inert]) .cutb'))return void(calm2=0);if(++calm2>2){S.tip2=1;save();OB.share()}},300);
+let calm1=0;setInterval(()=>{if(!S.two1&&OB.closed()&&pair1())duo1();if(S.two1||!pair1()||tab!=='log'||cam||fly8||sentId||zm||pn8||gliding||flow9||hand||run||OB.early()||OB.busy||OB.lit?.()||document.hidden||!phone.classList.contains('in')||document.querySelector('dialog[open]')||$('#toast').classList.contains('on'))return void(calm1=0);if(++calm1>2)duo1()},600);
 // Everything from the beginning: an empty diary, or one the partner has already used.
 const fresh0=(photos=[],o={})=>{clearTimeout(replyT);clearTimeout(sentT);fly8?.();if(zm)zm.end(true);window1?.finish();$('#pal').hard();if($('#day').open)$('#day').close();draft=null;shut();$('#shot').replaceChildren();sentId=null;ed3=null;deco=false;
  S={since:today(),quiet:'',photos,plans:[],old:1,e1:1,e3:1,look:{me:{hat:-1,rock:1},you:{hat:-1,rock:1}},col:{me:'#2fc79b',you:'#ffc94d'},shape:'v',fell:2,at3:Date.now(),read:today(),set3:0,...o};NAME=o.name||'상대';
