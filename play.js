@@ -6,9 +6,7 @@ let S;try{S=JSON.parse(localStorage[KEY]||'null')}catch{}
 const now=()=>Date.now()+(S?.skew||0),today=()=>A().today(),md=d=>+d.slice(5,7)+'월 '+(+d.slice(8))+'일';
 // The first time: the two latest days in our diary have left shells, a cookie is hidden and a challenge waits.
 function begin(){
- S=R.fresh(Date.now());const t=Date.now();for(const p of A().before().slice(-2))R.record(S,p.by,t,p.d);
- S.cookies.push({id:S.nextId++,from:1,to:0,type:'쿠폰',text:'크루아상 한 개 교환권',how:'isle',cond:'now',set:t-R.HOUR,open:t-R.HOUR,spot:'wood',found:null,opened:null,want:null,done:null,seen:[],hint:0});
- S.duel={id:S.nextId++,far:true,first:1,bet:'',th:[[],[5,7,3]],state:'sent'};save()
+ S=R.fresh(Date.now());save()
 }
 const save=()=>{try{localStorage[KEY]=JSON.stringify(S)}catch{}};
 
@@ -127,6 +125,7 @@ function overview(){
  Walk.mode('map');Walk.guide(null);trip=null;practice=null;view('map');Walk.room(112,112);line(null);on('#act',0);scene()
 }
 function greet(){
+ if(window.OB?.quiet)return;
  // Only my own pebble speaks, one thing at a time; what the other one did comes as a notice.
  if(BOTTLES&&S.bottles.some(b=>!b.opened))return say('우리 섬에 뭐가 떠내려왔어!');
  if(R.hidden(S,mine()))return say('어디서 고소한 냄새 안 나?<br>돌아다니면서 찾아보자',mine(),6500);
@@ -514,5 +513,7 @@ function enter(fresh){
 // Whether this day of this person has already left its pearl; and, for the demo's fresh start of a day, taking it back.
 const kept9=()=>{if(S)return S;try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
 const had=(d,by)=>!!kept9()?.recs?.some(r=>r.d===d&&r.by===by),forget=d=>{const s=kept9();if(!s?.recs)return;s.sora=Math.max(0,s.sora-s.recs.filter(r=>r.d===d&&r.got).length);s.recs=s.recs.filter(r=>r.d!==d);try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}if(S&&root&&A().tab()==='isle'){scene();hud()}};
-return{had,forget,boot,enter,scene,sync,news,note:t=>toast(t),say:a=>{if(root)acts[a]?.()},sound(v){if(v!==undefined){S.sound=v;save();if(v)note(880,.2)}return S.sound},busy:()=>G&&G.dataset.view!=='map'}
+// The onboarding starts the island anew, and gives everyone a first sand cookie, lying in plain sight.
+const renew=()=>{const on=S?.sound;begin();if(on!==undefined)S.sound=on;S.phone=0;save();if(root){shut();scene();hud()}},gift=()=>{const d=new Date(now()-864e5),r=R.record(S,mine(),now(),d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))?.rec;if(r){for(const q of S.recs)if(q!==r&&q.at===10)q.at=5;r.at=10;save();scene();hud()}return R.BEACH[10]};
+return{renew,gift,had,forget,boot,enter,scene,sync,news,note:t=>toast(t),say:a=>{if(root)acts[a]?.()},sound(v){if(v!==undefined){S.sound=v;save();if(v)note(880,.2)}return S.sound},busy:()=>G&&G.dataset.view!=='map'}
 })();

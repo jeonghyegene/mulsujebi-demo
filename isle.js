@@ -1150,6 +1150,8 @@ const HOME9=1.24;
 const cam={x:0,z:0,el:1,yaw:0,k:0,y:0},pad={x:0,z:0},view={px:0,pz:0,vx:0,vz:0,yaw:0,el:.98,zoom:HOME9,spin:0,tip:0,home:false},focus={x:0,z:0},room={top:90,bottom:110};
 // Two pebbles; the phone in hand decides which of them is 'me'.
 const folk=[0,1].map(i=>({i,x:i?PLAN.mate[0]:PLAN.start[0],z:i?PLAN.mate[1]:PLAN.start[1],vx:0,vz:0,a:0,step:0,hop:-1e4,joy:-1e4,path:[],moved:0}));
+// Before the island is opened its flag and its two pebbles are kept out of sight.
+const veil={folk:[false,false],flag:false,t:0};
 let me=folk[0],you=folk[1],mode='map',scene={shells:[],things:[]},spots9=[],bits=[],search=null,lift=null,birds=[],flights=[],aimer=null,rips=[],near=null,still=0,shake={},stroll=0,hop9=0;
 const lids=[performance.now()+1500,performance.now()+2700];
 function wink(i,ts){if(calm.matches||ts<lids[i])return 0;const u=(ts-lids[i])/237;if(u>=1){lids[i]=ts+2800+Math.random()*3300;return 0}return sin(PI*u)}
@@ -1281,13 +1283,13 @@ function cast(ts){
  for(const s of scene.shells){if(s.got===1)continue;const y=height(s.x,s.z);
   if(s.got===undefined)l.push([s.mesh,[s.x*U,y-.08+.015*sin(t*1.7+s.x),s.z*U],.4*sin(s.x*2.1),1+.03*sin(t*2.4+s.x),0]);
   else{const u=s.got,v=u*u;l.push([s.mesh,[mix(s.x,me.x,v)*U,mix(y,height(me.x,me.z)+.5,v)+1.1*sin(PI*u),mix(s.z,me.z,v)*U],u*7,1-.75*v,0])}}
- for(const o of scene.things){const b=o.poke?clamp((ts-o.poke)/700,0,1):1,j=b<1?sin(b*PI*3)*(1-b):0,nod=o.nod?.12*max(0,sin(t*5.2))*max(0,sin(t*1.1)):0;l.push([o.mesh,at(o.x,o.z,(o.y||0)+(o.jump&&b<1?.5*sin(PI*b):0)+nod*1.4),(o.id==='our'?-.12+.8*sin(cam.yaw):o.a||0)+(o.sway?o.sway*sin(t*1.3+o.x):0),(o.s||1),.2*j-nod])}
+ for(const o of scene.things){if(o.id==='our'&&veil.flag)continue;const pf=o.id==='our'&&veil.t?clamp((ts-veil.t)/420,0,1):1;if(pf<1){l.push([o.mesh,at(o.x,o.z,6*(1-pf*pf)),-.12,1,0]);continue}const b=o.poke?clamp((ts-o.poke)/700,0,1):1,j=b<1?sin(b*PI*3)*(1-b):0,nod=o.nod?.12*max(0,sin(t*5.2))*max(0,sin(t*1.1)):0;l.push([o.mesh,at(o.x,o.z,(o.y||0)+(o.jump&&b<1?.5*sin(PI*b):0)+nod*1.4),(o.id==='our'?-.12+.8*sin(cam.yaw):o.a||0)+(o.sway?o.sway*sin(t*1.3+o.x):0),(o.s||1),.2*j-nod])}
  for(const b of bits)l.push([b.kind,b.p,b.a,min(1,(b.life-b.t)*3),0]);
  for(const b of birds){if(b.guide)l.push(['gull',[b.p[0],height(b.p[0]/U,b.p[2]/U)+.05+(b.y||0)*(.9+.15*sin(t*9)),b.p[2]],b.a||0,1,0]);else{const u=(ts-b.t)/2300;l.push(['gull',[b.p[0]+u*u*4,b.p[1]+.9*sin(min(1,u*4)*PI/2)+u*u*7,b.p[2]-u*u*2],cam.yaw+u*2.4,min(1,u*9)*(1-max(0,u-.85)*6),0])}}
  for(const s of flights)if(s.p&&!(s.sunk&&ts-s.over>420))l.push(['disc',s.p,s.spin,1,0]);
  if(aimer!==null&&!flights.some(s=>s.who===aimer&&s.p))l.push(['disc',palm(folk[aimer]),t*2,1,0]);
  const hopOf=h=>.55*sin(PI*clamp((ts-h)/430,0,1));
- for(const o of [you,me]){
+ for(const o of [you,me]){if(veil.folk[o.i])continue;
   const mine=o===me,joy=ts-o.joy<2600?.4*abs(sin((ts-o.joy)*.009)):0,m=min(1,(o.moved||0)/2),s=abs(sin(o.step*1.55)),dig=mine&&search?abs(sin(ts*.016)):0,p=at(o.x,o.z,joy+.2*s*m+hopOf(o.hop)+.16*dig);
   if(mine&&lift){const u=(ts-lift.t)/1000;l.push([lift.mesh,[p[0],p[1]+mix(.5,1.0,1-Math.exp(-u*7)),p[2]],cam.yaw+(u<.8?(1-u/.8)**2*TAU:.14*sin(u*4)),min(1,u*5),0])}
   const drop=fall===null?[0,0,0]:plunge(ts,mine?0:1);p[1]+=drop[0];if(cheers){const b=max(0,ts-cheers.t-(mine?0:130))%2300/400,i=Math.floor(b);if(i<3)p[1]+=[.46,.32,.18][i]*sin(PI*(b-i))}
@@ -1324,6 +1326,7 @@ return {PLAN,U,free,open:open9,
  edit(e){if(!e!==!edit||!e?.wear!==!edit?.wear){view.zoom=e?1:HOME9;view.px=view.pz=view.vx=view.vz=0}edit=e},spin(v){spin9+=v},drop(wait,fn){fall=performance.now()+wait;thuds=0;thud=fn},falling:()=>fall!==null,greet(on,one){cheers=on?{t:performance.now(),once:one}:null},gl:()=>!!g,canvas:()=>can,size:()=>[W,H],
  seat(){view.px=view.pz=view.vx=view.vz=0;folk[0].x=PLAN.start[0];folk[0].z=PLAN.start[1];folk[1].x=PLAN.mate[0];folk[1].z=PLAN.mate[1];for(const o of folk){o.path=[];o.a=cam.yaw}focus.x=me.x;focus.z=me.z},solid:()=>solids,house:()=>HOUSE,tall:objectTall,wide9:radius,reach(x,z,r){return passes(x,z,r)},redraw(){dirty=true},
  near9(){view.zoom=HOME9},going:()=>me.path.length>0||me.moved>.05||!!search||!!lift,jump(){me.hop=performance.now()},
+ veil(v){Object.assign(veil,v)},plant(){veil.flag=false;veil.t=performance.now()},puff(){burst('chip',[PLAN.flag[0]*U,height(...PLAN.flag)+.3,PLAN.flag[1]*U],12,.8)},
  phone(i){me=folk[i];you=folk[1-i];near=null;focus.x=me.x;focus.z=me.z},
  push(x,z){pad.x=x;pad.z=z},mode(m){if(m===undefined)return mode;if(m==='walk'&&mode!=='walk'){focus.x=me.x;focus.z=me.z}if(m!==mode)view.zoom=m==='map'?HOME9:1;if(m!==mode)view.px=view.pz=view.vx=view.vz=0;mode=m;near=null;still=0;pad.x=pad.z=0;if(m!=='map')view.spin=0},room(t,b){room.top=t;room.bottom=b},
  scene(shells,things){const old=new Map(scene.shells.map(s=>[s.key,s]));scene.shells=shells.map(s=>old.get(s.key)?.got<1?old.get(s.key):{...s});const th=new Map(scene.things.map(o=>[o.id,o]));scene.things=things.map(o=>({...o,poke:th.get(o.id)?.poke}));grown.length=0;for(const o of things)if(o.r)grown.push([o.x,o.z,o.r]);grid9=null},

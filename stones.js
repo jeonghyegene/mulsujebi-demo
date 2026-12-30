@@ -31,9 +31,10 @@ rocks=[null,
  ['#B79BE3',P('#CFBAF0','M0 0H76C60 30 30 40 0 46Z')+L('#F3EBFD',2.6,'M-2 47C32 41 62 30 78 -2')+L('#E2D3F7',1.6,'M-2 57C38 50 72 36 90 -2')],
  ['#4377C6',L('#DCE9F8',2.4,'M22 -2C36 20 28 40 44 72C52 88 72 86 78 104',.85)+dots('#F2CB67',[[12,42,2.6],[62,12,2.6],[80,24,2.2],[90,52,2.6],[84,78,2.2],[18,76,2.6],[56,86,2.2],[44,10,1.8]])]
 ];
-let clips=0;
+// The outline that cuts a stone out of its pattern also lies once at the very top of the page. A copy inside a view that is put away cannot be used by the others.
+const outline=(key,d)=>{if(typeof document==='undefined'||document.getElementById(key))return;const s=document.createElement('div');s.setAttribute('aria-hidden','true');s.style.cssText='position:absolute;width:0;height:0;overflow:hidden';s.innerHTML='<svg width="0" height="0"><clipPath id="'+key+'"><path d="'+d+'"/></clipPath></svg>';document.body.prepend(s)};
 function carved(id,rock){
- const d=bodies[id].body.match(/ d="([^"]+)"/)[1],[x,y,w,h]=frames[id],[base,marks]=rocks[rock],key='rk'+ ++clips;
+ const d=bodies[id].body.match(/ d="([^"]+)"/)[1],[x,y,w,h]=frames[id],[base,marks]=rocks[rock],key='rk'+id;outline(key,d);
  return '<clipPath id="'+key+'"><path d="'+d+'"/></clipPath><g clip-path="url(#'+key+')"><rect width="100" height="100" fill="'+base+'"/><g transform="translate('+x+' '+y+') scale('+w/100+' '+h/100+')">'+marks+'</g></g>'
 }
 // Some hats stand behind the pebble, the rest are worn over it.
