@@ -11,7 +11,7 @@ let K='A',at='join',run=0,name='',col='#2fc79b',mail='',invited=false,expired=fa
 // A code only adds the moment of being joined. After that each step looks at what the other has left: something is shown, nothing is tried out by oneself.
 const FLOW={A:['join','me','cut','pinch','keep','ask','main'],B:['code','me','tie','cut','pinch','keep','ask']},ix=s=>FLOW[K].indexOf(s);
 // Where someone is, so that closing the page in the middle loses nothing. Before the mail is proven there is nothing worth keeping.
-const JOIN='isle.join.v1',put9=()=>{try{localStorage.setItem(JOIN,JSON.stringify({at,K,name,col,mail,invited,expired,linked,opened,dated,since:a.S.since}))}catch{}};
+const JOIN='isle.join.v1',put9=()=>{try{localStorage.setItem(JOIN,JSON.stringify({at,K,name,col,mail,invited,expired,linked,opened,dated,since:a.S.since}))}catch{}a.pearl9()};
 
 // ---------- Pages
 // n: how far along; back names what the corner does.
@@ -105,7 +105,7 @@ function resume(){
  let j=null;try{j=JSON.parse(localStorage.getItem(JOIN))}catch{}
  if(!j?.at){const c=/[?&]i=([A-Za-z0-9]{6})(&|$)/.exec(location.search)?.[1];begin(c?'B':'A');if(c){const r=run;setTimeout(()=>r===run&&filled(c),700)}return a.enter()}
  ({K,name,col,mail,invited,expired,linked,opened,dated}=j);const S=a.S;
- if(opened){at='main';dot();let w=null;try{w=JSON.parse(localStorage.getItem(SEEN))}catch{}if(w?.home)return;if(w&&w.tab!=='log')a.show(w.tab);return a.enter()}
+ if(opened){at='main';dot();a.pearl9();let w=null;try{w=JSON.parse(localStorage.getItem(SEEN))}catch{}if(w?.home)return;if(w&&w.tab!=='log')a.show(w.tab);return a.enter()}
  // The made-up year of the pinching step may have been written down with the rest.
  if(j.since)S.since=j.since;S.photos=S.photos.filter(p=>!p.eg);shot=S.photos.some(p=>p.by==='me');OB.quiet=true;OB.solo=!linked;a.save();a.draw();dot();a.enter();
  const s=j.at==='plan'?'fog':j.at;
@@ -246,6 +246,8 @@ const dot=()=>{$('#nav [data-t=isle]').classList.toggle('new0',linked&&!opened);
 // ---------- The island before both are here: only its outline, through the fog
 const FOG='<div class="fog" aria-hidden="true">'+'<i></i>'.repeat(6)+'</div>';
 OB.closed=()=>!live&&!opened;
+// While the first steps are being shown, nothing else asks to be looked at. After them a cookie shows on the menu, also before the island opens.
+OB.early=()=>at!=='main';
 OB.opening=()=>{if(!linked||opened||live)return false;go('fog');return true};
 OB.fogged=()=>{$('.fogp')?.remove();const e=document.createElement('div');e.className='fogp';e.innerHTML='<div class="im"></div>'+FOG+'<div class="tx"><h2>'+(linked?'둘의 섬을 열어볼까요?':'둘의 섬, 곧 열려요')+'</h2><p>'+(linked?HER+'와 연결됐어요.<br>이제 둘만의 섬을 만들 수 있어요.':expired?'보낸 초대의 기간이 지났어요.<br>새 링크를 만들어 다시 보내주세요.':invited?'초대를 보냈어요. 상대가 수락하면<br>둘만의 섬을 만들 수 있어요.':'상대가 초대를 수락하면<br>둘만의 섬을 만들 수 있어요.')+'</p><div class="iv0">'+(linked?big('ob_open','둘의 섬 열기'):big('ob_inv0',expired?'새 초대 링크 만들기':invited?'초대 다시 보내기':'상대방 초대하기')+txt('ob_code2','받은 초대 코드 넣기'))+'</div></div>';$('#isle').append(e)};
 // The last step ends once the invitation is on its way; closing the sheet comes back here.

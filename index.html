@@ -11,7 +11,7 @@ try{let j=null;try{j=JSON.parse(localStorage.getItem('isle.join.v1'))}catch{}if(
 // On its own address the page saves pictures through the browser.
 if(!window.claude)window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}};
 // What the app asks of the first steps. onb.js fills these in; once they are done, all of it stays out of the way.
-window.OB={quiet:false,dress:false,solo:false,busy:false,closed:()=>false};
+window.OB={quiet:false,dress:false,solo:false,busy:false,closed:()=>false,early:()=>false};
 </script>
 <style>
 /* White and grey stay quiet. Only photos, my green and the partner's yellow carry colour. */
@@ -676,7 +676,7 @@ const soft=()=>{if(same0)return;const c=$('#cards'),was=gone9;gone9=null;if(was&
  c.classList.remove('in');void c.offsetWidth;c.classList.add('in')};
 
 // A sent photo leaves a sand cookie on the beach. A line says so, and the island on the menu carries a small one until I go and look.
-const pearl9=on=>{if(on!==undefined){const w=S.prl9??=[0,0];if(on)w[0]=w[1]=1;else w[S.flip?1:0]=0;save()}const b=$('#nav [data-t=isle]'),v=!!S.prl9?.[S.flip?1:0]&&tab!=='isle'&&!OB.closed();b.classList.toggle('prl9',v);b.setAttribute('aria-label',v?'둘의 섬, 새 모래쿠키가 왔어요':'둘의 섬')};
+const pearl9=on=>{if(on!==undefined){const w=S.prl9??=[0,0];if(on)w[0]=w[1]=1;else w[S.flip?1:0]=0;save()}const b=$('#nav [data-t=isle]'),v=!!S.prl9?.[S.flip?1:0]&&tab!=='isle'&&!OB.early();b.classList.toggle('prl9',v);b.setAttribute('aria-label',v?'둘의 섬, 새 모래쿠키가 왔어요':'둘의 섬')};
 // The photo of a card is an image, not a background: only an image can be told to be drawn together with the card, and Safari leaves a background blank for a moment each time it draws one anew.
 const im9=(p,sq9)=>{let c='';if(p.r&&sq9){const[w,h]=full1(p.r,p.z);c='inset:auto;object-fit:fill;width:'+w*100+'%;height:'+h*100+'%;left:'+(1-w)*p.x*100+'%;top:'+(1-h)*p.y*100+'%'}else if(p.r)c='object-position:'+(p.v?near7(p):p.x)*100+'% '+p.y*100+'%';return'<img class="im9" alt="" decoding="sync" draggable="false" src="'+p.src+'"'+(c?' style="'+c+'"':'')+'>'};
 // A heart for their photo. Mine shows the one it got beside its time.
@@ -1667,7 +1667,7 @@ setInterval(()=>Play.sync(),4000)}
 const fresh0=(photos=[],o={})=>{clearTimeout(replyT);clearTimeout(sentT);fly8?.();if(zm)zm.end(true);window1?.finish();$('#pal').hard();if($('#day').open)$('#day').close();draft=null;shut();$('#shot').replaceChildren();sentId=null;ed3=null;deco=false;
  S={since:today(),quiet:'',photos,plans:[],old:1,e1:1,e3:1,look:{me:{hat:-1,rock:1},you:{hat:-1,rock:1}},col:{me:'#2fc79b',you:'#ffc94d'},shape:'v',fell:2,at3:Date.now(),read:today(),set3:0,...o};NAME=o.name||'상대';
  Play.renew();faceUp();tint();navIcon();pearl9(false);mode='1';sel=anchor=today();acc=null;save();show('log');draw();$('#app').scrollTop=0;phone.classList.add('in');$('#home').inert=true;$('#app').inert=false};
-Onb({$,icon,esc,toast,tell9,sheet,acts,uid,today,plus,date,key,md,ymd,nth,img,still,phone,COLORS,SHAPES,LOGO,blend,tone,of,save,draw,show,shoot,shut,tint,faceUp,enter,theirs,name3,set9,isle9,stay9,thud3,open3,done3,isle,step8,begin8,fresh0,jo:(a,b)=>jo(a,b),jus,mut9,
+Onb({$,pearl9,icon,esc,toast,tell9,sheet,acts,uid,today,plus,date,key,md,ymd,nth,img,still,phone,COLORS,SHAPES,LOGO,blend,tone,of,save,draw,show,shoot,shut,tint,faceUp,enter,theirs,name3,set9,isle9,stay9,thud3,open3,done3,isle,step8,begin8,fresh0,jo:(a,b)=>jo(a,b),jus,mut9,
  get S(){return S},get zm(){return zm},get tab(){return tab},get mode(){return mode},set mode(v){mode=v},get soras(){return soras},get ed3(){return ed3},set deco(v){deco=v},set NAME(v){NAME=S.name=v},get NAME(){return NAME},today0(){mode='1';sel=anchor=today()},set sel(k){sel=k}});
 }
 // Letters the next screens need come in once the first one has settled.
