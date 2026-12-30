@@ -594,7 +594,11 @@ plans=()=>S.plans??=[{id:'p1',d:plus(today(),4),t:'서로의 단골집 소개하
  first5=(a,b)=>rank(a)<rank(b)?-1:rank(a)>rank(b)?1:plans().indexOf(b)-plans().indexOf(a),last=p=>p.k==='plan'&&p.e>p.d?p.e:p.d,trip=k=>plans().filter(p=>p.k==='plan'&&p.e>p.d&&p.d<=k&&k<=p.e).sort((a,b)=>a.d<b.d?-1:1)[0],dates=k=>plans().filter(p=>p.k==='plan'&&p.d<=k&&k<=last(p)).sort(first5);
 // Circles use small copies of the photos: a full-size one has to be decoded each time it is drawn, which shows as a flicker.
 const thumbs={},whole0=[],
-mini=src=>{if(thumbs[src]!==undefined||src.startsWith('idb:'))return;thumbs[src]='';const i=new Image();whole0.push(i);i.onload=()=>{const k=Math.min(1,240/Math.min(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);try{thumbs[src]=c.toDataURL('image/jpeg',.82)}catch{}};i.src=src};
+mini=(src,n=0)=>{if(!n&&thumbs[src]!==undefined||src.startsWith('idb:'))return;thumbs[src]='';const i=new Image(),again=()=>{if(n<4)setTimeout(()=>mini(src,n+1),500*2**n)};whole0.push(i);
+ // A phone may say that a picture is there before it can be drawn, and an empty drawing would be kept as a black one. So it is unpacked first, and a drawing with nothing in it is made again.
+ i.onload=async()=>{try{await i.decode?.()}catch{}const k=Math.min(1,240/Math.min(i.width,i.height)),c=document.createElement('canvas'),x=c.getContext('2d');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);x.drawImage(i,0,0,c.width,c.height);
+  try{if([.2,.5,.8].every(q=>!x.getImageData(Math.floor(c.width*q),Math.floor(c.height*q),1,1).data[3]))return again();thumbs[src]=c.toDataURL('image/jpeg',.82);if(n)draw()}catch{}};
+ i.onerror=again;i.src=n&&src.startsWith('img/')?src+'?t='+n:src};
 function circle(k){
  const l=of(k),T=today(),n=+k.slice(8),m=mark(k),pl=dates(k).length,tr=trip(k),one=dates(k).some(p=>last(p)===p.d),dot=mode==='m',c='c'+(k===T?' t':'')+(k>T?' f':'')+(l.length?' r':m?' hb':'')+(dot&&l.length?' dot '+tone(l):l.length?' st s-'+tone(l):'');
  return'<button class="'+c+(tr?' tp9':'')+'" data-do="pick" data-k="'+k+'" aria-pressed="'+(k===sel)+'" aria-label="'+md(k)+(l.length?', 사진 있음':'')+(m?', '+esc(m):'')+(pl?', 약속 있음':'')+'">'+(tr?'<i class="bnd'+(tr.d===k?' s':dot&&(date(k).getDay()===0||n===1)?' l':'')+(tr.e===k?' e':dot&&(date(k).getDay()===6||plus(k,1).slice(8)==='01')?' r1':'')+'"></i>':'')+(l.length&&!dot?'<span class="half">'+l.slice(0,2).sort((a,b)=>(b.by===(S.flip?'you':'me'))-(a.by===(S.flip?'you':'me'))).map(p=>'<span class="pic" '+sq({...p,src:thumbs[p.src]||p.src})+'></span>').join('')+'</span>':'')+(l.length?'':'<b>'+n+'</b>')+(m&&l.length?'<span class="hm">'+icon('Heart',11)+'</span>':'')+(one?'<span class="pd"></span>':'')+'</button>'
@@ -1276,8 +1280,8 @@ function sail(to,from){
  if(fly)duo3(X,Y,z,from);else $('.duo3')?.remove();
  m.onfinish=()=>{if(window1===m)window1=null;m.cancel();hold&&hold.cancel();app.style.transition=app.style.visibility=isle1.style.zIndex='';body.style.pointerEvents='';const b=tab==='isle';page0();if(b){app.scrollTop=0;app.style.overflow='hidden'}isle1.hidden=!b;sailing3=false;if(G3){b?nav3():rest3()}}
 }
-// Drawn behind the island, the log still has to be measured, so it is laid out for a moment without being seen.
-const draw=()=>{const h=body.hidden;body.hidden=false;top();cards();body.hidden=h;$('#add').classList.toggle('off',noadd())};
+// Drawn behind the island or the things kept together, the log still has to be measured, so it is laid out alone for a moment without being seen. Beside another page it would be given no room.
+const draw=()=>{const h=body.hidden,j=$('#jus'),g=j.hidden,a=$('#app'),y=a.scrollTop;if(h){j.hidden=true;body.hidden=false}top();cards();if(h){body.hidden=true;j.hidden=g;a.scrollTop=y}$('#add').classList.toggle('off',noadd())};
 
 // Step 1 fills the screen with the camera. A sample view stands in where a live one is not allowed.
 let draft=null;
@@ -1459,6 +1463,8 @@ document.addEventListener('touchend',e=>{
  const p=edge;edge=null;if(!p)return;if(!p.dir)return(p.q.closest('button,[data-do]')||p.q).click();
  if(p.dir===2&&p.sc&&performance.now()-p.at<60){let v=p.v*16;const go=()=>{if(Math.abs(v)<.4||edge)return;p.sc.scrollTop+=v;v*=.95;requestAnimationFrame(go)};go()}
 });
+// A picture that did not come through is asked for again, a few times and ever later, instead of leaving its dark ground.
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.isConnected)return;const s=i.getAttribute('src')||'',n=+(i.dataset.try||0);if(!s.startsWith('img/')||n>3)return;i.dataset.try=n+1;setTimeout(()=>{if(i.isConnected)i.src=s.split('?')[0]+'?t='+(n+1)},500*2**n)},true);
 // The day viewer draws the day itself with its two neighbours beside it, so it never has to scroll to a place.
 let vk=null,vw=null,vk0=null;
 // Its photos are images drawn together with the day, for the same reason as on the cards.
@@ -1470,11 +1476,13 @@ vnear=n=>{const a=days();return a[a.indexOf(vk)+n]||null};
 const shape5={},lay5=(e,w,h,x,y)=>{const c='inset:auto;object-fit:fill;width:'+w+'px;height:'+h+'px;left:'+x+'px;top:'+y+'px';if(e.s9!==c)e.style.cssText=e.s9=c},mids=()=>{document.querySelectorAll('#days .org[data-id]').forEach(e=>{const p=S.photos.find(p=>p.id===e.dataset.id),W=e.parentNode.clientWidth,H=e.parentNode.clientHeight;if(!p||!W||!H)return;const h=Math.min(H,W/p.v),w=h*p.r;
   lay5(e,w,h,(W-w)*(w>W?near7(p):.5),(H-h)/2)});
  document.querySelectorAll('#days .mid').forEach(e=>{
- const p=S.photos.find(p=>p.id===e.dataset.id),W=e.parentNode.clientWidth,H=e.parentNode.clientHeight;if(!p||!W||!H)return;const r=p.r||shape5[p.src];
+ const p=S.photos.find(p=>p.id===e.dataset.id),W=e.parentNode.clientWidth,H=e.parentNode.clientHeight;if(!p||!W||!H)return;const r=p.r||(shape5[p.src]||=e.naturalWidth?e.naturalWidth/e.naturalHeight:0);
  if(!r){const i=new Image();i.onload=()=>{shape5[p.src]=i.width/i.height;mids()};i.src=p.src;return}
  const[w,h]=full1(r,p.r?p.z:1),z=Math.max(Math.min(W,H),W/w,H/h),at=(L,n,q)=>Math.min(0,Math.max(L-n*z,L/2-z/2+(1-n)*q*z));
  lay5(e,w*z,h*z,at(W,w,p.r?p.x:.5),at(H,h,p.r?p.y:.5))})};
 addEventListener('resize',()=>$('#day').open&&mids());
+// One that came late takes its size as soon as it is there.
+document.addEventListener('load',e=>{if(e.target.matches?.('#days .mid'))mids()},true);
 // A day already drawn stays as it is and only changes places.
 const turn5=(k,r=0)=>{vk=k;const e=$('#days'),old=[...e.children],l=[[vnear(-1),-1],[k,0],[vnear(1),1]];if(Math.abs(r)>e.clientWidth*.6)l.push(r>0?[vnear(-2),-2]:[vnear(2),2]);
  const on=l.filter(([d])=>d).map(([d,j])=>{const h=vday(d);let x=old.find(x=>x.k9===d&&x.h9===h);if(!x){x=document.createElement('div');x.innerHTML=h;x.k9=d;x.h9=h;e.append(x)}x.inert=!!j;x.style.left=j*100+'%';return x});for(const x of old)if(!on.includes(x))x.remove()};
