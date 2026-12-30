@@ -89,32 +89,6 @@
 .gr0,.pe0{position:absolute;inset:0}.pe0{width:390px;height:560px;overflow:visible;pointer-events:none;fill:#2fc79b;transition:fill .16s}.pe0.wh0{fill:#fff}.ey0{fill:#fff;transform-box:fill-box;transform-origin:center;transition:fill .16s}.wh0 .ey0{fill:#22363f}
 .gr0 i{position:absolute;width:92px;height:92px;margin:-46px;border-radius:46px;background:#f0f2f3;overflow:hidden;cursor:pointer}.gr0 u{position:absolute;inset:0;opacity:0}.gr0 img{position:absolute;top:0;height:100%;object-fit:cover;pointer-events:none}
 #onb.cv0 h1{position:absolute;left:28px;top:474px;margin:0;font-size:28px;line-height:40px;font-weight:740;letter-spacing:-.05em;white-space:nowrap}.cv0 h1 span{display:block;opacity:0}
-/* The other cover */
-#onb.cv1{--ink0:#2fc79b;background:#fff}#onb.cv1 header{display:none}#onb.cv1 main{align-items:center;justify-content:center;overflow:hidden;padding:18px 20px 8px;gap:0}
-#onb .mk0{position:relative;display:grid;justify-items:center;gap:3px;padding:4px 14px;border-radius:22px;color:#22252a;transform:translateY(var(--dy,0)) scale(1.62);transition:transform 0s}#onb .mk0 svg{display:block;width:62px;height:62px;overflow:visible;fill:var(--ink0)}#onb .mk0 b{position:absolute;top:calc(100% - 3px);opacity:0;white-space:nowrap;font-size:21px;line-height:26px;font-weight:780;letter-spacing:-.05em}#onb .go .mk0,#onb.go .mk0{transform:none;transition:transform .8s cubic-bezier(.6,.02,.16,1)}
-.rp0 ellipse{fill:none;stroke:#2fa583;stroke-width:1.1;vector-effect:non-scaling-stroke}
-.mo0{--w:min(276px,100%,calc((100vh - 322px)*1.38));--w:min(276px,100%,calc((100dvh - 322px)*1.38));width:var(--w);display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:clamp(14px,4.8vh,42px) 0 clamp(14px,4.8vh,42px)}
-.mo0 i{position:relative;aspect-ratio:1;border-radius:50%;background:#f4f5f6;font-style:normal;opacity:0;transform:scale(.5)}.mo0 :is(u,em){position:absolute;inset:0;border-radius:50%}.mo0 u{background:#2fc79b;transform:scale(0)}.mo0 .y u{background:#ffc94d}.mo0 .b u{background:linear-gradient(90deg,#2fc79b 50%,#ffc94d 50%)}
-.mo0 em{background:linear-gradient(45deg,#ffc94d 22%,#2fc79b 78%)}.mo0 q{position:absolute;inset:2px;border-radius:50%;border:1.2px solid #fff;background-repeat:no-repeat;background-origin:border-box;quotes:none}
-#onb.cv1 h1{margin:0;text-align:center;font-size:23px;line-height:34px;font-weight:680;letter-spacing:-.045em}.cv1 h1 span{display:block;opacity:0;transform:translateY(10px)}
-.go .mo0 i{animation:mo1 .42s calc(2s + var(--d)*.06s) cubic-bezier(.2,.8,.3,1) both}.go .mo0 .hx0{animation:none;opacity:1;transform:none;background:none}.go .mo0 u{animation:mo2 .42s calc(2.18s + var(--d)*.06s) cubic-bezier(.2,.8,.3,1) both}
-.go h1 span{animation:mo4 .5s .55s cubic-bezier(.2,.8,.2,1) both}.go h1 span+span{animation-delay:2.2s}
-@keyframes mo1{to{opacity:1;transform:none}}@keyframes mo2{to{transform:none}}@keyframes mo4{to{opacity:1;transform:none}}
-/* Mine and yours come in from either side and lie over each other; a ring in both colours closes round them. All is measured by the width of the month. */
-.mo0{position:relative}.dx0{position:absolute;left:26%;top:50%;width:48%;aspect-ratio:1;margin-top:-24%;opacity:0}.dy0,.dx0 :is(.p1,.p2){position:absolute;inset:0}
-#onb .dx0 q{inset:8.5%;border:0}.dx0 .p1 q,.dx0 .fl1{box-shadow:0 6px 22px #0b1d2a1f}.mk1{-webkit-mask:linear-gradient(90deg,#0000 40%,#000 60%);mask:linear-gradient(90deg,#0000 40%,#000 60%)}
-.dx0 svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:url(#rg1);stroke-width:7;stroke-dasharray:1.02 3;stroke-dashoffset:1.03}
-.go .dx0{animation:dx0 .5s 1.6s cubic-bezier(.6,0,.2,1) both}.go .dy0{animation:dy0 .5s 1.6s cubic-bezier(.6,0,.2,1) both}.go .p1{animation:dx1 .85s .4s cubic-bezier(.45,0,.15,1) both}.go .p2{animation:dx2 .85s .4s cubic-bezier(.45,0,.15,1) both}.go .fl1{animation:dx3 .35s .95s ease both}.go .dx0 svg{animation:dx4 .6s .95s cubic-bezier(.45,.05,.2,1) both}
-@keyframes dx0{0%{opacity:1;translate:0}98%{opacity:1}100%{opacity:0;translate:calc(89.29% + 3.4px) 0}}@keyframes dy0{to{transform:translateY(calc(59.52% + 2.3px)) scale(.2458)}}
-@keyframes dx1{0%{opacity:0;transform:translateX(-68%)}35%{opacity:1}100%{opacity:1;transform:none}}@keyframes dx2{0%{opacity:0;transform:translateX(68%)}35%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes dx3{to{opacity:0}}@keyframes dx4{to{stroke-dashoffset:0}}
-.mo0 .hx0 em{opacity:0}.go .hx0 em{animation:hx0 .01s 2.08s both}@keyframes hx0{to{opacity:1}}.end .hx0 em{animation:none!important;opacity:1}
-/* At rest the pebble floats a little, and now and then blinks. */
-.go .bb1{animation:mo5 3.4s 1.3s ease-in-out infinite}.go .ey0{animation:mo6 4.6s 3s infinite}@keyframes mo5{50%{transform:translateY(-2.4px)}}@keyframes mo6{0%,94%,100%{scale:1}97%{scale:1 .12}}
-.end .mk0{transition:none!important}.end :is(.mo0 i,.mo0 u,h1 span){animation:none!important;opacity:1!important;transform:none!important}
-@media(prefers-reduced-motion:reduce){.go :is(.bb1,.ey0){animation:none}}
-@media(max-height:640px){#onb .mk0 svg{width:44px;height:44px}#onb .mk0 b{font-size:18px;line-height:22px}#onb.cv1 h1{font-size:19.5px;line-height:28px}.mo0{gap:6px}#onb.cv1 main{padding-top:8px}#onb.cv1 footer{gap:2px;padding:4px 20px 12px}}
-.pick9.sg9{position:absolute;left:50%;top:10px;z-index:3;width:176px;margin:0 0 0 -88px;background:#e9ecefd9;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #pal .gb0{text-align:left}#pal .gb0 h2{margin:0;font-size:19px;line-height:26px;font-weight:720}#pal .gb0 p{margin:5px 0 0;font-size:15.5px;line-height:23px;color:#59636c}
 /* What the codes of this demo do */
 .try0{margin-top:22px;padding:15px 18px 16px;border-radius:20px;background:#f7f8f9;font-size:14px;line-height:20px;color:#59636c}.try0 dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:9px 0 0}.try0 dt{font-weight:650;color:#22252a;font-variant-numeric:tabular-nums}.try0 dd{margin:0}

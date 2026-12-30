@@ -136,14 +136,10 @@ const HERS=()=>[{by:1,kind:'photo',cat:'맛집·카페',title:'이번 주말 연
 const SEA='g m g g g|y 1 g g m|g g 2 g g|g y g g g|m g g y g'.split('|').map(r=>r.split(' ')),TINT={m:'#2fc79b',y:'#ffc94d'},half=(n,x,p)=>'<img src="img/'+n+'.webp" alt="" draggable="false" style="left:'+x+';width:50%;object-position:'+p+'">',
 SEEN0={1:half('o1','0','30% 50%')+half('o3','50%','78% 50%'),2:'<img src="img/o7.webp" alt="" draggable="false" style="left:0;width:100%;object-position:60% 90%">'};
 let calm=false;
-// Two covers to choose between while this is a demo. The choice stays, also when all is begun anew.
-const WHICH='isle.cover.v1',which=()=>{try{return localStorage.getItem(WHICH)==='ring'?1:0}catch{return 0}},
-pick9=()=>{const n=which();onb.insertAdjacentHTML('beforeend','<div class="pick9 sg9" role="radiogroup" aria-label="인트로 고르기" style="--n:2;--i:'+n+'"><i></i>'+['큰 달력','반반 링'].map((s,i)=>'<button role="radio" data-do="ob_cover" data-v="'+i+'" aria-checked="'+(i===n)+'">'+s+'</button>').join('')+'</div>')};
 function cover(){
- if(which())return ring1();
  const quick=calm||still;calm=false;
  page({cls:'cv0',body:'<div class="se0"><div class="gr0" aria-hidden="true"></div><h1 tabindex="-1"><span>하루 한 장만, 둘의 달력에</span><span>가끔 하나씩, 둘의 보관함에</span></h1><svg class="pe0" viewBox="0 0 390 560" role="img" aria-label="물수제비"><g class="lg0"><path class="wv0" d="M5 48Q18 43 32 44Q52 39 59 44C66 50 45 56 29 56C11 57-4 54 5 48M12 50C18 54 48 51 52 46Q27 51 12 50" fill-rule="evenodd"/><g class="dr0"><ellipse cx="53" cy="15" rx="4" ry="7" transform="rotate(32 53 15)"/><circle cx="59" cy="27" r="3"/></g></g><g class="pb0"><path d="M7 36C3 30 9 19 19 15C30 11 40 13 43 21C46 30 39 37 25 39C16 41 10 40 7 36Z"/><g class="ey0"><ellipse cx="25" cy="25" rx="2.3" ry="3.3"/><ellipse cx="35" cy="23" rx="2.3" ry="3.3"/></g></g></svg></div>',foot:big('ob_mail',out?'이메일로 로그인하기':'이메일로 시작하기')+(out?'':txt('ob_code1','초대 코드가 있어요'))});
- pick9();skip3(quick)
+ skip3(quick)
 }
 async function skip3(quick){
  const w=onb.querySelector('.se0'),main=w.parentNode,q=s=>w.querySelector(s),gr=q('.gr0'),pb=q('.pb0'),ey=q('.ey0'),wv=q('.wv0'),dr=q('.dr0'),lg=q('.lg0'),pe=q('.pe0'),lines=w.querySelectorAll('h1 span'),Z=1.08,cells=[];
@@ -174,46 +170,6 @@ async function skip3(quick){
  fit();const ro=window.ResizeObserver&&new ResizeObserver(()=>w.isConnected?fit():ro.disconnect());ro?.observe(main);
  if(quick){t=9;return draw(t)}
  OB.busy=true;draw(0);await Promise.race([Promise.all([document.fonts?.ready,...[...gr.querySelectorAll('img')].map(e=>e.decode().catch(()=>{}))]),wait(1400)]);if(w.isConnected)go1();else OB.busy=false
-}
-
-// ---------- The other cover, kept to be compared: a pebble skips three times, comes to rest as the app's mark and says its name. Then one thing is shown: my photo and yours become one day, which takes its place as today, the last of the month (H), and the other days spread out from it.
-// m mine, y theirs, b both.
-const MONTH='. . . m . . y . m . . b . . y . . m . . m . . b . . y . . m . . m . H'.split(' '),PAIR=[['o9','40% 88%',175],['o2','50% 60%',150]];
-function ring1(){
- const quick=calm||still,snap=(n,c)=>'<q class="'+c+'" style="background-image:url(img/'+PAIR[n][0]+'.webp);background-position:'+PAIR[n][1]+';background-size:'+PAIR[n][2]+'% auto"></q>',
- cell=(w,i)=>'<i style="--d:'+Math.hypot(6-i%7,4-Math.floor(i/7)).toFixed(2)+'" class="'+(w==='H'?'b hx0':w==='.'?'':w)+'">'+(w==='H'?'<em>'+snap(0,'')+snap(1,'mk1')+'</em>':w==='.'?'':'<u></u>')+'</i>';
- calm=false;
- page({cls:'cv1'+(quick?' go end':''),body:'<button class="mk0" data-do="ob_again0" aria-label="물수제비. 처음 장면 다시 보기"><svg viewBox="0 0 64 64" aria-hidden="true"><g class="rp0"></g><g class="rg0"><path class="wv0" d="M5 48Q18 43 32 44Q52 39 59 44C66 50 45 56 29 56C11 57-4 54 5 48M12 50C18 54 48 51 52 46Q27 51 12 50" fill-rule="evenodd"/></g><g class="bb1"><g class="pb0"><path d="M7 36C3 30 9 19 19 15C30 11 40 13 43 21C46 30 39 37 25 39C16 41 10 40 7 36Z"/><g class="ey0"><ellipse cx="25" cy="25" rx="2.3" ry="3.3"/><ellipse cx="35" cy="23" rx="2.3" ry="3.3"/></g></g><g class="dr0"><ellipse cx="53" cy="15" rx="4" ry="7" transform="rotate(32 53 15)"/><circle cx="59" cy="27" r="3"/></g></g></svg><b>물수제비</b></button><div class="mo0" aria-hidden="true">'+MONTH.map(cell).join('')+(quick?'':'<span class="dx0"><span class="dy0"><span class="p1">'+snap(0,'')+'</span><span class="p2">'+snap(1,'mk1')+snap(1,'fl1')+'</span><svg viewBox="0 0 132 132"><defs><linearGradient id="rg1" x1="0" y1="1" x2="1" y2="0"><stop offset=".22" stop-color="#ffc94d"/><stop offset=".78" stop-color="#2fc79b"/></linearGradient></defs><circle cx="66" cy="66" r="62.5" pathLength="1" transform="rotate(-90 66 66)"/></svg></span></span>')+'</div><h1 tabindex="-1"><span>하루 한 장만, 둘의 달력에</span><span>가끔 하나씩, 둘의 보관함에</span></h1>',foot:big('ob_mail',out?'이메일로 로그인하기':'이메일로 시작하기')+(out?'':txt('ob_code1','초대 코드가 있어요'))});
- pick9();if(!quick)skip1()
-}
-async function skip1(){
- const m=onb.querySelector('.mk0'),q=s=>m.querySelector(s),main=onb.querySelector('main'),body=q('.pb0'),eyes=q('.ey0'),drops=q('.dr0'),ring=q('.rg0'),rip=q('.rp0'),word=q('b'),NS='http://www.w3.org/2000/svg';
- OB.busy=true;onb.className='cv1';
- const place=()=>{const a=main.getBoundingClientRect(),y=m.offsetTop+m.offsetHeight/2;m.style.setProperty('--dy',(a.height*.47-y)+'px')};place();
- const set=(e,v)=>e.setAttribute('transform',v),c01=v=>Math.max(0,Math.min(1,v)),soft=(a,b,t)=>{const v=c01((t-a)/(b-a));return v*v*(3-2*v)},near=(d,s)=>Math.exp(-d*d/(s*s));
- // Where it touches the water, when, and how high it flies in between: each hop is shorter and lower than the one before.
- const X=[-128,-74,-34,0],T=[0,.46,1,1.45],H=[34,25,16],rings=[];
- for(let k=0;k<3;k++)for(let j=0;j<2;j++){const e=document.createElementNS(NS,'ellipse');e.setAttribute('cx',32+X[k+1]);e.setAttribute('cy',49.5);rip.append(e);rings.push([e,T[k+1]+j*.13,(k===2?46:38)-j*13])}
- const draw=t=>{
-  let x,y,rot,k=T.findIndex(v=>t<v)-1;
-  if(k>=0){const u=(t-T[k])/(T[k+1]-T[k]),w=k?u:.42+.58*u;x=X[k]+(X[k+1]-X[k])*u;y=9-4*H[k]*w*(1-w);rot=(w-.5)*26-3}
-  else{const d=t-T[3];x=0;y=9*Math.exp(-5.2*d)*Math.cos(10.5*d);rot=10*Math.exp(-4.6*d)*Math.cos(11*d)}
-  let sq=0,up=0;for(let i=1;i<4;i++){const d=t-T[i];sq+=.27*near(d-.012,.055);up+=.13*(near(d-.13,.065)+near(d+.1,.06))}
-  const sy=1-sq+up,sx=1/Math.sqrt(sy);
-  // It gives way at the bottom, where it meets the water.
-  set(body,'translate('+x+' '+y+') rotate('+rot+' 25 27) translate(25 39) scale('+sx+' '+sy+') translate(-25 -39)');
-  eyes.style.transform='scaleY('+(1-.8*Math.max(...T.slice(1).map(v=>near(t-v-.03,.05))))+')';
-  let s=soft(T[3]+.02,T[3]+.34,t);for(const v of[T[1],T[2]])s=Math.max(s,.72*soft(v-.02,v+.05,t)*(1-soft(v+.12,v+.3,t)));
-  set(drops,'translate('+(x+48*(1-s))+' '+(y*.6+30*(1-s)-6*near(t-T[3]-.16,.12))+') scale('+s+')');
-  const o=soft(T[3]-.01,T[3]+.42,t);ring.style.opacity=o;set(ring,'translate(32 50) scale('+(.25+.75*o+.05*Math.sin(Math.PI*c01((t-T[3]-.1)/.5)))+') translate(-32 -50)');
-  for(const[e,b,R]of rings){const f=c01((t-b)/1.15),r=R*(1-(1-f)**2.4);e.setAttribute('rx',r);e.setAttribute('ry',r*.2);e.style.opacity=t<b?0:.75*(1-f)**1.3}
-  const l=soft(T[3]-.02,T[3]+.4,t);word.style.opacity=l*(1-soft(1.95,2.2,t));word.style.transform='translateY('+(1-l)*9+'px)'
- };
- draw(0);await Promise.race([Promise.all([document.fonts?.ready,...[...onb.querySelectorAll('.hx0 q')].map(e=>{const i=new Image();i.src=e.style.backgroundImage.slice(5,-2);return i.decode().catch(()=>{})})]),wait(1400)]);
- // A frame that comes late slows the pebble down; it never makes it jump.
- let t=0,was=0,gone=false;const step=now=>{if(!m.isConnected){OB.busy=false;return}t+=was?Math.min(.034,(now-was)/1000):0;was=now;draw(t);
-  if(t>1.95&&!gone){gone=true;onb.classList.add('go');setTimeout(()=>{OB.busy=false},3400)}
-  if(t<3.1)requestAnimationFrame(step);else for(const[e]of rings)e.remove()};requestAnimationFrame(step)
 }
 
 // ---------- Signing up
@@ -366,7 +322,7 @@ Object.assign(acts,{
  ob_code2(){run++;code0(true)},ob_uncode2(){run++;if(clash){clash=false;col=HERCOL;a.S.col={me:col,you:'#ff8f7a'};a.tint();a.draw()}shut2()},ob_open(){OB.opening()},ob_col2(){run++;clash=false;shut2();link1(true)},
  ob_code1(){begin('B')},
  // For showing the app: as if she had joined and the island were made, with everything of mine kept.
- ob_skip(){const S=a.S;clearTimeout(due);invited=linked=opened=learned=dated=true;expired=live=false;at='main';OB.solo=false;a.NAME=HER;if(S.since>=plus(today(),-9))S.since=plus(today(),-484);S.fell=2;S.at3=Date.now();a.save();put9();try{localStorage.setItem(SEEN,JSON.stringify({tab:'isle',home:false}))}catch{}setTimeout(()=>location.reload(),350)},ob_again0(){if(OB.busy||still)return;STEP.join()},ob_cover(b){if(+b.dataset.v===which())return;try{localStorage.setItem(WHICH,+b.dataset.v?'ring':'sea')}catch{return}STEP.join()},
+ ob_skip(){const S=a.S;clearTimeout(due);invited=linked=opened=learned=dated=true;expired=live=false;at='main';OB.solo=false;a.NAME=HER;if(S.since>=plus(today(),-9))S.since=plus(today(),-484);S.fell=2;S.at3=Date.now();a.save();put9();try{localStorage.setItem(SEEN,JSON.stringify({tab:'isle',home:false}))}catch{}setTimeout(()=>location.reload(),350)},
  ob_back(){calm=K==='A';at==='me'?go(FLOW[K][0]):(run++,STEP[FLOW[K][0]]())},
  ob_col(b){if(b.getAttribute('aria-disabled'))return toast(HER+'가 이미 고른 색이에요');col=b.dataset.c;const c=a.S.col;c.me=col;if(clash)onb.querySelector('[data-do=ob_col2]').disabled=false;else if(K==='A')c.you=col==='#ffc94d'?'#ff8f7a':'#ffc94d';a.tint();onb.querySelectorAll('.cs0 button').forEach(x=>{const on=x===b;x.setAttribute('aria-checked',on);if(!x.getAttribute('aria-disabled'))x.innerHTML=on?icon('Check',22):''})},
  ob_me(b){if(K==='B')linked=true;OB.solo=!linked;a.save();hello(b)},ob_next(){tidy();if(at==='pinch'){learned=true;if(back1){back1=false;return go('main')}}next()},
