@@ -194,28 +194,30 @@ document.addEventListener('focusin',e=>{if(/^ob(code|inv)$/.test(e.target.id))ce
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&/^(obmail|obname)$/.test(e.target.id)){e.preventDefault();if(e.target.id==='obmail'&&okmail(mail))acts.ob_send();else e.target.blur()}});
 
 // ---------- A week, a month, a year: two fingertips show where to press, and the hand does the rest
-// Only a computer without a touch screen speaks of a trackpad. Some phones claim to have a mouse, so touch is asked for as well.
-const FINE=()=>matchMedia('(hover:hover) and (pointer:fine)').matches&&!navigator.maxTouchPoints,
-ASK={get 1(){return[FINE()?'트랙패드에서 오므려보세요':'두 손가락으로 오므려보세요',(FINE()?'위의 날짜를 눌러도 돼요. ':'')+'한 달이 한눈에 펼쳐져요.']},m:['좋아요! 한 번 더 오므려보세요','이번에는 1년이 펼쳐져요.'],y:['하루 한 장이 모이면 이렇게 돼요','빈 날을 채운 건 예시 사진이에요.<br>두 손가락을 벌리면 다시 돌아가요.']};
+// At a computer it is the wheel. What was last used tells; before that, whether there is a mouse and no touch screen, since some phones claim to have a mouse.
+let mouse=null;for(const k of['pointerdown','pointermove'])document.addEventListener(k,e=>{mouse=e.pointerType==='mouse'},{capture:true,passive:true});
+const FINE=()=>mouse??(matchMedia('(hover:hover) and (pointer:fine)').matches&&!navigator.maxTouchPoints),
+ASK=(m,f)=>({1:f?['마우스 휠을 아래로 굴려보세요','한 달이 한눈에 펼쳐져요.<br>위의 날짜를 눌러도 돼요.']:['두 손가락으로 오므려보세요','한 달이 한눈에 펼쳐져요.'],m:f?['좋아요! 한 번 더 굴려보세요','이번에는 1년이 펼쳐져요.']:['좋아요! 한 번 더 오므려보세요','이번에는 1년이 펼쳐져요.'],
+ y:['하루 한 장이 모이면 이렇게 돼요','빈 날을 채운 건 예시 사진이에요.<br>'+(f?'휠을 위로 굴리면 다시 돌아가요.':'두 손가락을 벌리면 다시 돌아가요.')]})[m];
 async function pinch(){
  const r=run,mine=()=>r===run,T=today(),S=a.S,keep=S.photos.slice(),P=['o0','o1','o3','o4','o5','o6','o7','o8','d0','d1','d2','d3','d5'];
  obc.hidden=true;stay0();phone.classList.add('obn');a.today0();a.show('log');a.draw();
  let z=7;const rnd=()=>(z=(z*1103515245+12345)%2147483648)/2147483648,egs=[];for(let i=1;i<365;i++){const k=plus(T,-i),v=rnd(),add=by=>egs.push({id:'eg'+i+by,d:k,by,src:'img/'+P[Math.floor(rnd()*P.length)]+'.webp',t:'12:00',cap:'',eg:1});if(i<7||v<.56)add('me');if(i>6&&(v<.3||v>.56&&v<.8))add('you')}
- const since=S.since,app=$('#app'),from=T.slice(5)>'03'?T.slice(0,4)+'-01-01':plus(T,-364);S.since=from;let last=0,said='',f=null,since0=0;
+ const since=S.since,app=$('#app'),from=T.slice(5)>'03'?T.slice(0,4)+'-01-01':plus(T,-364);S.since=from;let last=0,said='',how=null,f=null,since0=0;
  const touch=()=>{last=performance.now();if(f)f.classList.remove('on')},
  // A tap would lead elsewhere; only the title answers, which does the same for a hand that cannot pinch.
  tap=e=>{if(e.target.closest?.('#app')&&!e.target.closest('[data-do=step9]')){e.stopPropagation();e.preventDefault()}},ev=['touchstart','touchmove','wheel'];
  for(const k of ev)app.addEventListener(k,touch,{passive:true});document.addEventListener('click',tap,true);
- pinch.end=()=>{if(!pinch.end)return;pinch.end=null;for(const k of ev)app.removeEventListener(k,touch);document.removeEventListener('click',tap,true);a.zm?.end(true);S.photos=S.photos.filter(p=>!p.eg);S.since=since;$('.fg0')?.remove();a.today0();a.draw()};
- await wait(250);
+ pinch.end=()=>{if(!pinch.end)return;pinch.end=null;OB.wheel=false;for(const k of ev)app.removeEventListener(k,touch);document.removeEventListener('click',tap,true);a.zm?.end(true);S.photos=S.photos.filter(p=>!p.eg);S.since=since;$('.fg0')?.remove();a.today0();a.draw()};
+ OB.wheel=true;await wait(250);
  for(const p of egs.filter(p=>p.d>plus(T,-7))){if(!mine())return;S.photos=[...S.photos,p];a.draw();const c=$('#flow [data-k="'+p.d+'"]');if(c&&!still)c.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.7},{transform:'none'}],{duration:300,easing:'ease-out'});await wait(90)}
  if(!mine())return;S.photos=[...keep,...egs.filter(p=>p.d>=from)];a.draw();
  f=document.createElement('div');f.className='fg0';f.setAttribute('aria-hidden','true');f.innerHTML='<i></i><i></i>';phone.append(f);
  while(mine()){
-  const m=a.mode;
-  if(!a.zm&&m!==said&&ASK[m]){const up=m==='m'&&said==='1'||m==='y';said=m;last=performance.now()-900;since0=performance.now();if(up)navigator.vibrate?.(14);
+  const m=a.mode,fine=FINE();
+  if(!a.zm&&(m!==said||fine!==how)&&/^[1my]$/.test(m)){how=fine;f.classList.toggle('ms0',fine);const up=m!==said&&(m==='m'&&said==='1'||m==='y');said=m;last=performance.now()-900;since0=performance.now();if(up)navigator.vibrate?.(14);
    if(up&&m==='m'&&!still)$('#track')?.children[1]?.querySelectorAll('.r').forEach((e,i)=>e.animate([{transform:'scale(.6)'},{transform:'scale(1.1)',offset:.6},{transform:'none'}],{duration:300,delay:i*18,easing:'ease-out',fill:'backwards'}));
-   cap(ASK[m][0],ASK[m][1],m==='y'?big('ob_next','다음'):'<span aria-label="4개 중 2번째"><i></i><i class="on"></i><i></i><i></i></span>',m==='y'?'':'gd0')}
+   cap(...ASK(m,fine),m==='y'?big('ob_next','다음'):'<span aria-label="4개 중 2번째"><i></i><i class="on"></i><i></i><i></i></span>',m==='y'?'':'gd0')}
   if(since0&&m!=='y'&&!FINE()&&performance.now()-since0>9000){since0=0;const e=obc.querySelector('p');if(e)e.textContent='잘 안 되면 맨 위 날짜를 눌러도 돼요.'}
   // The fingertips step aside while the hand is at work, and come back when nothing happens.
   f.classList.toggle('on',m!=='y'&&!a.zm&&performance.now()-last>1300);await wait(120)

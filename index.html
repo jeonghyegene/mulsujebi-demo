@@ -1623,6 +1623,11 @@ for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>{i
 // Two quick taps in the diary are two taps; on the island they bring it nearer, as before. Safari can still zoom the page on what lies over it, whatever touch-action says, unless the double tap itself is claimed.
 document.addEventListener('dblclick',e=>{if(!e.target.closest?.('input,textarea,#isle'))e.preventDefault()},{passive:false});
 // On a trackpad a pinch arrives as a wheel with Ctrl held; a mouse wheel with Ctrl, and the + and - keys, take one step.
+// The wheel alone does the same where there is nothing to scroll: down for more time, up for less. One turn of the hand is one step, however long the wheel runs on.
+let wh8={at:0,sum:0,on:false};document.addEventListener('wheel',e=>{
+ if(e.ctrlKey||!e.target.closest?.('#app')||!free8()||mode==='all')return;const now=performance.now(),a=$('#app'),y=e.deltaY*(e.deltaMode?33:1),down=y>0,fresh=now-wh8.at>240;wh8.at=now;
+ const room=down?a.scrollTop+a.clientHeight<a.scrollHeight-2:a.scrollTop>2;if(fresh)wh8={at:now,sum:0,on:Math.abs(y)>Math.abs(e.deltaX)*1.3&&(!room||OB.wheel&&mode!=='y')&&!(down?mode==='y':mode==='1')};
+ if(!wh8.on)return;e.preventDefault();wh8.sum+=y;if(Math.abs(wh8.sum)<36||zm||pn8)return;wh8.on=false;wh8.sum=0;step8(down?1:-1)},{passive:false});
 let idle=0,far=100;document.addEventListener('wheel',e=>{if(!e.ctrlKey||!e.target.closest?.('#app')||!free8())return;e.preventDefault();if(Math.abs(e.deltaY)>=50)return step8(e.deltaY>0?1:-1);if(zm&&!pn8)return;if(!pn8){far=100;calm8();pn8={d:far,dir:0,x:e.clientX,y:e.clientY}}far*=Math.exp(-e.deltaY*.012);pinch8(far);clearTimeout(idle);idle=setTimeout(drop8,170)},{passive:false});
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!/^[-+=_]$/.test(e.key)||e.target.matches?.('input,textarea'))return;step8(/[-_]/.test(e.key)?1:-1)})}
 const acts={
