@@ -55,7 +55,7 @@
 
 /* The island in fog */
 .fogp{position:absolute;inset:0;overflow:hidden;background:#9fcfda}.fogp .im{position:absolute;inset:-30px;background:url(img/land-1.webp) center 20%/cover;filter:blur(5px) saturate(.6)}.fogp .fog{background:#e9f1f35c}.fogp .fog i{opacity:.62}.fogp .fog i:nth-child(n+5){opacity:1}.shut0>:not(.fogp){visibility:hidden}
-.fog{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#e9f1f3b8;transition:background 2.6s}.fog i{position:absolute;width:120%;aspect-ratio:1.5;border-radius:50%;background:radial-gradient(closest-side,#fffffff5,#f4f9fac9 45%,#ffffff00);animation:fog0 9s ease-in-out infinite alternate;transition:translate 3.4s cubic-bezier(.45,0,.3,1),opacity 3s}
+.fog{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#e9f1f3b8;transition:background 1.5s cubic-bezier(.2,.5,.4,1)}.fog i{position:absolute;width:120%;aspect-ratio:1.5;border-radius:50%;background:radial-gradient(closest-side,#fffffff5,#f4f9fac9 45%,#ffffff00);animation:fog0 9s ease-in-out infinite alternate;transition:translate 2.6s cubic-bezier(.2,.45,.3,1),opacity 2.1s cubic-bezier(.25,.4,.4,1)}
 .fog i:nth-child(1){left:-55%;top:4%}.fog i:nth-child(2){left:28%;top:12%;animation-delay:-3s}.fog i:nth-child(3){left:-30%;top:30%;animation-delay:-5s}.fog i:nth-child(4){left:20%;top:38%;animation-delay:-1s}.fog i:nth-child(5){left:-50%;top:56%;animation-delay:-6s}.fog i:nth-child(6){left:14%;top:66%;animation-delay:-4s}@keyframes fog0{from{transform:translateX(-5%)}to{transform:translateX(6%)}}
 .fog.go{background:#e9f1f300}.fog.go i{opacity:0;translate:90% 0}.fog.go i:nth-child(odd){translate:-90% 0}
 #isle>.fog{z-index:22;background:#eef4f5}#isle>.fog.go{background:#eef4f500}

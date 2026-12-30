@@ -269,8 +269,8 @@ const tidy=()=>{for(const q of['.fogp','#isle>.fog','.tt0','.bn0','.fg0','.wl0']
 // The island itself, with its buttons and its menu put away.
 function isle0(v){off0();live=true;OB.quiet=true;a.S.at3=Date.now();a.S.fell=2;phone.classList.remove('obn');phone.classList.add('obi');$('#isle').classList.remove('shut0');$('.fogp')?.remove();a.deco=false;OB.dress=false;Walk.veil(v);if(a.tab!=='isle')a.show('isle');else a.isle()}
 function open1(){
- const r=run;tidy();isle0({folk:[true,true],flag:true,t:0});const i=$('#isle');i.insertAdjacentHTML('beforeend',FOG);const f=i.querySelector('.fog');const v=Walk.view,T=still?1:3600;v.zoom=.62;
- setTimeout(()=>{if(r!==run)return;f.classList.add('go');const t0=performance.now(),z=now=>{if(r!==run)return;const u=Math.min(1,(now-t0)/T);v.zoom=.62+.62*(1-(1-u)**3);if(u<1)requestAnimationFrame(z);else{f.remove();ready1()}};requestAnimationFrame(z)},still?0:700)
+ const r=run;tidy();isle0({folk:[true,true],flag:true,t:0});const i=$('#isle');i.insertAdjacentHTML('beforeend',FOG);const f=i.querySelector('.fog');const v=Walk.view,T=still?1:2700;v.zoom=.62;
+ setTimeout(()=>{if(r!==run)return;f.classList.add('go');const t0=performance.now(),z=now=>{if(r!==run)return;const u=Math.min(1,(now-t0)/T);v.zoom=.62+.62*(1-(1-u)**3);if(u<1)requestAnimationFrame(z);else{f.remove();ready1()}};requestAnimationFrame(z)},still?0:200)
 }
 const ready1=()=>{at='fog';cap(K==='A'?'둘의 섬을 만들어볼까요?':HER+'가 먼저 만든 섬이에요',K==='A'?'이름을 짓고 깃발을 고르면 섬이 열려요.':'이름과 깃발을 보고 내 돌멩이를 만나러 가요.',low('ob_main','나중에')+big('ob_plan',K==='A'?'섬 만들기':'우리 섬 보기'))};
 function plan1(){
