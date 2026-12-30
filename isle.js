@@ -807,9 +807,11 @@ function matrix(b,w,h,cx,cy,far=51){
  return [...axis.flatMap((_,i)=>[b[0][i]*w,b[1][i]*h,-b[2][i]/far,0]),cx,cy,0,1]
 }
 let changed=true,can,g,main,depth,buf,ind,fb,lightCam=basis(-.978,1.024),lm=matrix(lightCam,.077,.077,0,0),dirty=true;
+// When it last drew, and whether the phone has taken its drawing away, as it may do to save power.
+let seen=0,gone=false,looks0=null,watched=false;
 function setup(canvas){
- can=canvas;g=can.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});
- if(!g)return;
+ can=canvas;uni.clear();g=can.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+ if(g?.isContextLost())g=null;if(!g)return;
  function prog(frag){
  let p=g.createProgram();for(let [mode,src] of [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,frag]]){
  let sh=g.createShader(mode);g.shaderSource(sh,src);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));g.attachShader(p,sh)}
@@ -1311,17 +1313,20 @@ function render(p,m,list,sea,ts){
  put(mine)
 }
 function frame(ts){
- requestAnimationFrame(frame);if(!running||document.hidden)return;if(!W||!H){size();if(!W)return}
+ requestAnimationFrame(frame);if(!running||gone||!g||document.hidden)return;if(!W||!H){size();if(!W)return}
  if(ts-was<14)return;const dt=clamp((ts-was)/1000,0,.05);
  // The fall moves on only with what is really shown: a phone busy drawing the island for the first time would otherwise skip past it.
  if(fall!==null&&ts>fall-60&&ts-was>110)fall=max(fall,min(ts,fall+ts-was-60));was=ts;
  stepSky(ts);step(dt,ts);look(dt);const list=cast(ts);
  g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,2048,2048);render(depth,lm,list,false,ts);g.bindFramebuffer(g.FRAMEBUFFER,null);
  g.clearColor(...sky[1],1);g.viewport(0,0,can.width,can.height);render(main,matrix(basisNow,2*k/W,2*k/H,cx*2/W-1,1-cy*2/H,420),list,true,ts);
- tell('frame',ts)
+ seen=ts;tell('frame',ts)
 }
 return {PLAN,U,free,open:open9,
- init(canvas,looks,fn){setup(canvas);if(!g)return false;tell=fn;build(looks);new ResizeObserver(size).observe(can);size();return true},
+ init(canvas,looks,fn){can=canvas;tell=fn;looks0=looks;
+  can.addEventListener('webglcontextlost',e=>{e.preventDefault();gone=true});return this.revive()},
+ // Everything the phone had been given is given again. False when it still will not draw.
+ revive(){setup(can);if(!g)return false;const w=worn;worn='';if(baseV)dress(w?JSON.parse(w):looks0);else build(looks0);if(!watched){watched=true;new ResizeObserver(size).observe(can)}size();gone=false;dirty=changed=true;return true},seen:()=>seen,well:()=>!!g&&!gone,
  start(){if(!running){running=true;was=performance.now()}if(!this.on){this.on=true;requestAnimationFrame(frame)}},stop(){running=false;fall=cheers=null},setSky,dress,tint(l){l.forEach((c,i)=>tints.set(rgb(c),i*3))},
  edit(e){if(!e!==!edit||!e?.wear!==!edit?.wear){view.zoom=e?1:HOME9;view.px=view.pz=view.vx=view.vz=0}edit=e},spin(v){spin9+=v},drop(wait,fn){fall=performance.now()+wait;thuds=0;thud=fn},falling:()=>fall!==null,greet(on,one){cheers=on?{t:performance.now(),once:one}:null},gl:()=>!!g,canvas:()=>can,size:()=>[W,H],
  seat(){view.px=view.pz=view.vx=view.vz=0;folk[0].x=PLAN.start[0];folk[0].z=PLAN.start[1];folk[1].x=PLAN.mate[0];folk[1].z=PLAN.mate[1];for(const o of folk){o.path=[];o.a=cam.yaw}focus.x=me.x;focus.z=me.z},solid:()=>solids,house:()=>HOUSE,tall:objectTall,wide9:radius,reach(x,z,r){return passes(x,z,r)},redraw(){dirty=true},
