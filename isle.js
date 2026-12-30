@@ -1,4 +1,4 @@
-// The couple's island: decorating, our flag, the diary and the date guide, and the four games on foot.
+// The couple's island: decorating, our flag, the diary, and the four games on foot.
 // Everything is laid out in squares, one square being as wide as a pebble.
 // Small orthographic renderer. Coordinates are in island units, +Y up, +Z toward the landing.
 const Walk=(()=>{
@@ -922,16 +922,6 @@ function scroll(){
   ball('#e4574c',.25,.03,.27,.085,.03,.085,16)
  })
 }
-function guide(){
- lectern();group([0,.86,0],tilt(.62),()=>{
-  box('#8a5631',0,-.13,0,.62,.06,.6,.03);box('#3f7fc4',0,-.03,0,1.3,.08,.92,.035);
-  for(const s of [-1,1]){grid(1,14,(u,v)=>{const x=s*(.012+v*.6),y=.035+.12*sin(PI*min(1,v*1.02))*(1-v*.35);vtx(s>0?[x,y,mix(.41,-.41,u)]:[x,y,mix(-.41,.41,u)],unit([-s*.25*cos(PI*v),1,0]),rgb('#fffaf0'))});
-   box('#efe4cd',s*.31,.015,0,.61,.05,.83,.008);
-   // Little photos of the dates, two to a page.
-   for(const [z,c] of s<0?[[-.18,'#ff9d86'],[.18,'#ffc94d']]:[[-.18,'#a99cf0'],[.18,'#8fce6a']])group([s*.32,.143,z],0,()=>box(c,0,0,0,.36,.02,.25,.012))}
-  box('#ffc64a',.03,.09,.5,.07,.012,.24,.002)
- })
-}
 // Put the props and the pebble on a finished island. Each prop keeps its vertex range so it can be dragged.
 // The couple's flag: their two colours, met in the shape they chose.
 function flag(shape){
@@ -965,7 +955,7 @@ const PLAN={scroll:SCROLL,start:[0,1.5],mate:[-1.75,.55],house:[-.68,-1.62],lawn
   {id:'rocks',at:[5.2,1.72],stand:[6.05,2.0],r:1},
   {id:'rope',at:[.3,4.95],stand:[-.1,5.4],r:.85},
   {id:'bush',at:[-4.1,2.0],stand:[-5.3,2.3],r:1.1}],
- log:[2.6,1.35],dex:[-2.55,1.35],flag:[1.3,-1.15],bottle:[-1.6,5.35],post:[0,6.55],mail:[-2.65,-.6],basket:[1.2,2.5],
+ log:[2.6,1.35],flag:[1.3,-1.15],bottle:[-1.6,5.35],post:[0,6.55],mail:[-2.65,-.6],basket:[1.2,2.5],
  trees:[[-3.62,-2.4,.62,0],[-5.0,-.2,.55,0],[3.3,-.4,.5,0],[2.8,2.65,.58,0]]
 };
 const solids=[...PLAN.trees.map(([x,z])=>[x,z,.2]),[4.2,-2.1,.22],
@@ -1122,7 +1112,7 @@ let tints=new Float32Array(15);
 function build(looks){
  meadow();scenery=I.length;
  for(const w of [0,1]){piece('shell'+w,()=>shell(w));piece('pin'+w,()=>banner('@'+w,'@'+w,1.15));piece('flag'+w,()=>banner('@'+w,'@'+w,2.1))}
- piece('flag2',()=>banner('@0','@1',2.1));for(const s of ['v','vw','h','hw','moon','heart'])piece('our-'+s,()=>flag(s));piece('scroll',scroll);piece('guide',guide);
+ piece('flag2',()=>banner('@0','@1',2.1));for(const s of ['v','vw','h','hw','moon','heart'])piece('our-'+s,()=>flag(s));piece('scroll',scroll);
  piece('sel',()=>ring('#3188ff',[0,.075,0],1,.04));
  [chair,()=>tree(0,0,0,.766,2),cafe,()=>blooms(0,0,10,.506,0),picnic,parasol,mail,music,easel,hydrangea,fire,()=>group([0,0,0],0,tent,.754),lantern].forEach((f,n)=>piece('prop'+n,f));piece('heap',heap);
  piece('bench',()=>group([0,0,0],0,chair,1.22));piece('wood',woodpile);piece('bloom',()=>tree(0,-.04,0,1.0,2));piece('rocks',crag);piece('rope',rope);piece('bush',thicket);
@@ -1181,11 +1171,11 @@ function fits(x,z,r=.26){
  const e=hypot(x/PLAN.walk[0],z/PLAN.walk[1]);if(e>.93||z>4.1&&abs(x)<1.1)return false;
  for(const l of [solids,grown])for(const [a,b,q] of l)if(hypot(x-a,z-b)<q+r+.12)return false;
  if(x>HOUSE[0]-r-.1&&x<HOUSE[2]+r+.1&&z>HOUSE[1]-r-.1&&z<HOUSE[3]+r+.4)return false;
- for(const o of [PLAN.mail,PLAN.basket,PLAN.bottle,PLAN.start,...(SCROLL?[PLAN.log]:[]),PLAN.dex,...PLAN.spots.map(s=>s.stand)])if(hypot(x-o[0],z-o[1])<.95)return false;
+ for(const o of [PLAN.mail,PLAN.basket,PLAN.bottle,PLAN.start,...(SCROLL?[PLAN.log]:[]),...PLAN.spots.map(s=>s.stand)])if(hypot(x-o[0],z-o[1])<.95)return false;
  return passes(x,z,r)
 }
 function passes(x,z,r){
- grown.push([x,z,r]);const back=flood(cells(),PLAN.start),ok=[...PLAN.spots.map(s=>s.stand),PLAN.post,[-2.65,.2],[1.15,-.1],[2.6,2.1],[-2.55,2.1],[7,0],[-7,0],[0,-5],[4.9,3.5],[-4.9,3.5]].every(p=>{for(let c=0;c<back.length;c++)if(back[c]!==-2){const[a,b]=spotOf(c);if(hypot(a-p[0],b-p[1])<.4)return true}return false});grown.pop();return ok
+ grown.push([x,z,r]);const back=flood(cells(),PLAN.start),ok=[...PLAN.spots.map(s=>s.stand),PLAN.post,[-2.65,.2],[1.15,-.1],[2.6,2.1],[7,0],[-7,0],[0,-5],[4.9,3.5],[-4.9,3.5]].every(p=>{for(let c=0;c<back.length;c++)if(back[c]!==-2){const[a,b]=spotOf(c);if(hypot(a-p[0],b-p[1])<.4)return true}return false});grown.pop();return ok
 }
 
 // ---------- Moving ----------

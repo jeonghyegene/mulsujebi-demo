@@ -92,7 +92,7 @@ function tail9(e,dx){
 // While walking, a stick shows only once we come near the place it belongs to.
 const REACH={stone:[0,6.3],basket:[1.2,2.9],bottle:[-1.6,4.9]};
 const GAME={stone:'물수제비',basket:'쿠키 바구니',bottle:'유리병'},STICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.500v6" stroke="#4a5560" stroke-width="2.600" stroke-linecap="round"/><rect x="3.500" y="14.500" width="17" height="6.500" rx="2.800" style="fill:var(--go)"/><circle cx="16.700" cy="17.700" r="1.500" fill="#ffd65c"/><circle cx="12" cy="6.400" r="4.200" fill="#ff6b5e"/><circle cx="10.600" cy="5" r="1.200" fill="#fff" opacity=".85"/></svg>';
-const TAGS=[['log','섬 일지',2.6,1.35,1.45],['dex','도감',-2.55,1.35,1.4],['stone','물수제비',1.55,6.35,.25],['basket','쿠키 바구니',1.2,2.5,1.4],['bottle','유리병',-2.0,5.35,.6]].filter(t=>(BOTTLES||t[0]!=='bottle')&&(Walk.PLAN.scroll||t[0]!=='log'));
+const TAGS=[['log','섬 일지',2.6,1.35,1.45],['stone','물수제비',1.55,6.35,.25],['basket','쿠키 바구니',1.2,2.5,1.4],['bottle','유리병',-2.0,5.35,.6]].filter(t=>(BOTTLES||t[0]!=='bottle')&&(Walk.PLAN.scroll||t[0]!=='log'));
 function scene(){
  if(!root)return;const T=Island.things(),P=Walk.PLAN,b=S.bottles.filter(b=>!b.opened).length;
  T.push({id:'stone',mesh:'slate',x:.5,z:6.05,a:.4});
@@ -105,14 +105,14 @@ function scene(){
  const c=hunt();if(c){for(const s of c.seen){const o=P.spots.find(o=>o.id===s);T.push({id:'st'+s,mesh:'steps',x:o.stand[0],z:o.stand[1]})}if(c.hint>1)for(const s of [c.spot,c.fake]){const o=P.spots.find(o=>o.id===s);T.push({id:'cr'+s,mesh:'crumb',x:o.stand[0]*.93+o.at[0]*.07,z:o.stand[1]})}}
  if(duel?.pins)for(const [w,n] of duel.pins)T.push({id:'pin'+w,mesh:'pin'+w,x:(w?-.43:.43)*.7+(w?-.5:.5),z:(6.62*Walk.U+Walk.zOf(n))/Walk.U,y:-.35});
  Walk.scene(R.beach(S).map(s=>({key:s.key,mesh:s.mesh,x:R.BEACH[s.at][0],z:R.BEACH[s.at][1]})),T);
- const L=[...(P.scroll?[{id:'log',x:2.6,z:2.0,r:.85}]:[]),{id:'dex',x:-2.55,z:2.0,r:.85},{id:'basket',x:1.2,z:3.1,r:.85},{id:'stone',x:0,z:6.6,r:.85}];if(BOTTLES)L.push({id:'bottle',x:-1.6,z:4.85,r:.85});
+ const L=[...(P.scroll?[{id:'log',x:2.6,z:2.0,r:.85}]:[]),{id:'basket',x:1.2,z:3.1,r:.85},{id:'stone',x:0,z:6.6,r:.85}];if(BOTTLES)L.push({id:'bottle',x:-1.6,z:4.85,r:.85});
  if(c)for(const o of P.spots)if(!c.seen.includes(o.id))L.push({id:o.id,x:o.stand[0],z:o.stand[1],r:1.05});
  Walk.places(L);hud()
 }
 function hud(){
  const n=letters().length+wanted().length+(S.duel?.state==='sent'&&S.duel.first!==mine()?1:0)+(R.hidden(S,mine())?1:0)+(BOTTLES&&S.bottles.some(b=>!b.opened||!b.saw[mine()])?1:0)+(S.news[mine()].length?1:0);
  A().hud(S.sora,n);const b=S.bottles.filter(b=>!b.opened).length;
- for(const [id] of TAGS){if(id==='log'||id==='dex')continue;const e=$('#tag-'+id),live=id==='stone'?S.duel?.state==='sent'&&S.duel.first!==mine():id==='basket'?!!R.hidden(S,mine())||S.cookies.some(c=>c.to===mine()&&c.found&&!c.opened):b>0;e.classList.toggle('live',!!live)}
+ for(const [id] of TAGS){if(id==='log')continue;const e=$('#tag-'+id),live=id==='stone'?S.duel?.state==='sent'&&S.duel.first!==mine():id==='basket'?!!R.hidden(S,mine())||S.cookies.some(c=>c.to===mine()&&c.found&&!c.opened):b>0;e.classList.toggle('live',!!live)}
  {const c=hunt();$('#hintb').classList.toggle('off',!c||!WALKS&&c.seen.length<2)}G.classList.toggle('left',S.left)
 }
 // ---------- Looking around and walking ----------
@@ -368,7 +368,7 @@ const acts={
  days(b){hush();days(b.dataset.d.split(','))},stone(){pier()},letter(){letter()},wants(){for(const c of wanted())c.seenw=now();save();hud();over9(()=>basket('out'))},gift(){shut();S.cookies.push({id:S.nextId++,from:1-mine(),to:mine(),type:'쿠폰',text:['어깨 안마 10분','야식 한 번 쏘기','소원 하나 들어주기'][S.nextId%3],how:'mail',cond:'now',set:now(),open:now(),spot:null,found:null,opened:null,want:null,done:null,seen:[],hint:0});save();setTimeout(ring9,700)},bottle(){bottle()},act(){use()},
  mtab(b){basket(b.dataset.v)},basket(){basket()},write(){write()},ty(b){draft.type=b.dataset.v;pressed(b);$('#ctx').placeholder=draft.type==='쿠폰'?'내일 아침은 내가 차릴게':'오늘 웃는 거 귀여웠어'},
  how(){if(!text9())return;there(choose)},mailnow(){if(!text9())return;draft.how='mail';S.cookies.push(cookieFrom());save();shut();toast(call(other())+'에게 알림을 보냈어요');scene()},
- log(){A().log()},dex(){A().dex()},flag(){A().theme()},home(){A().deco()},
+ log(){A().log()},flag(){A().theme()},home(){A().deco()},
  hid(b){hid(b.dataset.v)},hidex(){leaveHide()},
  back5(){back5()},edit(b){const c=find(b.dataset.id);ask9('<h2>'+esc(c.text)+'</h2><p>'+SPOT[c.spot].slice(0,2).join(' ')+'에 있어요</p><div class="dm">'+(c.open?'':'<button data-do="opn" data-id="'+c.id+'">지금 열어주기'+GO9+'</button>')+'<button data-do="del" data-id="'+c.id+'">숨기기 취소'+GO9+'</button></div><button class="go" data-do="mv" data-id="'+c.id+'">자리 바꾸기</button><button class="no" data-do="back5">돌아가기</button>')},
  mv(b){choose(+b.dataset.id)},opn(b){const c=find(b.dataset.id);c.open=now();save();basket('out');toast('이제 찾을 수 있어요')},del(b){S.cookies=S.cookies.filter(c=>c.id!==+b.dataset.id);save();basket('out');scene()},
@@ -391,7 +391,7 @@ const text9=()=>{draft.text=$('#ctx').value.trim();if(!draft.text){$('#ctx').foc
 let downAt=0,openAt=0;addEventListener('pointerdown',()=>{downAt=performance.now()},true);
 const clicks=e=>{if(e.isTrusted&&e.detail&&sheet&&downAt<openAt){e.stopPropagation();return}const b=e.target.closest('[data-do]');if(b){e.stopPropagation();acts[b.dataset.do]?.(b)}else if(e.target.id==='sheet'&&!duel&&!hiding&&!$('#card .crk')&&!$('#card .gl')){const x=$('.und9')&&$('#card .sx');x?x.click():shut()}};
 // ---------- What the island tells us ----------
-let near=null,clue=0;const NAMES={log:'섬 일지 펼치기',dex:'도감 보기',basket:'쿠키 바구니 열기',stone:'물수제비 뜨기',bottle:'유리병 보기'};
+let near=null,clue=0;const NAMES={log:'섬 일지 펼치기',basket:'쿠키 바구니 열기',stone:'물수제비 뜨기',bottle:'유리병 보기'};
 function use(){const id=near;if(!id)return;near=null;on('#act',0);Walk.refresh();if(SPOT[id])look9(id);else{if(id==='log')overview();acts[id]()}}
 const fire={
  near(id){near=sheet?null:id;if(near){$('#act').innerHTML=(GAME[id]?STICK:'')+(SPOT[id]?'뒤져보기':NAMES[id]||'만져보기');on('#act',1)}else on('#act',0)},
@@ -476,7 +476,7 @@ function tap(x,y){
  const view=G.dataset.view,p=Walk.ground(x,y),d=(a,b,h=0)=>{const q=Walk.at(a,b,h);return Math.hypot(q[0]-x,q[1]-y)},u=Math.max(26,Walk.scale()*.9);hush();
  if(view==='hide')return;
  if(view==='map'){
-  {const hit=[['stone',.5,6.05,.2],['basket',1.2,2.5,.4],...(BOTTLES?[['bottle',-1.6,5.35,.2]]:[]),...(Walk.PLAN.scroll?[['log',2.6,1.35,.8]]:[]),['dex',-2.55,1.35,.8],['flag',2.1,-1.15,3.4],...(hunt()?Walk.PLAN.spots.map(o=>[o.id,...o.at,.5]):[])].map(([id,a,b,h])=>[id,d(a,b,h)]).filter(v=>v[1]<u).sort((a,b)=>a[1]-b[1])[0];if(hit)return SPOT[hit[0]]?seek(hit[0]):acts[hit[0]]()}
+  {const hit=[['stone',.5,6.05,.2],['basket',1.2,2.5,.4],...(BOTTLES?[['bottle',-1.6,5.35,.2]]:[]),...(Walk.PLAN.scroll?[['log',2.6,1.35,.8]]:[]),['flag',2.1,-1.15,3.4],...(hunt()?Walk.PLAN.spots.map(o=>[o.id,...o.at,.5]):[])].map(([id,a,b,h])=>[id,d(a,b,h)]).filter(v=>v[1]<u).sort((a,b)=>a[1]-b[1])[0];if(hit)return SPOT[hit[0]]?seek(hit[0]):acts[hit[0]]()}
    const me=Walk.me();if(d(me.x,me.z,.5)<u)return WALKS?say('산책 갈까?',mine(),6000,'<div><button data-do="walk">산책하기</button></div>'):(Walk.jump(),note(660,.08,.08));
   if(d(-.68,-1.6,1.4)<Walk.scale()*1.5)return acts.home();
   for(const s of R.beach(S)){const b=R.BEACH[s.at];if(d(b[0],b[1])<u){if(WALKS)walk();Walk.goto(...b);return}}
@@ -493,7 +493,7 @@ let coming=0;
 function boot(canvas){
  const host=document.querySelector('#play9');root=host.shadowRoot||host.attachShadow({mode:'open'});root.innerHTML=PLAY_HTML;G=root.querySelector('#g');sea=canvas;stick=$('#stick');nub=$('#stick i');
  try{S=JSON.parse(localStorage[KEY]||'null')}catch{}if(S?.v!==4)begin();for(const c of S.cookies)if(c.told&&!c.found&&!c.opened&&c.how==='mail')c.found=c.told;S.phone=A().phone();
- $('#tags').innerHTML=TAGS.map(([id,t])=>'<button id="tag-'+id+'"'+(id==='log'||id==='dex'?' class="nm"':GAME[id]?' class="gm" aria-label="'+GAME[id]+' 놀이"':' aria-label="'+t+'"')+' data-do="'+id+'"><span>'+(GAME[id]?STICK:t)+'</span></button>').join('');
+ $('#tags').innerHTML=TAGS.map(([id,t])=>'<button id="tag-'+id+'"'+(id==='log'?' class="nm"':GAME[id]?' class="gm" aria-label="'+GAME[id]+' 놀이"':' aria-label="'+t+'"')+' data-do="'+id+'"><span>'+(GAME[id]?STICK:t)+'</span></button>').join('');
  root.addEventListener('click',clicks);root.addEventListener('keydown',e=>{if(e.key==='Enter'&&/^(ctx|dbet)$/.test(e.target.id)&&!e.isComposing){e.preventDefault();e.target.blur()}});hands();
  let ok=false;try{ok=Walk.init(sea,[{id:0,look:{hat:0}},{id:1,look:{hat:-1,glasses:true}}],(k,...a)=>fire[k]?.(...a))}catch(e){console.error(String(e&&e.stack||e))}
  setInterval(()=>{if(A().tab()==='isle'&&!duel&&!Island.editing())scene()},60000);setTimeout(sync,400);setInterval(ring9,1500);return ok

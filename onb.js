@@ -93,7 +93,7 @@ document.addEventListener('click',e=>{if(!lit||pal.open&&!lit.host)return;if(pas
 // Swipes and scrolls wait as well.
 for(const k of['pointerdown','touchstart','wheel'])document.addEventListener(k,e=>{if(!lit||pal.open&&!lit.host||e.target.closest?.('.gb0')||e.target.closest?.(lit.q)||past0(e))return;e.stopPropagation();if(k!=='pointerdown'&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
 // In the moments between two hints only the menu answers, and while the island is being opened nothing does.
-const REST='#app,#isle,#nav,#add,#book,#news',held=e=>{const t=e.target;if(lit||at==='main'||at==='stone'||!t.closest?.(REST))return false;
+const REST='#app,#isle,#nav,#add',held=e=>{const t=e.target;if(lit||at==='main'||at==='stone'||!t.closest?.(REST))return false;
  if(at==='pinch')return!t.closest('#app');if(FREE.includes(at))return!t.closest('#nav');if(at==='tips')return tipping>0;return true};
 for(const k of['click','pointerdown','touchstart','wheel','keydown'])document.addEventListener(k,e=>{if(k==='keydown'&&!/^(Enter| |Arrow.*)$/.test(e.key)||!held(e))return;e.stopPropagation();if(k!=='pointerdown'&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
 const go=s=>{at=s;run++;tipping=0;unlit();if(s==='join'||s==='code')try{localStorage.removeItem(JOIN)}catch{}else put9();STEP[s]()},next=()=>go(FLOW[K][ix(at)+1]||'main');

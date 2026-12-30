@@ -4,7 +4,7 @@ const U=Walk.U,R=Walk.wide9,TALL=Walk.tall,P=Walk.PLAN,{hypot,max,min,sin,cos}=M
 let act=()=>{},ed=null,data=null,ready=false,held=null,drag={},active=new Map(),moved=false,span=0,key='';
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),soft=c=>'#'+hex(c).map(v=>Math.round(v+(255-v)*.52).toString(16).padStart(2,'0')).join('');
 // Room to stand things: on the lawn, clear of what is built there and of the places one walks up to.
-const KEEP=[[...P.start,1],[-2.65,.05,.6],[1.2,2.7,.85],[2.6,2.05,.7],[-2.55,2.05,.7],[0,.6,.9],[0,2.6,.9],...P.spots.map(s=>[...s.stand,.7])];
+const KEEP=[[...P.start,1],[-2.65,.05,.6],[1.2,2.7,.85],[2.6,2.05,.7],[0,.6,.9],[0,2.6,.9],...P.spots.map(s=>[...s.stand,.7])];
 function open(n,x,z,skip,items){
  const a=x/U,b=z/U,r=R[n]*.5/U;if(hypot(a/5.8,b/3.85)>1-r*.12)return false;
  for(const [p,q,s] of Walk.solid())if(hypot(a-p,b-q)<s+r+.06)return false;const H=Walk.house();if(a>H[0]-r-.06&&a<H[2]+r+.06&&b>H[1]-r-.06&&b<H[3]+r+.3)return false;
@@ -18,7 +18,7 @@ function snap(n,x,z,skip=-1,items=ed?.items||[]){
 const girth=n=>n===3||n===4?0:n===5?.12:R[n]*.6/U;
 const list=()=>(data?.items||[]).map(([n,x,z,a],i)=>{const d=drag[i];return{id:'prop'+i,mesh:'prop'+n,x:(d?d[0]:x)/U,z:(d?d[1]:z)/U,y:d?d[2]:0,a:a||0,r:d?0:girth(n)}});
 function things(){
- const l=[...(P.scroll?[{id:'scroll',mesh:'scroll',x:P.log[0],z:P.log[1],a:-.15,s:1.02}]:[]),{id:'guide',mesh:'guide',x:P.dex[0],z:P.dex[1],a:.18,s:.98},{id:'our',mesh:'our-'+(data?.flag?.shape||'v'),x:P.flag[0],z:P.flag[1],a:-.12},...list()];
+ const l=[...(P.scroll?[{id:'scroll',mesh:'scroll',x:P.log[0],z:P.log[1],a:-.15,s:1.02}]:[]),{id:'our',mesh:'our-'+(data?.flag?.shape||'v'),x:P.flag[0],z:P.flag[1],a:-.12},...list()];
  const o=ed&&data.items[ed.idx];if(o&&!ed.wear)l.push({id:'sel',mesh:'sel',x:o[1]/U,z:o[2]/U,s:max(.5,R[o[0]]*.9)});return l
 }
 function apply(d,who,e){
@@ -55,6 +55,6 @@ return{hands,things,editing:()=>!!ed,wearing:()=>!!ed?.wear,
  greet(on,one){Walk.greet(on,one)},drop(w,fn){Walk.drop(w,fn)},falling:()=>Walk.falling(),
  spot(n,x,y,skip,from){const it=data.items;if(from)return snap(n,...from,skip,it);const r=Walk.canvas().getBoundingClientRect(),g=Walk.ground(x-r.left,y-r.top,.6);return snap(n,g[0]*U,g[1]*U,skip,it)},shift,
  settleItems(items){const out=[];for(const[n,x,z,a]of items){const p=snap(n,x,z,-1,out);if(p)out.push([n,...p,a||0])}return out},
- topOf(i){const o=data.items[i];return o&&Walk.at(o[1]/U,o[2]/U,TALL[o[0]]+.3)},where(k){const o={log:[...P.log,1.3],dex:[...P.dex,1.25],flag:[...P.flag,3.2]}[k];return o&&Walk.at(...o)},
+ topOf(i){const o=data.items[i];return o&&Walk.at(o[1]/U,o[2]/U,TALL[o[0]]+.3)},where(k){const o={log:[...P.log,1.3],flag:[...P.flag,3.2]}[k];return o&&Walk.at(...o)},
  picture(w=430){const c=document.createElement('canvas'),[W,H]=Walk.size();if(!W)return'';c.width=w;c.height=Math.round(w*H/W);c.getContext('2d').drawImage(Walk.canvas(),0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}}
 })();
