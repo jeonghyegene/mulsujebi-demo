@@ -100,3 +100,5 @@
 @media(prefers-reduced-motion:reduce){.go :is(.bb1,.ey0){animation:none}}
 @media(max-height:640px){#onb .mk0 svg{width:44px;height:44px}#onb .mk0 b{font-size:18px;line-height:22px}#onb.cv0 h1{font-size:19.5px;line-height:28px}.mo0{gap:6px}#onb.cv0 main{padding-top:8px}#onb.cv0 footer{gap:2px;padding:4px 20px 12px}}
 #pal .gb0{text-align:left}#pal .gb0 h2{margin:0;font-size:19px;line-height:26px;font-weight:720}#pal .gb0 p{margin:5px 0 0;font-size:15.5px;line-height:23px;color:#59636c}
+/* What the codes of this demo do */
+.try0{margin-top:22px;padding:15px 18px 16px;border-radius:20px;background:#f7f8f9;font-size:14px;line-height:20px;color:#59636c}.try0 dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:9px 0 0}.try0 dt{font-weight:650;color:#22252a;font-variant-numeric:tabular-nums}.try0 dd{margin:0}
