@@ -412,8 +412,8 @@ html,body{overscroll-behavior-x:none}html{touch-action:manipulation}#body{touch-
 :is(input,textarea):autofill{-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:#22252a!important;transition:background-color 99999s 99999s}
 /* The island, or a part of the app, did not come through. */
 .lost0{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px 28px 120px;background:#dcebf0;text-align:center;color:#22363f}.lost0.all{position:fixed;z-index:99;background:#fff}.lost0 h2{font-size:23px;line-height:32px;font-weight:740;letter-spacing:-.045em}.lost0 p{margin-bottom:14px;font-size:16px;line-height:24px;color:#3b505a}.lost0 button{width:min(300px,100%);height:56px;border:0;border-radius:28px;background:#10a37d;color:#fff;font-size:17px;font-weight:650;letter-spacing:-.035em}.lost0 .b{background:#fff;color:#22252a}
-/* No photos to gather yet: it is said the way the bundle says it, with a way to begin. */
-.no9{min-height:calc(min(100dvh,932px) - 210px)}.no9 button{height:48px;margin-top:16px;padding:0 22px 0 18px;gap:7px;border-radius:24px;background:radial-gradient(90% 120% at 50% 0,#ffffff38,#ffffff14 50%,#fff0 100%),oklch(from var(--cam) calc(l - var(--dl,.045)*.6) calc(c * 1.04) h);color:#fff;font-size:16px;font-weight:650;letter-spacing:-.035em}
+/* No photos to gather yet. */
+.no9{display:grid;place-items:center;min-height:calc(min(100dvh,932px) - 210px);font-size:16px;color:#66707a}
 /* Our first two */
 .two1{position:relative;display:flex;justify-content:center;gap:4px;margin:18px 0 4px;padding:0}.two1 .pic{position:relative!important;inset:auto!important;flex:0 1 150px;width:auto!important;height:auto!important;aspect-ratio:3/4;border-radius:22px 6px 6px 22px}.two1 .pic+.pic{border-radius:6px 22px 22px 6px}
 @media(prefers-reduced-motion:no-preference){.two1 .pic{animation:two1 .75s .18s cubic-bezier(.2,.85,.25,1.08) both}.two1 .pic+.pic{--q:-1}@keyframes two1{from{opacity:0;transform:translateX(calc(var(--q,1)*-64px)) rotate(calc(var(--q,1)*-7deg))}}}
@@ -859,7 +859,7 @@ function cards(){
  const box=$('#cards');if(flow9)flow9.land();mor9?.();
  if(wide()){last0='';same0=false;gone9=null;box.m9=mode;box.classList.remove('hopon')}
  if(mode==='y'){box.innerHTML=year();return}
- if(wide()&&!days().length){box.innerHTML='<div class="je no9">'+icon('LayoutGrid',44)+'<b>아직 모인 사진이 없어요</b><p>하루 한 장씩 남기면\n여기에서 한눈에 모아볼 수 있어요.</p><button data-do="shoot">'+icon('Camera',20)+'오늘 한 컷 남기기</button></div>';return}
+ if(wide()&&!days().length){box.innerHTML='<p class="no9">아직 모인 사진이 없어요</p>';return}
  if(wide()){const m={};days().reverse().forEach(k=>(m[k.slice(0,7)]??=[]).push(k));
   box.innerHTML='<div>'+Object.keys(m).map(x=>'<h2 class="mh">'+(x.slice(0,4)===today().slice(0,4)?'':x.slice(0,4)+'년 ')+ +x.slice(5)+'월</h2><div class="tiles">'+m[x].map(k=>'<button data-do="see" data-k="'+k+'" aria-label="'+md(k)+' 사진 보기">'+of(k).slice(0,2).map(p=>'<span class="pic" '+bg(p)+'></span>').join('')+'<b>'+ +k.slice(8)+'일</b></button>').join('')+'</div>').join('')+'</div>';return}
  // The same card as on the day before, such as an empty day ahead, stays where it is instead of coming in again.
