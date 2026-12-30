@@ -43,7 +43,7 @@ const STEP={
   if(b&&col===HERCOL)col='#2fc79b';a.S.col={me:col,you:b?HERCOL:col==='#ffc94d'?'#ff8f7a':'#ffc94d'};a.tint();
   page({back:'ob_back',h:'마음에 드는 색을<br>골라주세요',p:'내가 올린 날이 달력에 이 색으로 표시되고,<br>앱의 테마와 아이콘도 이 색으로 바뀌어요.',body:
   pick0(b)+
-  '<label class="fl0"><span>닉네임</span><span class="in9"><input id="obname" maxlength="8" enterkeyhint="done" autocomplete="off" placeholder="상대가 보게 될 이름" value="'+esc(name)+'"><small>'+name.length+'/8</small></span></label><p class="hint">색깔과 닉네임은 언제든 바꿀 수 있어요.</p>',foot:big('ob_me','시작하기',name?'':' disabled')})},
+  '<label class="fl0"><span>이름</span><span class="in9"><input id="obname" maxlength="8" enterkeyhint="done" autocomplete="off" placeholder="상대가 보게 될 이름" value="'+esc(name)+'"><small>'+name.length+'/8</small></span></label><p class="hint">색깔과 이름은 언제든 바꿀 수 있어요.</p>',foot:big('ob_me','시작하기',name?'':' disabled')})},
  cut(){if(a.S.photos.some(p=>p.by==='you'))return reply1();home0();guide({q:'.golab .lens,.card .lens',n:1,h:K==='B'?'첫 사진을 남겨볼까요?':'오늘 한 컷, 남겨볼까요?',p:K==='B'?HER+'도 아직 안 남겼어요.<br>카메라를 눌러 먼저 남겨보세요.':'하루에 딱 한 장이면 돼요.<br>카메라를 눌러보세요.',skip:'나중에 남기기',hit:camera})},
  pinch,
  keep(){if(jus.items.some(c=>c.by))return seen1();kept=false;const r=run,plus1=()=>r===run&&guide({q:'#add',n:3,h:'같이 가고 싶은 곳을 담아봐요',p:'사진이나 캡처를 올리면<br>AI가 제목과 메모를 채워줘요.',skip:'나중에 담기',hit(){unlit();jus.trial()}});
