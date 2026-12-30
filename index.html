@@ -20,9 +20,9 @@ window.OB={quiet:false,dress:false,solo:false,busy:false,closed:()=>false,early:
 body{background:#dfe6ea;color:var(--text);font:16px/1.45 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow:hidden}
 button,label.b{border:0;background:none;padding:0;font:inherit;font-weight:650;letter-spacing:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:transform .14s}button:active,label.b:active{transform:scale(.97)}
 :focus-visible,label.b:focus-within{outline:3px solid var(--brand);outline-offset:3px}svg{display:block;flex:none}[hidden]{display:none!important}h1,h2{letter-spacing:-.035em;line-height:1.25}
-/* On a phone iOS blurs the page into what stands behind the clock. Where a plain strip is fixed to the very top it takes the colour of that instead, and leaves the blur. So there is one, thin and in the colour of the screen: white, or the sea. */
-#edge9{display:none}@media(max-width:480px){html{background:#fff}body{--edge:#fff;background:var(--edge)}body:has(#isle:not([hidden])){--edge:var(--sea,#4fc3d1)}body:has(#isle.shut0:not([hidden])){--edge:#a6d9db}body:has(#onb:not([hidden])){--edge:#fff}
-#edge9{display:block;position:fixed;left:0;right:0;top:0;height:5px;z-index:9;background:var(--edge);pointer-events:none}}
+/* iOS fills behind the clock with the colour of a wide strip fixed to the very top, if it is more than 10px tall, and else with that of the body. It reads the value only, so a strip whose colour is cut to its (missing) text is never seen. bar9 lays a new one for every new colour, since iOS looks at each just once. */
+@media(max-width:480px){html{background:#fff}body{background:var(--edge,#fff)}}
+.edge9{display:none}@media(max-width:480px){.edge9{display:block;position:fixed;left:0;right:0;top:0;height:12px;z-index:99;pointer-events:none;-webkit-background-clip:text;background-clip:text;background-color:var(--edge,#fff)}}
 #phone{max-width:430px;height:100vh;height:100dvh;margin:auto;position:relative;overflow:hidden;overflow:clip;background:#fff}
 #isle{display:none}.in #isle:not([hidden]){display:block}
 #home,#app{position:absolute;inset:0;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:contain}#home::-webkit-scrollbar,#app::-webkit-scrollbar{display:none}
@@ -43,7 +43,7 @@ button,label.b{border:0;background:none;padding:0;font:inherit;font-weight:650;l
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 </style></head><body>
-<div id="edge9" aria-hidden="true"></div><div id="phone">
+<div class="edge9" aria-hidden="true"></div><div id="phone">
 <div id="home" aria-label="휴대폰 홈 화면"></div>
 <style>
 #app{background:#fff;transform:translateY(100%);visibility:hidden;transition:transform .42s cubic-bezier(.25,.95,.3,1),visibility 0s .42s}.in #app{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.25,.95,.3,1)}
@@ -93,7 +93,7 @@ button,label.b{border:0;background:none;padding:0;font:inherit;font-weight:650;l
 .ring{position:absolute;border:3px solid var(--me);border-radius:50%;translate:-50% -50%;pointer-events:none;z-index:30;animation:rg .8s ease-out both}@keyframes rg{from{transform:scale(.08)}to{transform:none;opacity:0}}
 .pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}@keyframes pop{from{transform:scale(.7)}}
 dialog{border:0;padding:0;max-width:none;max-height:none;width:min(100%,430px);color:inherit}#day{height:100vh;height:100dvh;margin:auto;background:#0f2231;overflow:hidden}
-:is(#pal,#pal2){max-height:94vh;overflow:auto;margin:auto auto 0;border-radius:30px 30px 0 0;background:#fff;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px))}:is(#pal,#pal2) h2{font-size:21px;margin-bottom:4px}:is(#pal,#pal2) .pk{display:flex;align-items:center;gap:12px;font-weight:700;margin:18px 0 10px}:is(#pal,#pal2) .pk svg{width:40px}:is(#pal,#pal2) .cs{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}:is(#pal,#pal2) .cs button{aspect-ratio:1;border-radius:50%;background:var(--c);color:#14303a}:is(#pal,#pal2) .cs button[aria-disabled=true]{opacity:1;cursor:default;background:color-mix(in srgb,var(--c) 26%,#fff);display:grid;place-items:center;padding:0}:is(#pal,#pal2) .cs button[aria-disabled=true] svg{width:72%;height:72%}
+:is(#pal,#pal2){max-height:86vh;overflow:auto;margin:auto auto 0;border-radius:30px 30px 0 0;background:#fff;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px))}:is(#pal,#pal2) h2{font-size:21px;margin-bottom:4px}:is(#pal,#pal2) .pk{display:flex;align-items:center;gap:12px;font-weight:700;margin:18px 0 10px}:is(#pal,#pal2) .pk svg{width:40px}:is(#pal,#pal2) .cs{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}:is(#pal,#pal2) .cs button{aspect-ratio:1;border-radius:50%;background:var(--c);color:#14303a}:is(#pal,#pal2) .cs button[aria-disabled=true]{opacity:1;cursor:default;background:color-mix(in srgb,var(--c) 26%,#fff);display:grid;place-items:center;padding:0}:is(#pal,#pal2) .cs button[aria-disabled=true] svg{width:72%;height:72%}
 :is(#pal,#pal2) .mini{height:auto;max-width:236px;margin:16px auto 0;gap:6px}:is(#pal,#pal2) .ss{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}:is(#pal,#pal2) .ss button{flex-direction:column;gap:9px;font-size:13px;font-weight:600;white-space:nowrap;letter-spacing:-.05em}:is(#pal,#pal2) .ss i{width:100%;max-width:44px;aspect-ratio:1;border-radius:50%;background:center/100% 100%}:is(#pal,#pal2) .ss [aria-checked=true]{outline:0}:is(#pal,#pal2) .ok{width:100%;height:54px;border-radius:27px;background:var(--text);color:#fff;font-size:17px;margin-top:20px}dialog::backdrop{background:#0b1d2aa6}
 #day{overflow:hidden;touch-action:pan-y}:is(#days,.days5){position:relative;height:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}:is(#days,.days5)>div{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;gap:3px}:is(#days,.days5)>div{will-change:transform}:is(#days,.days5) .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}:is(#days,.days5) .pic{flex:1;position:relative}:is(#days,.days5) .pic::after{content:"";position:absolute;inset:auto 0 0;height:96px;background:linear-gradient(#0000,#0b1d2a75)}:is(#days,.days5) .tag{z-index:1;font-size:18px}
 :is(#days,.days5) .ttl{position:absolute;inset:0 0 auto;padding:20px;color:#fff;font-weight:700;font-size:18px;background:linear-gradient(#0b1d2a6e,#0000);z-index:2;text-shadow:0 1px 5px #0b1d2a3d}:is(#days,.days5) .tag{text-shadow:0 1px 4px #0b1d2a2b}:is(#days,.days5) .ttl small{font-weight:500;margin-left:6px}dialog .x{z-index:3}
@@ -436,7 +436,7 @@ html,body{overscroll-behavior-x:none}html{touch-action:manipulation}#body{touch-
 #nav:has(.pop9){z-index:31}
 /* The way back to the diary, always in the same place. */
 /* While the keyboard is up a sheet stands on it, not behind it. What shows below for a moment on the way is the white of the sheet. */
-:is(#pal,#pal2){margin-bottom:var(--kb,0px);max-height:calc(94vh - var(--kb,0px));transition:margin-bottom .28s cubic-bezier(.25,.95,.3,1)}.kbd8 :is(#pal,#pal2)>.sf{padding-bottom:14px!important}.kbd8 #pal{box-shadow:0 60px 0 #fff}
+:is(#pal,#pal2){margin-bottom:var(--kb,0px);max-height:calc(84vh - var(--kb,0px));max-height:calc(min(88dvh,100dvh - 72px) - var(--kb,0px));transition:margin-bottom .28s cubic-bezier(.25,.95,.3,1)}.kbd8 :is(#pal,#pal2)>.sf{padding-bottom:14px!important}.kbd8 #pal{box-shadow:0 60px 0 #fff}
 /* Below every sheet: one row. The quiet choice on the left in grey, the main one on the right. */
 :is(#pal,#pal2) .sf:has(>:not([hidden])){display:flex;gap:8px}
 :is(#pal,#pal2) .sf>button:not([hidden]){flex:1 1 0!important;width:auto!important;min-width:0;height:56px!important;margin:0!important;padding:0 10px!important;border-radius:28px!important;font-size:17px!important;font-weight:650!important;letter-spacing:-.035em;white-space:nowrap}
@@ -1164,7 +1164,13 @@ data3=()=>({items:ed3?ed3.items:it3(),roof:ed3?ed3.roof:S.roof3||ROOFS[0],flag:{
 // The hour outside, tuned to Seoul: dawn and dusk drift with the season.
 // The onboarding used to pin the island to daytime without being asked; that is undone once.
 skyNow3=(now=new Date())=>{if(!S.sky1){S.sky1=1;if(S.sky==='day')S.sky='auto';save()}if(S.sky&&S.sky!=='auto')return[S.sky,S.sky,0];const h=now.getHours()+now.getMinutes()/60,day=(now-new Date(now.getFullYear(),0,0))/864e5,c=Math.cos((day-172)/365*2*Math.PI),up=6.45-1.3*c,set=18.6+1.35*c,l=[[up-1,'night'],[up-.3,'dusk'],[up+.1,'dusk'],[up+.9,'day'],[set-1.25,'day'],[set-.4,'dusk'],[set+.3,'dusk'],[set+1.1,'night']];for(let i=1;i<l.length;i++)if(h>=l[i-1][0]&&h<l[i][0])return[l[i-1][1],l[i][1],(h-l[i-1][0])/(l[i][0]-l[i-1][0])];return['night','night',0]};
-function sky3(slow){const[a,b,u]=skyNow3();Island.setSky(a,b,u,!slow);Island.setSeason(S.season,!slow);setTimeout(()=>{if(Walk.well())document.body.style.setProperty('--sea',Walk.water())},slow?1700:60);$('#isle').dataset.sky=u<.5?a:b}
+function sky3(slow){const[a,b,u]=skyNow3();Island.setSky(a,b,u,!slow);Island.setSeason(S.season,!slow);setTimeout(()=>bar9(true),slow?1700:300);$('#isle').dataset.sky=u<.5?a:b}
+// The colour behind the clock: white, or the sea as it is drawn along the top. While the island opens or closes it stays what it was, and changes once the new screen has reached the top.
+const bar9=(()=>{let was='',col='#fff';const one=document.createElement('canvas');one.width=16;one.height=1;
+ const sea=()=>{try{const s=$('#sea3'),g=one.getContext('2d',{willReadFrequently:true});g.drawImage(s,0,0,s.width,Math.max(1,s.height*.01),0,0,16,1);const d=g.getImageData(0,0,16,1).data,m=[0,1,2].map(k=>{let v=0;for(let i=k;i<64;i+=4)v+=d[i];return Math.round(v/16)});if(m[0]+m[1]+m[2]>60)return'rgb('+m+')'}catch{}return Walk.water()};
+ return fresh=>{if(window1)return;const isle=tab==='isle'&&!$('#isle').hidden&&$('#onb').hidden,k=!isle?'page':$('#isle').classList.contains('shut0')?'fog':'sea';if(k===was&&!(fresh&&k==='sea'))return;if(k==='sea'&&!Walk.well())return;was=k;const c=k==='page'?'#fff':k==='fog'?'#a6d9db':sea();if(c===col)return;col=c;
+  document.body.style.setProperty('--edge',c);const o=document.querySelector('.edge9'),e=o.cloneNode();o.replaceWith(e)}})();
+setInterval(()=>bar9(),200);
 function boot3(){if(on3)return;on3=true;Island.label(()=>'섬 일지');Island.init($('#sea3'),$('#pins3'),point3);sky3()}
 // Props set down before the scroll came make room for them, once.
 const room3=()=>{if(S.set3===4)return;S.set3=4;if(S.it3)S.it3=Island.settleItems(S.it3);save()};
@@ -1273,7 +1279,7 @@ function unfold(to='log'){
  const m=window1=app.animate([{clipPath:'inset('+y+'px 0px '+(h-y)+'px 0px round 28px)'},{clipPath:'inset(0px 0px 0px 0px round 28px)',offset:.97},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],{duration:T,easing:'cubic-bezier(.55,0,.15,1)',fill:'both'});
  for(const x of[...$('#hud3').children,$('#play9')])x.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});$('#pins3').animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards',id:'pin'});
  setTimeout(()=>{if(tab!=='isle')$('#add').classList.toggle('off',noadd())},T*.7);
- m.onfinish=()=>{if(window1===m)window1=null;m.cancel();$('#pins3').getAnimations().forEach(x=>x.cancel());app.style.zIndex=app.style.transition='';if(tab!=='isle'){e.hidden=true;Island.hide();save();home()}e.inert=false}
+ m.onfinish=()=>{if(window1===m)window1=null;m.cancel();$('#pins3').getAnimations().forEach(x=>x.cancel());app.style.zIndex=app.style.transition='';if(tab!=='isle'){e.hidden=true;Island.hide();save();home()}e.inert=false;bar9()}
 }
 // Our two drawn pebbles pop up flat in the round window, leap out over the top, and come down from the sky in the round.
 function duo3(x,y,z,from){
@@ -1301,7 +1307,7 @@ function sail(to,from){
  const m=window1=box.animate(k,{duration:fly?1700:go?880:620,fill:'both'}),hold=from&&$('#home').animate([{opacity:1,transform:'none',visibility:'visible'},{opacity:1,transform:'none',visibility:'visible'}],{duration:fly?1700:880});
  for(const e of[...$('#hud3').children,$('#play9')])if(!e.matches('.stage'))go?e.animate([{opacity:0},{opacity:0,offset:.72},{opacity:1}],{duration:fly?1950:1060}):e.animate([{opacity:1},{opacity:0}],{duration:130,fill:'forwards'});
  if(fly)duo3(X,Y,z,from);else $('.duo3')?.remove();
- m.onfinish=()=>{if(window1===m)window1=null;m.cancel();hold&&hold.cancel();app.style.transition=app.style.visibility=isle1.style.zIndex='';body.style.pointerEvents='';const b=tab==='isle';page0();if(b){app.scrollTop=0;app.style.overflow='hidden'}isle1.hidden=!b;sailing3=false;if(G3){b?nav3():rest3()}}
+ m.onfinish=()=>{if(window1===m)window1=null;m.cancel();hold&&hold.cancel();app.style.transition=app.style.visibility=isle1.style.zIndex='';body.style.pointerEvents='';const b=tab==='isle';page0();if(b){app.scrollTop=0;app.style.overflow='hidden'}isle1.hidden=!b;sailing3=false;if(G3){b?nav3():rest3()}bar9()}
 }
 // Drawn behind the island or the things kept together, the log still has to be measured, so it is laid out alone for a moment without being seen. Beside another page it would be given no room.
 const draw=()=>{const h=body.hidden,j=$('#jus'),g=j.hidden,a=$('#app'),y=a.scrollTop;if(h){j.hidden=true;body.hidden=false}top();cards();if(h){body.hidden=true;j.hidden=g;a.scrollTop=y}$('#add').classList.toggle('off',noadd())};
