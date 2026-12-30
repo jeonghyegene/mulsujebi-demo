@@ -442,14 +442,17 @@ sea.onpointerdown=e=>{
  try{sea.setPointerCapture(e.pointerId)}catch{}if(Island.editing())return Island.hands.down(e);const[X,Y]=at9(e),[W,H]=Walk.size();if(sheet)return;if(duel)return down(e);
  const side=S.left?X>W*.46:X<W*.54;
  if(Walk.mode()==='walk'&&!hold&&!fingers.size&&e.pointerType!=='mouse'&&side&&Y>H*.6){hold={id:e.pointerId,x:X,y:Y};stick.classList.add('on');stick.style.left=X+'px';stick.style.top=Y+'px';return}
- fingers.set(e.pointerId,[X,Y]);gap=0;last=null;if(fingers.size===1){two9=false;moved=0;t0=performance.now();dz9=tap9&&e.timeStamp-tap9.t<330&&Math.hypot(X-tap9.x,Y-tap9.y)<44&&/map|walk/.test(G.dataset.view)?{x:X,y:Y,on:false}:null}else dz9=null;tap9=null;Walk.view.spin=Walk.view.vx=Walk.view.vz=0;Walk.touch(fingers.size)
+ // The first finger down is alone, whatever is remembered: one whose going was missed must not make this one count as two.
+ if(e.isPrimary)fingers.clear();
+ fingers.set(e.pointerId,[X,Y]);gap=0;last=null;if(fingers.size===1){two9=false;moved=0;t0=performance.now();dz9=tap9&&e.timeStamp-tap9.t<240&&Math.hypot(X-tap9.x,Y-tap9.y)<28&&/map|walk/.test(G.dataset.view)?{x:X,y:Y,on:false}:null}else dz9=null;tap9=null;Walk.view.spin=Walk.view.vx=Walk.view.vz=0;Walk.touch(fingers.size)
 };
 sea.onpointermove=e=>{
  if(Island.editing())return Island.hands.move(e);const[X,Y]=at9(e),f=fingers.get(e.pointerId);
  if(f){
   const x=X-f[0],y=Y-f[1];fingers.set(e.pointerId,[X,Y]);moved+=Math.hypot(x,y);
   // One finger slides the view, two only bring it nearer; the globe is what turns the island.
-  if(dz9&&fingers.size===1){if(!dz9.on&&Math.abs(Y-dz9.y)>5){dz9.on=true;seeking++;Walk.halt();hush();return}if(dz9.on)Walk.zoom(Math.exp(-y*.0085),dz9.x,dz9.y);return}
+  // Two short taps in one place and then clearly up or down: only that is meant to bring it nearer. Any other way it is a slide like every other.
+  if(dz9&&fingers.size===1){if(dz9.on)return Walk.zoom(Math.exp(-y*.0085),dz9.x,dz9.y);const a=Math.abs(X-dz9.x),b=Math.abs(Y-dz9.y);if(Math.max(a,b)<10)return;if(b>a*1.6){dz9.on=true;seeking++;Walk.halt();hush();return}dz9=null}
   if(fingers.size>1){two9=true;const [a,b]=[...fingers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)Walk.zoom(d/gap,...mid9);else mid9=[(a[0]+b[0])/2,(a[1]+b[1])/2];gap=d;last=null}
   else if(moved>6&&!two9){Walk.pan(x,y);const n=performance.now(),g=Math.max(8,n-(last?.t||n-16));last={t:n,x:(last?.x||0)*.4+x/g*600,y:(last?.y||0)*.4+y/g*600}}
   return
@@ -457,9 +460,9 @@ sea.onpointermove=e=>{
  if(hold?.id!==e.pointerId)return;let x=X-hold.x,y=Y-hold.y;const d=Math.hypot(x,y),q=Math.min(1,d/RAD);if(d){x=x/d*q;y=y/d*q}nub.style.transform='translate('+x*RAD+'px,'+y*RAD+'px)';stick.classList.toggle('run',q>.88);Walk.push(x,y)
 };
 const lift9=e=>{
- if(Island.editing())return Island.hands.up(e);
- if(duel)return up(e,e.type==='pointercancel'?true:0);if(hold?.id===e.pointerId)return drop();if(!fingers.delete(e.pointerId))return;gap=0;Walk.touch(fingers.size);if(dz9){const on=dz9.on;dz9=null;if(on)return}
- if(moved<9&&!fingers.size&&e.type==='pointerup'&&performance.now()-t0<600){const[x,y]=at9(e);tap9={t:e.timeStamp,x,y};return tap(x,y)}
+ if(Island.editing()){fingers.delete(e.pointerId);return Island.hands.up(e)}
+ if(duel){if(fingers.delete(e.pointerId))Walk.touch(fingers.size);return up(e,e.type==='pointercancel'?true:0)}if(hold?.id===e.pointerId)return drop();if(!fingers.delete(e.pointerId))return;gap=0;Walk.touch(fingers.size);if(dz9){const on=dz9.on;dz9=null;if(on)return}
+ if(moved<9&&!fingers.size&&e.type==='pointerup'&&performance.now()-t0<600){const[x,y]=at9(e);tap9=moved<5&&performance.now()-t0<220?{t:e.timeStamp,x,y}:null;return tap(x,y)}
  if(last&&performance.now()-last.t<60&&!fingers.size)Walk.throw9(last.x,last.y);last=null
 };
 // Two fingers anywhere on the island bring only the island nearer, even when one lands on a label. The page itself never zooms.
