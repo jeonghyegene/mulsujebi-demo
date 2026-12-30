@@ -335,12 +335,12 @@ async function land1(){
  const r=run,ok=()=>r===run;phone.classList.add('went');if(a.ed3)a.done3();isle0({folk:[true,true],flag:true,t:0});a.save();await wait(still?50:900);if(!ok())return;
  Walk.veil({folk:[false,false]});if(!still)Island.drop(200,a.thud3);await wait(still?50:300);for(let i=0;i<120&&Island.falling()&&Walk.view&&ok();i++)await wait(100);if(!ok())return;Walk.plant();await wait(still?50:430);if(!ok())return;Walk.puff();a.thud3([-99,-99]);Island.greet(true,true);
  const e=document.createElement('div');e.className='tt0';e.setAttribute('role','status');const n=a.isle9(),c=n.charCodeAt(n.length-1)-44032;e.innerHTML='<b>'+esc(n+(c>=0&&c%28?'이':'가'))+' 열렸어요!</b><span>'+esc(a.stay9())+'</span>';phone.append(e);if(!still)e.animate([{opacity:0,transform:'translateY(14px) scale(.94)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.9,.25,1.2)'});
- await wait(4200);if(ok())go('tips')
+ await wait(3000);if(ok())go('tips')
 }
 // Three things on the island, lit like everywhere else: each waits until it is touched itself. The first cookie is really picked up.
 async function tips1(){
  const r=run,ok=()=>r===run;tidy();tipping=1;if(a.ed3)a.done3();if(!live||a.tab!=='isle'){isle0({folk:[false,false],flag:false,t:0})}else a.isle();
- Walk.veil({folk:[false,false],flag:false});opened=true;live=false;put9();phone.classList.remove('obi','went','obn');phone.classList.add('tip1');dot();a.save();const P=Play.gift();await wait(1200);if(!ok())return;
+ Walk.veil({folk:[false,false],flag:false});opened=true;live=false;put9();phone.classList.remove('obi','went','obn');phone.classList.add('tip1');dot();a.save();const P=Play.gift();await wait(800);if(!ok())return;
  const step=o=>new Promise(f=>guide({of:3,...o,off(){f(1)},hit(){unlit();f()}})),end=()=>{phone.classList.remove('tip1');tipping=0;at='main';OB.quiet=false;put9()},had=a.soras,round=(x,y,s)=>({left:x-s/2,top:y-s/2,width:s,height:s}),
  inner=q=>$('#play9').shadowRoot?.querySelector(q),mid=(e,s)=>{const b=e?.getBoundingClientRect();return b?.width?round(b.left+b.width/2,b.top+b.height/2,Math.max(s,b.width,b.height)):null};
  for(let i=0;i<2&&a.soras<=had;i++){
