@@ -1695,7 +1695,7 @@ let two1=null;
 const pair1=()=>{const T=today(),both=k=>of(k).some(p=>p.by==='me')&&of(k).some(p=>p.by==='you');return!S.two1&&both(T)&&!days().some(k=>k!==T&&both(k))},
 duo1=f=>{if(!pair1())return false;S.two1=1;save();two1={f,see:false};const pic=b=>'<span class="pic" '+sq(of(today()).find(p=>p.by===b))+'></span>';
  sheet('<h2 id="palt">우리의 첫 두 컷이 모였어요</h2><p style="margin-top:4px">오늘 하루가 두 사람의 사진으로 채워졌어요.</p><div class="two1" role="img" aria-label="나와 '+esc(NAME)+'의 오늘 사진">'+pic('me')+pic('you')+'</div><button class="ok pri" data-do="two1">오늘의 두 컷 보기</button>');return true};
-acts.two1=()=>{if(two1)two1.see=true;$('#pal').close();see(today())};
+acts.two1=()=>{if(two1)two1.see=true;$('#pal').close();see(today());setTimeout(()=>$('#day').open&&!$('#pal').open&&OB.share?.(),still?0:900)};
 {const end=()=>{const f=two1?.f;two1=null;f?.()};$('#pal').addEventListener('close',()=>setTimeout(()=>{if(two1&&!two1.see&&!$('#pal').open)end()},120));$('#day').addEventListener('close',()=>setTimeout(()=>two1?.see&&end(),120))}
 let calm1=0;setInterval(()=>{if(S.two1||!pair1()||tab!=='log'||cam||fly8||sentId||zm||pn8||gliding||flow9||hand||run||OB.early()||OB.busy||OB.lit?.()||document.hidden||!phone.classList.contains('in')||document.querySelector('dialog[open]')||$('#toast').classList.contains('on'))return void(calm1=0);if(++calm1>2)duo1()},600);
 // Everything from the beginning: an empty diary, or one the partner has already used.
