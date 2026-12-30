@@ -20,8 +20,9 @@ window.OB={quiet:false,dress:false,solo:false,busy:false,closed:()=>false,early:
 body{background:#dfe6ea;color:var(--text);font:16px/1.45 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow:hidden}
 button,label.b{border:0;background:none;padding:0;font:inherit;font-weight:650;letter-spacing:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:transform .14s}button:active,label.b:active{transform:scale(.97)}
 :focus-visible,label.b:focus-within{outline:3px solid var(--brand);outline-offset:3px}svg{display:block;flex:none}[hidden]{display:none!important}h1,h2{letter-spacing:-.035em;line-height:1.25}
-/* On a phone the page's own ground shows behind the clock, where iOS blurs it into the screen, so it takes the colour of what is on the screen: white, or the sea. */
-@media(max-width:480px){html,body{background:#fff}body:has(#isle:not([hidden])){background:var(--sea,#4fc3d1)}body:has(#isle.shut0:not([hidden])){background:#a9d3dc}body:has(#onb:not([hidden])){background:#fff}}
+/* On a phone iOS blurs the page into what stands behind the clock. Where a plain strip is fixed to the very top it takes the colour of that instead, and leaves the blur. So there is one, thin and in the colour of the screen: white, or the sea. */
+#edge9{display:none}@media(max-width:480px){html{background:#fff}body{--edge:#fff;background:var(--edge)}body:has(#isle:not([hidden])){--edge:var(--sea,#4fc3d1)}body:has(#isle.shut0:not([hidden])){--edge:#a6d9db}body:has(#onb:not([hidden])){--edge:#fff}
+#edge9{display:block;position:fixed;left:0;right:0;top:0;height:5px;z-index:9;background:var(--edge);pointer-events:none}}
 #phone{max-width:430px;height:100vh;height:100dvh;margin:auto;position:relative;overflow:hidden;overflow:clip;background:#fff}
 #isle{display:none}.in #isle:not([hidden]){display:block}
 #home,#app{position:absolute;inset:0;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:contain}#home::-webkit-scrollbar,#app::-webkit-scrollbar{display:none}
@@ -42,7 +43,7 @@ button,label.b{border:0;background:none;padding:0;font:inherit;font-weight:650;l
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 </style></head><body>
-<div id="phone">
+<div id="edge9" aria-hidden="true"></div><div id="phone">
 <div id="home" aria-label="휴대폰 홈 화면"></div>
 <style>
 #app{background:#fff;transform:translateY(100%);visibility:hidden;transition:transform .42s cubic-bezier(.25,.95,.3,1),visibility 0s .42s}.in #app{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.25,.95,.3,1)}
