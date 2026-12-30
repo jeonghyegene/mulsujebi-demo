@@ -1596,6 +1596,8 @@ grid8=(a,b,ra,rb)=>{const x=a.querySelector('#cards'),y=b.querySelector('#cards'
 near8=(l,x,y)=>l.map(e=>({e,r:at8(e)})).sort((a,b)=>Math.hypot(a.r.x-x,a.r.y-y)-Math.hypot(b.r.x-x,b.r.y-y))[0];
 // dir is 1 for more time or more photos, -1 for less.
 function begin8(dir,x,y,k){
+ if(OB.wheel&&mode==='y'&&dir<0)return false; // the lesson ends with the year: from there only its own button leads on
+
  end7?.();
  const app=$('#app'),all=mode==='all',i=(all?COLS8:ORD8).indexOf(all?fine8():mode)+dir,to=(all?COLS8:ORD8)[i];if(!to||zm)return false;
  mor9?.();cancelAnimationFrame(run);run=0;const was={mode,anchor,sel,top:app.scrollTop,gc:fine8()},o=P0(),mine=(sel||anchor).slice(0,7)+'-01';if(mode==='y'&&x===undefined&&$('#app [data-do=mon][data-k="'+mine+'"]'))k??=mine;x??=o.left+o.width/2;y??=o.top+o.height*.4;

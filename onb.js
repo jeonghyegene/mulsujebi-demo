@@ -201,15 +201,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&/^(o
 let mouse=null;for(const k of['pointerdown','pointermove'])document.addEventListener(k,e=>{mouse=e.pointerType==='mouse'},{capture:true,passive:true});
 const FINE=()=>mouse??(matchMedia('(hover:hover) and (pointer:fine)').matches&&!navigator.maxTouchPoints),
 ASK=(m,f)=>({1:f?['마우스 휠을 아래로 굴려보세요','한 달이 한눈에 펼쳐져요.<br>위의 날짜를 눌러도 돼요.']:['두 손가락으로 오므려보세요','한 달이 한눈에 펼쳐져요.'],m:f?['좋아요! 한 번 더 굴려보세요','이번에는 1년이 펼쳐져요.']:['좋아요! 한 번 더 오므려보세요','이번에는 1년이 펼쳐져요.'],
- y:['하루 한 장이 모이면 이렇게 돼요','빈 날을 채운 건 예시 사진이에요.<br>'+(f?'휠을 위로 굴리면 다시 돌아가요.':'두 손가락을 벌리면 다시 돌아가요.')]})[m];
+ y:['하루 한 장이 모이면 이렇게 돼요','빈 날을 채운 건 예시 사진이에요.']})[m];
 async function pinch(){
  const r=run,mine=()=>r===run,T=today(),S=a.S,keep=S.photos.slice(),P=['o0','o1','o3','o4','o5','o6','o7','o8','d0','d1','d2','d3','d5'];
  obc.hidden=true;stay0();phone.classList.add('obn');a.today0();a.show('log');a.draw();
  let z=7;const rnd=()=>(z=(z*1103515245+12345)%2147483648)/2147483648,egs=[];for(let i=1;i<365;i++){const k=plus(T,-i),v=rnd(),add=by=>egs.push({id:'eg'+i+by,d:k,by,src:'img/'+P[Math.floor(rnd()*P.length)]+'.webp',t:'12:00',cap:'',eg:1});if(i<7||v<.56)add('me');if(i>6&&(v<.3||v>.56&&v<.8))add('you')}
  const since=S.since,app=$('#app'),from=T.slice(5)>'03'?T.slice(0,4)+'-01-01':plus(T,-364);S.since=from;let last=0,said='',how=null,f=null,since0=0;
  const touch=()=>{last=performance.now();if(f)f.classList.remove('on')},
- // A tap would lead elsewhere; only the title answers, which does the same for a hand that cannot pinch.
- tap=e=>{if(e.target.closest?.('#app')&&!e.target.closest('[data-do=step9]')){e.stopPropagation();e.preventDefault()}},ev=['touchstart','touchmove','wheel'];
+ // A tap would lead elsewhere; only the title answers, which does the same for a hand that cannot pinch, and once the year is reached not even that.
+ tap=e=>{if(e.target.closest?.('#app')&&(a.mode==='y'||!e.target.closest('[data-do=step9]'))){e.stopPropagation();e.preventDefault()}},ev=['touchstart','touchmove','wheel'];
  for(const k of ev)app.addEventListener(k,touch,{passive:true});document.addEventListener('click',tap,true);
  pinch.end=()=>{if(!pinch.end)return;pinch.end=null;OB.wheel=false;for(const k of ev)app.removeEventListener(k,touch);document.removeEventListener('click',tap,true);a.zm?.end(true);S.photos=S.photos.filter(p=>!p.eg);S.since=since;$('.fg0')?.remove();a.today0();a.draw()};
  OB.wheel=true;await wait(250);
