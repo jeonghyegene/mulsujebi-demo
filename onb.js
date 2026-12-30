@@ -127,45 +127,46 @@ function resume(){
 }
 const HERS=()=>[{by:1,kind:'photo',cat:'맛집·카페',title:'이번 주말 연남동 맛집 후보',memo:'토요일에 갈까?',set:['o9','o1','o7'].map(n=>({s:'img/'+n+'.webp'}))},{by:1,kind:'link',cat:'맛집·카페',web:'instagram.com',reel:'o9',from:'pasta.note',title:'성수에서 꼭 가봐야 할 생면 파스타 5곳',memo:'두 번째 가게에서 트러플 파스타 먹어보자!'},{by:1,kind:'photo',cat:'놀거리',title:'빛이랑 꽃, 전시 데이트',memo:'',set:[{s:'img/o8.webp'}]},{by:1,kind:'memo',cat:'생활·메모',title:'같이 볼 영화',memo:'주말에 하나 골라서 보자'}];
 
-// ---------- The cover: a pebble skips three times, comes to rest as the app's mark and says its name. Then one thing is shown: my photo and yours become one day, which takes its place as today, the last of the month (H), and the other days spread out from it.
-// m mine, y theirs, b both.
-const MONTH='. . . m . . y . m . . b . . y . . m . . m . . b . . y . . m . . m . H'.split(' '),PAIR=[['o9','40% 88%',175],['o2','50% 60%',150]];
+// ---------- The cover: our month, larger than the page, is the water. A pebble skips across it. Where it first touches, a day takes both our photos and the first line is said; at the second a day turns into a thing kept, with the second line; then it sits down as the app's mark.
+// Afterwards any day may be touched, and the pebble hops there.
+// g empty, m mine, y theirs, 1 the first touch, 2 the second.
+const SEA='g m g g g|y 1 g g m|g g 2 g g|g y g g g|m g g y g'.split('|').map(r=>r.split(' ')),TINT={m:'#2fc79b',y:'#ffc94d'},half=(n,x,p)=>'<img src="img/'+n+'.webp" alt="" draggable="false" style="left:'+x+';width:50%;object-position:'+p+'">',
+SEEN0={1:half('o1','0','30% 50%')+half('o3','50%','78% 50%'),2:'<img src="img/o7.webp" alt="" draggable="false" style="left:0;width:100%;object-position:60% 90%">'};
 let calm=false;
 function cover(){
- const quick=calm||still,snap=(n,c)=>'<q class="'+c+'" style="background-image:url(img/'+PAIR[n][0]+'.webp);background-position:'+PAIR[n][1]+';background-size:'+PAIR[n][2]+'% auto"></q>',
- cell=(w,i)=>'<i style="--d:'+Math.hypot(6-i%7,4-Math.floor(i/7)).toFixed(2)+'" class="'+(w==='H'?'b hx0':w==='.'?'':w)+'">'+(w==='H'?'<em>'+snap(0,'')+snap(1,'mk1')+'</em>':w==='.'?'':'<u></u>')+'</i>';
- calm=false;
- page({cls:'cv0'+(quick?' go end':''),body:'<button class="mk0" data-do="ob_again0" aria-label="물수제비. 처음 장면 다시 보기"><svg viewBox="0 0 64 64" aria-hidden="true"><g class="rp0"></g><g class="rg0"><path class="wv0" d="M5 48Q18 43 32 44Q52 39 59 44C66 50 45 56 29 56C11 57-4 54 5 48M12 50C18 54 48 51 52 46Q27 51 12 50" fill-rule="evenodd"/></g><g class="bb1"><g class="pb0"><path d="M7 36C3 30 9 19 19 15C30 11 40 13 43 21C46 30 39 37 25 39C16 41 10 40 7 36Z"/><g class="ey0"><ellipse cx="25" cy="25" rx="2.3" ry="3.3"/><ellipse cx="35" cy="23" rx="2.3" ry="3.3"/></g></g><g class="dr0"><ellipse cx="53" cy="15" rx="4" ry="7" transform="rotate(32 53 15)"/><circle cx="59" cy="27" r="3"/></g></g></svg><b>물수제비</b></button><div class="mo0" aria-hidden="true">'+MONTH.map(cell).join('')+(quick?'':'<span class="dx0"><span class="dy0"><span class="p1">'+snap(0,'')+'</span><span class="p2">'+snap(1,'mk1')+snap(1,'fl1')+'</span><svg viewBox="0 0 132 132"><defs><linearGradient id="rg1" x1="0" y1="1" x2="1" y2="0"><stop offset=".22" stop-color="#ffc94d"/><stop offset=".78" stop-color="#2fc79b"/></linearGradient></defs><circle cx="66" cy="66" r="62.5" pathLength="1" transform="rotate(-90 66 66)"/></svg></span></span>')+'</div><h1 tabindex="-1"><span>하루 한 장씩, 둘의 달력에</span><span>가끔 한 장씩, 둘의 보관함에</span></h1>',foot:big('ob_mail','이메일로 시작하기')+txt('ob_code1','초대 코드가 있어요')});
- if(!quick)skip3()
+ const quick=calm||still;calm=false;
+ page({cls:'cv0',body:'<div class="se0"><div class="gr0" aria-hidden="true"></div><h1 tabindex="-1"><span>하루 한 장만, 둘의 달력에</span><span>가끔 하나씩, 둘의 보관함에</span></h1><svg class="pe0" viewBox="0 0 390 560" role="img" aria-label="물수제비"><g class="lg0"><path class="wv0" d="M5 48Q18 43 32 44Q52 39 59 44C66 50 45 56 29 56C11 57-4 54 5 48M12 50C18 54 48 51 52 46Q27 51 12 50" fill-rule="evenodd"/><g class="dr0"><ellipse cx="53" cy="15" rx="4" ry="7" transform="rotate(32 53 15)"/><circle cx="59" cy="27" r="3"/></g></g><g class="pb0"><path d="M7 36C3 30 9 19 19 15C30 11 40 13 43 21C46 30 39 37 25 39C16 41 10 40 7 36Z"/><g class="ey0"><ellipse cx="25" cy="25" rx="2.3" ry="3.3"/><ellipse cx="35" cy="23" rx="2.3" ry="3.3"/></g></g></svg></div>',foot:big('ob_mail','이메일로 시작하기')+txt('ob_code1','초대 코드가 있어요')});
+ skip3(quick)
 }
-async function skip3(){
- const m=onb.querySelector('.mk0'),q=s=>m.querySelector(s),main=onb.querySelector('main'),body=q('.pb0'),eyes=q('.ey0'),drops=q('.dr0'),ring=q('.rg0'),rip=q('.rp0'),word=q('b'),NS='http://www.w3.org/2000/svg';
- OB.busy=true;onb.className='cv0';
- const place=()=>{const a=main.getBoundingClientRect(),y=m.offsetTop+m.offsetHeight/2;m.style.setProperty('--dy',(a.height*.47-y)+'px')};place();
- const set=(e,v)=>e.setAttribute('transform',v),c01=v=>Math.max(0,Math.min(1,v)),soft=(a,b,t)=>{const v=c01((t-a)/(b-a));return v*v*(3-2*v)},near=(d,s)=>Math.exp(-d*d/(s*s));
- // Where it touches the water, when, and how high it flies in between: each hop is shorter and lower than the one before.
- const X=[-128,-74,-34,0],T=[0,.46,1,1.45],H=[34,25,16],rings=[];
- for(let k=0;k<3;k++)for(let j=0;j<2;j++){const e=document.createElementNS(NS,'ellipse');e.setAttribute('cx',32+X[k+1]);e.setAttribute('cy',49.5);rip.append(e);rings.push([e,T[k+1]+j*.13,(k===2?46:38)-j*13])}
+async function skip3(quick){
+ const w=onb.querySelector('.se0'),main=w.parentNode,q=s=>w.querySelector(s),gr=q('.gr0'),pb=q('.pb0'),ey=q('.ey0'),wv=q('.wv0'),dr=q('.dr0'),lg=q('.lg0'),pe=q('.pe0'),lines=w.querySelectorAll('h1 span'),Z=1.08,cells=[];
+ const c01=v=>Math.max(0,Math.min(1,v)),mix=(a,b,u)=>a+(b-a)*u,lin=(a,b,t)=>c01((t-a)/(b-a)),soft=u=>u*u*(3-2*u),near=(d,s)=>Math.exp(-d*d/(s*s)),spring=u=>u>=1?1:1-Math.exp(-6.5*u)*Math.cos(6.5*u),set=(e,v)=>e.setAttribute('transform',v),far=(c,h)=>Math.hypot(c.x-h.x,c.y-h.y)/104,
+ fit=()=>{const W=main.clientWidth,h=main.clientHeight,z=Math.max(W/508,Math.min(W/390*1.05,h/566));w.style.transform='translateX(-50%) scale('+z+')'},
+ dress9=(c,k,b)=>{c.k=k;c.b=b;c.e.innerHTML='<u'+(TINT[k]?' style="background:'+TINT[k]+'"':'')+'>'+(SEEN0[k]||'')+'</u>'};
+ // The way: a and b are where its underside is, h how high it goes in between; x and y are the middle of the day it touches.
+ const way=[{t0:0,t1:.5,a:[-60,40],b:[91,108],h:24},{t0:.5,t1:1.12,a:[91,108],b:[195,212],h:62},{t0:1.12,t1:1.74,a:[195,212],b:[290.6,303],h:52}];for(const s of way){s.x=s.b[0];s.y=s.b[1]-18}
+ SEA.forEach((r,y)=>r.forEach((k,x)=>{const e=document.createElement('i'),c={e,x:-13+104*x,y:-20+104*y,k:'g'};e.style.left=c.x+'px';e.style.top=c.y+'px';e.onclick=()=>hop(c);gr.append(e);cells.push(c);if(k!=='g'){const h=way[k==='1'||k==='m'?0:1];dress9(c,k,h.t1+far(c,h)*.075)}}));
  const draw=t=>{
-  let x,y,rot,k=T.findIndex(v=>t<v)-1;
-  if(k>=0){const u=(t-T[k])/(T[k+1]-T[k]),w=k?u:.42+.58*u;x=X[k]+(X[k+1]-X[k])*u;y=9-4*H[k]*w*(1-w);rot=(w-.5)*26-3}
-  else{const d=t-T[3];x=0;y=9*Math.exp(-5.2*d)*Math.cos(10.5*d);rot=10*Math.exp(-4.6*d)*Math.cos(11*d)}
-  let sq=0,up=0;for(let i=1;i<4;i++){const d=t-T[i];sq+=.27*near(d-.012,.055);up+=.13*(near(d-.13,.065)+near(d+.1,.06))}
-  const sy=1-sq+up,sx=1/Math.sqrt(sy);
-  // It gives way at the bottom, where it meets the water.
-  set(body,'translate('+x+' '+y+') rotate('+rot+' 25 27) translate(25 39) scale('+sx+' '+sy+') translate(-25 -39)');
-  eyes.style.transform='scaleY('+(1-.8*Math.max(...T.slice(1).map(v=>near(t-v-.03,.05))))+')';
-  let s=soft(T[3]+.02,T[3]+.34,t);for(const v of[T[1],T[2]])s=Math.max(s,.72*soft(v-.02,v+.05,t)*(1-soft(v+.12,v+.3,t)));
-  set(drops,'translate('+(x+48*(1-s))+' '+(y*.6+30*(1-s)-6*near(t-T[3]-.16,.12))+') scale('+s+')');
-  const o=soft(T[3]-.01,T[3]+.42,t);ring.style.opacity=o;set(ring,'translate(32 50) scale('+(.25+.75*o+.05*Math.sin(Math.PI*c01((t-T[3]-.1)/.5)))+') translate(-32 -50)');
-  for(const[e,b,R]of rings){const f=c01((t-b)/1.15),r=R*(1-(1-f)**2.4);e.setAttribute('rx',r);e.setAttribute('ry',r*.2);e.style.opacity=t<b?0:.75*(1-f)**1.3}
-  const l=soft(T[3]-.02,T[3]+.4,t);word.style.opacity=l*(1-soft(1.95,2.2,t));word.style.transform='translateY('+(1-l)*9+'px)'
+  const s=way.find(s=>t<s.t1),air=s&&t>=s.t0,l=way.filter(s=>s.t1<=t).at(-1);let x,y,r,v=0,at;
+  if(air){const u=(t-s.t0)/(s.t1-s.t0);x=mix(s.a[0],s.b[0],u);y=mix(s.a[1],s.b[1],s.t0?u:u*u)-4*s.h*u*(1-u);r=(u-.5)*30*Math.sign(s.b[0]-s.a[0]||1);if(s.rest){v=1-lin(s.t0,s.t0+.12,t);at=s.a}}
+  else{const d=t-l.t1;[x,y]=at=l.b;y+=6*Math.exp(-6*d)*Math.sin(11*d);r=d>1.3?0:10*Math.exp(-5*d)*Math.cos(11*d);v=soft(lin(0,.35,d))}
+  let sq=0,up=0;for(const s of way){const d=t-s.t1;sq+=.3*near(d-.012,.055);up+=.13*(near(d-.13,.065)+near(d+.1,.06))+(s.rest?.12*near(t-s.t0-.06,.05):0)}
+  const sy=1-sq+up,sx=1/Math.sqrt(sy);set(pb,'translate('+x+' '+y+') scale('+Z+') rotate('+r+') scale('+sx+' '+sy+') translate(-25 -39)');ey.style.transform='scaleY('+(1-.85*Math.max(...way.map(s=>near(t-s.t1-.03,.05))))+')';
+  // On a day already filled it is white.
+  pe.classList.toggle('wh0',!!(air&&t>s.t0+.6*(s.t1-s.t0)?s:l)?.wh);
+  lines.forEach((e,i)=>{const b=i?1.12:.5,s=spring(lin(b,b+.75,t));e.style.opacity=lin(b,b+.16,t);e.style.transform='translateY('+(1-s)*20+'px)'});
+  // From where it is touched a wave runs through the days, and our colours come with it.
+  for(const c of cells){let z=1;for(const h of way){const d=far(c,h),q=t-h.t1-d*.075;if(q>0&&q<1.6)z-=.17*Math.exp(-4.6*q)*Math.sin(12*q)*Math.exp(-.28*d)}c.e.style.transform='scale('+z+')';if(c.k!=='g'){const q=t-c.b;c.e.firstChild.style.opacity=soft(lin(0,.22,q));c.e.style.borderRadius=c.k==='2'?mix(46,24,spring(lin(.02,.7,q)))+'px':''}}
+  wv.style.opacity=v;set(wv,'translate(32 50) scale('+(.25+.75*v)+') translate(-32 -50)');set(dr,'translate('+(1-v)*20+' '+(1-v)*28+') scale('+v+')');if(at)set(lg,'translate('+(at[0]-25*Z)+' '+(at[1]-39*Z)+') scale('+Z+')')
  };
- draw(0);await Promise.race([Promise.all([document.fonts?.ready,...[...onb.querySelectorAll('.hx0 q')].map(e=>{const i=new Image();i.src=e.style.backgroundImage.slice(5,-2);return i.decode().catch(()=>{})})]),wait(1400)]);
- // A frame that comes late slows the pebble down; it never makes it jump.
- let t=0,was=0,gone=false;const step=now=>{if(!m.isConnected){OB.busy=false;return}t+=was?Math.min(.034,(now-was)/1000):0;was=now;draw(t);
-  if(t>1.95&&!gone){gone=true;onb.classList.add('go');setTimeout(()=>{OB.busy=false},3400)}
-  if(t<3.1)requestAnimationFrame(step);else for(const[e]of rings)e.remove()};requestAnimationFrame(step)
+ // Nothing is drawn while nothing moves. A frame that comes late slows the pebble down; it never makes it jump.
+ let t=0,was=0,on=false,turns=0;
+ const step=n=>{if(!w.isConnected){OB.busy=on=false;return}t+=was?Math.min(.034,(n-was)/1000):0;was=n;draw(t);if(t>2.3)OB.busy=false;if(t<way.at(-1).t1+2)requestAnimationFrame(step);else on=false},go1=()=>{if(on)return;on=true;was=0;requestAnimationFrame(step)};
+ // The empty day it leaves keeps a photo or a colour.
+ function hop(c){const l=way.at(-1);if(t<l.t1+.35||far(c,l)<.2)return;const o=cells.find(o=>far(o,l)<.2),s={t0:t,t1:t+.42+.05*Math.min(4,far(c,l)),a:l.b,b:[c.x-8.4,c.y+11],h:58,rest:true,x:c.x,y:c.y,wh:c.k!=='g'};if(o?.k==='g')dress9(o,['1','m','2','y'][turns++%4],t+.08);way.push(s);if(way.length>6)way.shift();if(still){t=s.t1+3;return draw(t)}go1()}
+ fit();const ro=window.ResizeObserver&&new ResizeObserver(()=>w.isConnected?fit():ro.disconnect());ro?.observe(main);
+ if(quick){t=9;return draw(t)}
+ OB.busy=true;draw(0);await Promise.race([Promise.all([document.fonts?.ready,...[...gr.querySelectorAll('img')].map(e=>e.decode().catch(()=>{}))]),wait(1400)]);if(w.isConnected)go1();else OB.busy=false
 }
 
 // ---------- Signing up
@@ -313,7 +314,7 @@ Object.assign(acts,{
  ob_mail(){run++;mail1()},ob_send(){$('#obmail').blur();terms1()},ob_agree(){const r=++run;pal.close();setTimeout(function f(){if(r!==run)return;pal.open?setTimeout(f,60):code1()},still?0:220)},ob_again(){code1.again()},ob_uncode(){calm=true;begin('A')},
  ob_ok(b){const n=+b.dataset.n;agree[n]=agree[n]?0:1;ticks()},ob_see(b){pal.over(()=>sheet('<h2 id="palt">'+TERMS[+b.dataset.n][0].replace(' 동의','')+'</h2><p style="margin:8px 0 6px">약관 내용은 출시 전에 정해서 여기에 넣어요.</p><button class="ok pri" data-do="shutpal">확인</button>'),()=>{const w=agree;terms1();agree=w;ticks()})},
  ob_code2(){run++;code0(true)},ob_uncode2(){run++;if(clash){clash=false;col=HERCOL;a.S.col={me:col,you:'#ff8f7a'};a.tint();a.draw()}shut2()},ob_open(){OB.opening()},ob_col2(){run++;clash=false;shut2();link1(true)},
- ob_again0(){if(OB.busy||still)return;STEP.join()},ob_code1(){begin('B')},
+ ob_code1(){begin('B')},
  ob_back(){calm=K==='A';at==='me'?go(FLOW[K][0]):(run++,STEP[FLOW[K][0]]())},
  ob_col(b){if(b.getAttribute('aria-disabled'))return toast(HER+'가 이미 고른 색이에요');col=b.dataset.c;const c=a.S.col;c.me=col;if(clash)onb.querySelector('[data-do=ob_col2]').disabled=false;else if(K==='A')c.you=col==='#ffc94d'?'#ff8f7a':'#ffc94d';a.tint();onb.querySelectorAll('.cs0 button').forEach(x=>{const on=x===b;x.setAttribute('aria-checked',on);if(!x.getAttribute('aria-disabled'))x.innerHTML=on?icon('Check',22):''})},
  ob_me(b){if(K==='B')linked=true;OB.solo=!linked;a.save();hello(b)},ob_next(){tidy();if(at==='pinch'){learned=true;if(back1){back1=false;return go('main')}}next()},
