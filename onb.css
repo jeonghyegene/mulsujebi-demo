@@ -51,7 +51,7 @@
 .bn0{position:absolute!important;left:12px;right:12px;top:12px;z-index:60;display:flex!important;justify-content:flex-start!important;gap:12px!important;padding:12px 16px!important;border-radius:24px;background:#fffffff2!important;box-shadow:0 10px 32px #0b1d2a38;text-align:left}.bn0 i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--cam) 13%,#fff);color:var(--cam)}.bn0 svg{width:32px}.bn0 span{font-size:14.5px;font-weight:500;color:#59636c}.bn0 b{display:block;font-size:16px;font-weight:700;color:#22252a}
 
 /* Before the island is open no stone is seen anywhere */
-.obs :is(.duo8,.wt9 .p9),.obs #body .hr>button:not(.dt){display:none}
+.obs :is(.duo8:not(.bl9),.wt9 .p9),.obs #body .hr>button:not(.dt){display:none}
 
 /* The island in fog */
 .fogp{position:absolute;inset:0;overflow:hidden;background:#9fcfda}.fogp .im{position:absolute;inset:-30px;background:url(img/land-1.webp) center 20%/cover;filter:blur(5px) saturate(.6)}.fogp .fog{background:#e9f1f35c}.fogp .fog i{opacity:.62}.fogp .fog i:nth-child(n+5){opacity:1}.shut0>:not(.fogp){visibility:hidden}

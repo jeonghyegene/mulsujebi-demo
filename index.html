@@ -341,6 +341,8 @@ html,body{overscroll-behavior-x:none}html{touch-action:manipulation}#body{touch-
 /* Today, before a photo: the two sit side by side, look at each other, and three small things of this hour stand under them. Only the camera can be pressed. */
 .golab .idl9{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:48px 16px 84px;border-radius:28px;background:#f4f5f6;--sz:108px}.duo8{display:flex;align-items:flex-end;position:relative;left:calc(var(--sz)*var(--l)/100)}.duo8 svg{width:var(--sz);height:var(--sz);flex:none}.duo8 svg+svg{margin-left:calc(var(--sz)*var(--m)/100)}
 .idl9 p{margin:0;font-size:17px;font-weight:500;line-height:25px;color:#66707a;text-align:center;text-wrap:balance}.idl9 p span{white-space:nowrap}
+.bl0{width:100%;border:0;font:inherit;letter-spacing:inherit}.bl0:active{transform:none}.bl9>span{position:relative;display:block;width:var(--sz);height:var(--sz);flex:none}.bl9>span+span{margin-left:calc(var(--sz)*var(--m)/100)}.bl9 i{display:block;filter:brightness(0) invert(.8)}.bl9 b{position:absolute;left:0;right:0;top:62%;translate:0 -50%;text-align:center;color:#fff;font-size:calc(var(--sz)*.27);line-height:1;font-weight:800}
+@media(prefers-reduced-motion:no-preference){.bl9>span{animation:bl9 3.4s ease-in-out infinite}.bl9>span+span{animation-delay:-1.7s}@keyframes bl9{0%,60%,100%{transform:none}30%{transform:translateY(-5px)}}}
 #cards .golab.sm{flex:0 0 104px}.golab.sm .idl9{flex-direction:row;justify-content:flex-start;gap:12px;padding:0 92px 0 20px;--sz:50px}.golab.sm .idl9 p{font-size:14px;line-height:20px;text-align:left;text-wrap:wrap}.golab.sm .duo8{flex:none}#cards .golab.sm .lens{bottom:22px}@media(max-width:385px){.golab.sm .idl9{gap:10px;padding:0 82px 0 16px;--sz:42px}}@media(max-width:350px){.golab.sm .idl9{gap:8px;padding:0 78px 0 13px;--sz:32px}.golab.sm .idl9 p{font-size:13px;line-height:19px}}
 /* On the day the words take the same width and lines as when they were written, so the two small buttons stand one above the other. */
 #body:not(.month) #cards .photo .tag{right:74px}#body:not(.month) #cards .photo.ask .tag{right:96px}#body:not(.month) #cards .photo .ex.own{right:13px;bottom:62px}
@@ -584,6 +586,8 @@ mut9=()=>{const l=hint9();return l.map((w,i)=>'<span>'+w+(i<2?',':'…')+'</span
 // Eyes that look right look left instead, whatever stone they are on.
 lft9=v=>{const w=[];return v.replace(/<circle cx="([-\d.]+)"([^>]*?r="([\d.]+)"[^>]*fill="(#FFFFFF|#29231F)"[^>]*>)/g,(m,x,a,r,c)=>{x=+x;if(c==='#FFFFFF'){if(+r>7)w.push(x);return m}const o=w.find(q=>Math.abs(q-x)<6);return o===undefined?m:'<circle cx="'+(2*o-x)+'"'+a})},
 // Stones differ in width, so each pair is measured once and moved until the two just touch.
+// Before the island is open the two are not known yet: only their shapes sit there, as before a blind date.
+blind9=()=>{hug9();const s=x=>'<span><i>'+x+'</i><b>?</b></span>';return'<button class="idl9 bl0" data-do="tab" data-t="isle"><span class="duo8 bl9" aria-hidden="true" style="'+hug9.s+'">'+s(ME)+s(YOU)+'</span><p>둘의 섬을 열면<br>돌멩이가 나와요</p></button>'},
 hug9=()=>{if(hug9.k!==ME+YOU){const e=document.createElement('div');e.style.cssText='position:absolute;visibility:hidden';e.innerHTML=ME+YOU;phone.append(e);const[a,b]=[...e.children].map(x=>x.getBBox()),m=-Math.min(40,Math.max(0,98.5-a.x-a.width+b.x));e.remove();hug9.k=ME+YOU;hug9.s='--m:'+m.toFixed(1)+';--l:'+((200+m)/2-(a.x+100+m+b.x+b.width)/2).toFixed(1)}return'<span class="duo8" aria-hidden="true" style="'+hug9.s+'">'+ME+lft9(YOU)+'</span>'},
 tone=l=>{const a=l.some(p=>p.by==='me'),b=l.some(p=>p.by==='you');return a&&b?'both':a?'me':b?'you':''},
 // The year is said only when it is not this year.
@@ -967,7 +971,7 @@ function dayCards(k){
  const l=of(k),now=k===today(),mine=l.some(p=>p.by==='me'),b=banners(k,mode==='1'&&l.length>0);
  if(l.length>1&&mode==='1')return b+flip9(k,l);
  return b+(l.length?'<div class="duo">':'')+l.map(p=>photoCard(p,now&&!mine?'<button class="lens" data-do="shoot" aria-label="나도 찍기">'+icon('Camera',30)+'</button>':'',l.length===1&&(now&&!mine?'mine':'only'))).join('')+(l.length?'</div>':'')+
- (now?mine||l.length?'':'<div class="golab'+(mode==='m'?' sm':'')+'"><div class="idl9">'+hug9()+'<p>'+mut9()+'</p></div><button class="lens" data-do="shoot" aria-label="사진 찍어 보내기">'+icon('Camera',30)+'</button></div>':
+ (now?mine||l.length?'':'<div class="golab'+(mode==='m'?' sm':'')+'">'+(OB.closed()?blind9():'<div class="idl9">'+hug9()+'<p>'+mut9()+'</p></div>')+'<button class="lens" data-do="shoot" aria-label="사진 찍어 보내기">'+icon('Camera',30)+'</button></div>':
  k>today()?dates(k).length?wait9(k):'<button class="empty hop" data-do="plan"><b>약속 잡기</b><span class="stn">'+ME+'</span><svg class="way" viewBox="0 0 200 72" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62Q36-8 74 62Q102 10 133 62Q155 26 178 62Q188 46 200 42"/></svg><em style="left:calc(78px + (100% - 170px)*0.370)"></em><em style="left:calc(78px + (100% - 170px)*0.665)"></em><em style="left:calc(78px + (100% - 170px)*0.890)"></em><i>'+icon('Plus',26)+'</i></button>':l.length?'':dates(k).length?wait9(k):b?'':rest9())
 }
 // The whole page takes a swipe, margins included: the week above the strip's lower edge, the photos below it.
@@ -1681,7 +1685,7 @@ const shotOn=async f=>{let t='';try{t=new TextDecoder('latin1').decode(await f.s
 document.addEventListener('change',async e=>{if(e.target.id!=='file'||!e.target.files[0])return;const f=e.target.files[0],d=await shotOn(f);if(!cam)return;if(d!==today()){e.target.value='';return toast(md(d)+' 사진이에요. 오늘 찍은 사진만 올려요')}const u=URL.createObjectURL(f),m=new Image();m.onload=()=>{if(cam)take(...shrink(m,m.naturalWidth,m.naturalHeight,false).slice(0,2));URL.revokeObjectURL(u)};m.onerror=()=>{URL.revokeObjectURL(u);$('#shot .demo')?.remove();$('#shot').insertAdjacentHTML('beforeend','<div class="demo" role="alert">이 사진은 열 수 없어요</div>')};m.src=u});
 document.addEventListener('input',e=>{if(!draft)return;if(e.target.id==='say')say8(e.target);});document.addEventListener('keydown',e=>{if(['say','pt'].includes(e.target.id)&&e.key==='Enter'&&!e.isComposing){e.preventDefault();e.target.blur()}if(e.target.closest?.('#strip')&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();glide(e.key==='ArrowLeft'?-1:1)}});
 // The hour turns while the page is open or away.
-const hour9=()=>{if(!document.hidden)document.querySelectorAll('.idl9 p').forEach(e=>{const t=mut9();if(e.innerHTML!==t)e.innerHTML=t})};setInterval(hour9,3e4);document.addEventListener('visibilitychange',hour9);
+const hour9=()=>{if(!document.hidden)document.querySelectorAll('.idl9:not(.bl0) p').forEach(e=>{const t=mut9();if(e.innerHTML!==t)e.innerHTML=t})};setInterval(hour9,3e4);document.addEventListener('visibilitychange',hour9);
 document.addEventListener('visibilitychange',()=>{if(cam){if(document.hidden)stop();else if(!draft&&!stream&&!$('#shot .fake'))live()}});
 document.addEventListener('pointerdown',e=>{if(mode!=='m'||cam||area(e)!=='strip')return;let r=0;
  // The dates under the finger are drawn anew then, so the finger is given to the page, which stays.
