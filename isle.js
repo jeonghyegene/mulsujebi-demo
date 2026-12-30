@@ -505,10 +505,13 @@ uniform float crush;
 uniform vec2 lids;
 uniform vec3 vent;
 uniform vec3 tints[5];
+// How much it is spring, summer, autumn, winter.
+uniform vec4 season;
 out vec3 pos,N,col,uv,localPoint;
 out float mode;
+flat out float own;
 void main(){
- pos=p;N=n;mode=tag;col=c.r>1.5?tints[int(c.r-1.5)]:c;localPoint=p;
+ pos=p;N=n;mode=tag;own=step(1.5,c.r);col=c.r>1.5?tints[int(c.r-1.5)]:c;localPoint=p;
  if(tag>=1.&&tag<1.5){
   float s=sin(actor.w),d=cos(actor.w);
   mat2 r=mat2(d,-s,s,d);
@@ -517,7 +520,8 @@ void main(){
    pos.y=mix(pos.y,lids.x+.014*abs(p.x),lids.y*.955);
    col=mix(col,vec3(.172,.108,.087),smoothstep(.66,.96,lids.y));
   }
-  pos.y*=(1.+.011*sin(3.*time))*(1.-squash);pos=pos*grow+actor.xyz;
+  // Lying snow is the one thing that does not breathe.
+  if(tag<1.002||tag>1.01)pos.y*=(1.+.011*sin(3.*time))*(1.-squash);pos=pos*grow+actor.xyz;
  }
  if(tag==3.){
   float s=sin(vessel.w),d=cos(vessel.w);mat2 r=mat2(d,-s,s,d);
@@ -540,6 +544,18 @@ void main(){
   pos+=vec3(.43*t*t+.064*t*sin(time*2.06+tag),.057+t*1.295,-.16*t);
   col=mix(vec3(1.),vec3(.89,.953,.97),t);
  }
+ // What the season lets fall: petals, leaves or snow, one mesh drawn many times, each with its own way down.
+ if(tag==7.){
+  float i=float(gl_InstanceID),snow=season.w,leaf=season.z;
+  vec3 h=fract(sin(vec3(i*12.9898,i*78.233,i*37.719)+1.)*43758.5453);
+  float t=fract(h.y*7.+h.x+time*(.042+.026*h.z)*(1.+.35*snow)),a=time*(.8+1.7*h.x)+i;
+  vec3 q=p*mix(vec3(1.,.16,.66),vec3(1.),snow);
+  q.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*q.xy;q.yz=mat2(cos(a*.7),sin(a*.7),-sin(a*.7),cos(a*.7))*q.yz;
+  float size=(.18*season.x+.215*leaf+.1*snow)*(.7+.65*h.y)*smoothstep(0.,.06,t)*smoothstep(1.,.95,t);
+  pos=q*size+vec3((h.x-.5)*36.+(1.5-.9*snow)*sin(time*.6+i)+t*2.6,15.*(1.-t)-.1,(h.z-.5)*56.);
+  col=mix(mix(vec3(1.,.77,.83),vec3(1.,.9,.92),h.y),h.y<.34?vec3(.88,.3,.17):h.y<.7?vec3(.97,.56,.18):vec3(.98,.78,.3),leaf);
+  col=mix(col,vec3(1.),snow);N=vec3(0.,1.,0.);
+ }
  uv=(light*vec4(pos,1.)).xyz*.5+.5;
  gl_Position=view*vec4(pos,1.);
 }`
@@ -548,7 +564,10 @@ precision highp float;
 precision highp sampler2DShadow;
 in vec3 pos,N,col,uv,localPoint;
 in float mode;
+flat in float own;
 out vec4 color;
+uniform vec4 season;
+uniform float plant;
 uniform vec3 sun,cam;
 uniform float time;
 uniform sampler2DShadow shadow;
@@ -680,6 +699,29 @@ vec3 stone(int k,vec3 p){
  if(g.y>.86)c=mix(c,vec3(.96,.8,.42)*(1.+.3*fine),1.-smoothstep(.22,.31,g.x+.35*fine));
  return c+.02*dust;
 }
+// The season is only a change of colour: blossom or red leaves on the round trees, snow on all that faces up.
+vec3 dressed(vec3 hue,vec3 n){
+ float L=dot(hue,vec3(.3,.59,.11)),green=(1.-own)*step(hue.r+.02,hue.g)*step(hue.b*1.25,hue.g),crown=max(plant,step(5.9,mode)*step(mode,6.95));
+ float fir=green*step(hue.r,hue.b),pink=crown*step(.9,hue.r)*step(.5,hue.g)*step(.5,hue.b),fruit=crown*step(.95,hue.r)*step(hue.b,.3),leafy=crown*max(green*(1.-fir),pink),low=green*(1.-crown);
+ float fine=noise3(localPoint*5.3)-.5,v=clamp(smoothstep(.5,.86,L)+.5*fine,0.,1.);
+ vec3 c1=hue,c3=hue,c4=hue;
+ c1=mix(c1,hue*vec3(.99,1.035,.96),low);c1=mix(c1,mix(vec3(.97,.60,.70),vec3(1.,.86,.89),v),max(leafy,fruit));
+ float k=pink>.5||plant>.5?0.:floor(fract(mode)*3.5);
+ vec3 a=k<.5?vec3(.80,.24,.15):k<1.5?vec3(.89,.46,.13):vec3(.92,.66,.16),b=k<.5?vec3(.98,.50,.27):k<1.5?vec3(1.,.70,.30):vec3(1.,.87,.42);
+ c3=mix(c3,pos.y>.68||mode>.5?mix(vec3(.84,.50,.20),vec3(.98,.76,.36),v):mix(hue,vec3(1.13,1.05,.56)*L,.72),low);c3=mix(c3,mix(a,b,v),max(leafy,fruit*.6));
+ c4=mix(c4,vec3(.78,.93,.88)*L,.55*max(low,max(leafy*(1.-pink),fir)));c4=mix(c4,vec3(.90,.84,.89),.7*pink);
+ // Snow lies whole over the ground and ends in a clean line before the water. The way to the pier is swept, and the roof has a cover of its own.
+ vec2 u=pos.xz/vec2(9.2,6.9);float a9=atan(u.y,u.x),far=length(u)/(1.+.016*sin(a9*3.+.3)+.013*cos(5.*a9-.5)+.006*sin(9.*a9))+.012*sin(a9*9.)+.008*sin(a9*17.+1.);
+ float beach=step(pos.y,.56)*step(mode,.5)*step(far,1.),snow=smoothstep(.3,.62,n.y+.35*fine);
+ snow=mix(snow,1.-smoothstep(.875,.905,far),beach*step(.3,pos.y));snow*=1.-beach*step(pos.y,.3);
+ snow*=1.-step(mode,.5)*step(distance(hue,vec3(1.,.906,.718)),.02);
+ if(mode<.5&&abs(pos.x+.78)<2.5&&abs(pos.z+1.86)<1.75&&pos.y>.95)snow=0.;
+ if(mode<.5&&pos.z>4.7&&abs(pos.x)<1.&&far>.8)snow*=smoothstep(.34,.46,abs(pos.x)+.12*fine);
+ if(mode>2.5&&mode<3.5)snow=0.;
+ c4=mix(c4,vec3(.895,.932,.968)*(1.+.05*(noise(pos.xz*.6)-.5)),snow*.97);
+ float on=dot(season,vec4(1.));
+ return hue*(1.-on)+c1*season.x+hue*season.y+c3*season.z+c4*season.w;
+}
 float shadowed(float bias){
 if(min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y))<.01)return 1.;
 float a=0.;
@@ -690,6 +732,7 @@ return a/16.;
 void main(){
  // Seen through a roof or a tree, the pebble shows as a soft dotted shape.
  if(ghost>0.){if(mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5)discard;color=vec4(1.,.985,.93,1.);return;}
+ if(mode>6.96&&mode<7.5){color=vec4(dusk(hour(col)),1.);return;}
  if(mode>3.5&&mode<4.5){
  vec2 p=pos.xz;float t=time*.2;
  vec2 u=p/vec2(9.2,6.9);float a=atan(u.y,u.x);
@@ -732,12 +775,19 @@ void main(){
  for(int j=0;j<2;j++){float R=(r.z-float(j)*.2)*1.55;if(R>0.)sea+=.42*fade*(1.-smoothstep(0.,.075+.05*r.z,abs(far-R)));}
  }
  sea*=1.-.3*drop.z*(1.-smoothstep(.12,.42,length((p-drop.xy)*vec2(1.,1.15))));
+ // High summer: a deeper blue, and the sun breaking on the water. Winter takes the warmth out of it.
+ if(season.y>0.){
+  sea=mix(sea,(sea-vec3(dot(sea,vec3(.3,.59,.11))))*1.22+dot(sea,vec3(.3,.59,.11))+vec3(-.015,.0,.012),season.y);
+  vec2 q=p*1.55,c=floor(q);float h=hash(c+5.),f=max(0.,sin(time*(1.1+h)+h*40.));vec2 e=abs(q-c-.5-.4*(vec2(hash(c+13.),hash(c+31.))-.5));
+  sea+=season.y*step(.74,h)*pow(f,7.)*smoothstep(1.1,1.3,d)*(1.-smoothstep(.0,.16,sqrt(e.x*e.y)*1.9+.22*(e.x+e.y)));
+ }
+ sea=mix(sea,mix(vec3(dot(sea,vec3(.3,.59,.11))),sea,.74)*vec3(.95,.99,1.05),season.w);sea=mix(sea,sea*vec3(.93,.97,1.),season.z);
  if(dist<1.8)sea*=mix(vec3(.49,.82,.876),vec3(1.),shadowed(.0035));
  color=vec4(dusk(hour(sea)),1.);return;
  }
  int kind=mode>1.295&&mode<1.5?int(floor((mode-1.3)/.0125+.5)):-1;
  vec3 hue=col;if(kind>=0)hue=stone(kind,col);
- vec3 n=normalize(N);float l=dot(n,sun);
+ vec3 n=normalize(N);float l=dot(n,sun);if(season!=vec4(0.)&&mode<7.5)hue=dressed(hue,n);
  float vis=shadowed(.0014+.0027*(1.-max(0.,l)));
  float bright=.774+.112*n.y+.215*max(l,0.)*vis-.114*(1.-vis);
  vec3 paint=mix(vec3(dot(hue,vec3(.3,.59,.11))),hue,air.x);
@@ -778,6 +828,7 @@ void main(){
    float gloss=mix(.057,.11,smoothstep(.28,.66,hue.g));
    base=hue*(.811+.148*max(0.,l)+.09*n.y)+gloss*vis*glaze+vec3(.023,.019,.011);
   }
+ base=mix(base,((base-vec3(dot(base,vec3(.3,.59,.11))))*1.07+dot(base,vec3(.3,.59,.11)))*mix(vec3(.86,.88,.96),vec3(1.07,1.045,.98),vis),season.y);
  // Window panes light up after dark.
  float pane=air.y*(1.-smoothstep(.0,.03,distance(hue,vec3(.463,.784,.839))));
  color=vec4(dusk(mix(hour(base),vec3(1.,.80,.46),pane)),1.);
@@ -799,6 +850,11 @@ function stepSky(ts){
  const u=clamp((ts-skyAt)/1600,0,1);sky=u===1?skyTo:blend(skyFrom,skyTo,u*u*(3-2*u));
  lightCam=basis(-.978,sky[7][2]);lm=matrix(lightCam,.077,.077,0,0);dirty=changed=true
 }
+// The season, brought in slowly.
+const SEASONS=['spring','summer','autumn','winter'],FALLS=[190,0,110,380];
+let season=[0,0,0,0],seasonTo=season,none4=[0,0,0,0];
+function setSeason(s,now){seasonTo=SEASONS.map(n=>+(n===s));const i=grown.indexOf(MAN);if(i>=0!==!!seasonTo[3]){i>=0?grown.splice(i,1):grown.push(MAN);grid9=null}if(now)season=seasonTo}
+function stepSeason(dt){if(season===seasonTo)return;const e=min(1,dt*.9);season=season.map((v,i)=>v+clamp(seasonTo[i]-v,-e,e));if(season.every((v,i)=>v===seasonTo[i]))season=seasonTo;}
 function basis(yaw,el){
  let front=[sin(yaw)*cos(el),sin(el),cos(yaw)*cos(el)],right=[cos(yaw),0,-sin(yaw)];return [right,cross(front,right),front]
 }
@@ -1108,11 +1164,28 @@ function dress(looks){
  const v=new Float32Array(baseV.length+V.length),x=new Uint32Array(m0+I.length);v.set(baseV);v.set(V,baseV.length);x.set(baseI);for(let i=0;i<I.length;i++)x[m0+i]=I[i]+n0;
  g.bufferData(g.ARRAY_BUFFER,v,g.STATIC_DRAW);g.bufferData(g.ELEMENT_ARRAY_BUFFER,x,g.STATIC_DRAW);V=[];I=[];dirty=true
 }
+// What winter lays on the island: a thick cover on the roof, a few drifts, and a snowman on the beach.
+const MAN=[-3.3,4.4,.42];
+function winter(){
+ const c='#eef4fa';
+ group([PLAN.house[0]*U,.59,PLAN.house[1]*U],0,()=>{
+  for(const s of [-1,1])group([0,3.14,0],roll(-s*.72),()=>{box(c,1.0*s,.27,0,2.06,.27,3.08,.13);for(let i=0;i<8;i++)ball(c,(1.98+.09*sin(i*2.3))*s,.235,-1.31+i*.375,.24+.05*sin(i*1.7),.135,.26,12)});
+  tube(c,[0,3.42,-1.46],[0,3.42,1.46],.2,.2,18);for(const s of [-1,1])ball(c,0,3.42,1.46*s,.2,.2,.1,14);
+  ball(c,.86,3.7,-.56,.36,.13,.36,16)
+ },.94);
+ for(const [x,z,a,b,h] of [[-2.55,-2.75,.55,.4,.2],[1.05,-2.75,.5,.36,.17],[4.9,-.75,.62,.42,.2],[-4.75,1.0,.5,.36,.16],[1.95,3.05,.46,.32,.14]])ball(c,x*U,LAWN-.02,z*U,a,h,b,18);
+ group([MAN[0]*U,SAND,MAN[1]*U],.18,()=>{
+  ball(c,0,.36,0,.46,.42,.46,22);ball(c,0,.98,0,.34,.33,.34,20);ring('#ee5a4c',[0,.74,0],.27,.075,false,26);box('#ee5a4c',.16,.56,.36,.13,.34,.07,.03);
+  for(const s of [-1,1]){ball('#2a2320',.115*s,1.05,.3,.036,.045,.03,10);tube('#8a5a3a',[.38*s,.5,.04],[.74*s,.74,.1],.03,.02,8)}
+  tube('#ff8a3c',[0,.97,.31],[0,.95,.58],.05,.012,10);ball('#2a2320',0,.5,.44,.035,.035,.025,8);ball('#2a2320',0,.32,.455,.035,.035,.025,8)
+ })
+}
 let tints=new Float32Array(15);
 function build(looks){
  meadow();scenery=I.length;
  for(const w of [0,1]){piece('shell'+w,()=>shell(w));piece('pin'+w,()=>banner('@'+w,'@'+w,1.15));piece('flag'+w,()=>banner('@'+w,'@'+w,2.1))}
  piece('flag2',()=>banner('@0','@1',2.1));for(const s of ['v','vw','h','hw','moon','heart'])piece('our-'+s,()=>flag(s));piece('scroll',scroll);
+ {const from=I.length;group([0,0,0],0,winter,1,1.005);parts.snow=[from,I.length-from]}
  piece('sel',()=>ring('#3188ff',[0,.075,0],1,.04));
  [chair,()=>tree(0,0,0,.766,2),cafe,()=>blooms(0,0,10,.506,0),picnic,parasol,mail,music,easel,hydrangea,fire,()=>group([0,0,0],0,tent,.754),lantern].forEach((f,n)=>piece('prop'+n,f));piece('heap',heap);
  piece('bench',()=>group([0,0,0],0,chair,1.22));piece('wood',woodpile);piece('bloom',()=>tree(0,-.04,0,1.0,2));piece('rocks',crag);piece('rope',rope);piece('bush',thicket);
@@ -1130,6 +1203,7 @@ function build(looks){
  piece('crumb',()=>{for(let i=0;i<7;i++)ball(i%2?'#d9953f':'#f0bd6c',.32*cos(i*2.4)*(.4+i*.1),.03,.3*sin(i*2.4)*(.4+i*.1),.06,.04,.055,8)});
  piece('bad',()=>ring('#f4574d',[0,.06,0],.5,.05,false,40));piece('good',()=>ring('#2fc79b',[0,.06,0],.5,.05,false,40));
  mat=0;let from=I.length;boat(0,0,0,.9);parts.boat=[from,I.length-from];
+ from=I.length;mat=7;ball('#ffffff',0,0,0,1,1,1,6);mat=0;parts.fall=[from,I.length-from];
  from=I.length;mat=4;box(white,0,-.051,0,900,.1,900,0);mat=0;parts.sea=[from,I.length-from];
  baseV=Float32Array.from(V);baseI=Uint32Array.from(I);V=[];I=[];dress(looks)
 }
@@ -1276,6 +1350,7 @@ function cast(ts){
   if(s.got===undefined)l.push([s.mesh,[s.x*U,y-.08+.015*sin(t*1.7+s.x),s.z*U],.4*sin(s.x*2.1),1+.03*sin(t*2.4+s.x),0]);
   else{const u=s.got,v=u*u;l.push([s.mesh,[mix(s.x,me.x,v)*U,mix(y,height(me.x,me.z)+.5,v)+1.1*sin(PI*u),mix(s.z,me.z,v)*U],u*7,1-.75*v,0])}}
  for(const o of scene.things){if(o.id==='our'&&veil.flag)continue;const pf=o.id==='our'&&veil.t?clamp((ts-veil.t)/420,0,1):1;if(pf<1){l.push([o.mesh,at(o.x,o.z,6*(1-pf*pf)),-.12,1,0]);continue}const b=o.poke?clamp((ts-o.poke)/700,0,1):1,j=b<1?sin(b*PI*3)*(1-b):0,nod=o.nod?.12*max(0,sin(t*5.2))*max(0,sin(t*1.1)):0;l.push([o.mesh,at(o.x,o.z,(o.y||0)+(o.jump&&b<1?.5*sin(PI*b):0)+nod*1.4),(o.id==='our'?-.12+.8*sin(cam.yaw):o.a||0)+(o.sway?o.sway*sin(t*1.3+o.x):0),(o.s||1),.2*j-nod])}
+ if(season[3])l.push(['snow',[0,-1.3*(1-season[3])**2,0],0,1,0]);
  for(const b of bits)l.push([b.kind,b.p,b.a,min(1,(b.life-b.t)*3),0]);
  for(const b of birds){if(b.guide)l.push(['gull',[b.p[0],height(b.p[0]/U,b.p[2]/U)+.05+(b.y||0)*(.9+.15*sin(t*9)),b.p[2]],b.a||0,1,0]);else{const u=(ts-b.t)/2300;l.push(['gull',[b.p[0]+u*u*4,b.p[1]+.9*sin(min(1,u*4)*PI/2)+u*u*7,b.p[2]-u*u*2],cam.yaw+u*2.4,min(1,u*9)*(1-max(0,u-.85)*6),0])}}
  for(const s of flights)if(s.p&&!(s.sunk&&ts-s.over>420))l.push(['disc',s.p,s.spin,1,0]);
@@ -1289,15 +1364,19 @@ function cast(ts){
  }
  return l
 }
+// The season dresses what belongs to the island, not what we made or what we play with.
+const WEARS=/^(prop(?!10|12)|bench|wood|bloom|rocks|rope|bush|scroll|sprout|bud|flower)/;
 function render(p,m,list,sea,ts){
  const u=n=>U1(p,n);g.useProgram(p);g.uniformMatrix4fv(u('view'),false,m);g.uniformMatrix4fv(u('light'),false,lm);
- g.uniform3fv(u('tints'),tints);g.uniform1f(u('time'),ts*.001);g.uniform1f(u('mood'),0);g.uniform1f(u('ghost'),0);g.uniform4f(u('crate'),0,0,0,0);g.uniform1f(u('crush'),0);g.uniform3fv(u('vent'),vent);g.uniform3fv(u('sky'),sky.slice(0,7).flat());g.uniform3fv(u('air'),sky[7]);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.uniform3f(u('islet'),90,90,0);
+ g.uniform3fv(u('tints'),tints);g.uniform1f(u('time'),ts*.001);g.uniform4fv(u('season'),season);g.uniform1f(u('plant'),0);const any=season.some(v=>v);g.uniform1f(u('mood'),0);g.uniform1f(u('ghost'),0);g.uniform4f(u('crate'),0,0,0,0);g.uniform1f(u('crush'),0);g.uniform3fv(u('vent'),vent);g.uniform3fv(u('sky'),sky.slice(0,7).flat());g.uniform3fv(u('air'),sky[7]);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.uniform3f(u('islet'),90,90,0);
  const s=flights.find(s=>s.p&&!s.sunk)?.p;g.uniform3f(u('drop'),s?s[0]:0,s?s[2]:0,s?clamp(1.15-s[1]*.4,.25,1):0);
  g.uniform4fv(u('rip'),new Float32Array(Array.from({length:8},(_,i)=>{const r=rips[i];return r?[r.p[0],r.p[2],max(0,ts-r.t)/1000,r.power]:[0,0,0,0]}).flat()));
  g.uniform4f(u('actor'),0,0,0,0);g.uniform1f(u('grow'),1);g.uniform1f(u('squash'),0);g.uniform2f(u('lids'),0,0);g.uniform4f(u('vessel'),2.35*U,0,7.05*U,.5);
  g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);
- const el=([a,n])=>g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,a*4),put=([n,at,a,grow,sq,lid])=>{const r=parts[n];if(!r)return;g.uniform4f(u('actor'),...at,a);g.uniform1f(u('grow'),grow);g.uniform1f(u('squash'),sq||0);if(r.eye)g.uniform2f(u('lids'),r.eye,lid||0);el(r)};
+ const el=([a,n])=>g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,a*4),put=([n,at,a,grow,sq,lid])=>{const r=parts[n];if(!r)return;if(any){g.uniform4fv(u('season'),WEARS.test(n)?season:none4);g.uniform1f(u('plant'),n==='bloom'||n==='prop1'?1:0)}g.uniform4f(u('actor'),...at,a);g.uniform1f(u('grow'),grow);g.uniform1f(u('squash'),sq||0);if(r.eye)g.uniform2f(u('lids'),r.eye,lid||0);el(r)};
  el([0,scenery]);el(parts.boat);if(sea)el(parts.sea);
+ // Only the season most felt lets something fall.
+ if(sea&&any&&!calm.matches){const i=season.indexOf(max(...season)),n=round(FALLS[i]*season[i]);if(n){g.uniform4fv(u('season'),season.map((v,j)=>+(j===i)));const[a,c]=parts.fall;g.drawElementsInstanced(g.TRIANGLES,c,g.UNSIGNED_INT,a*4,n)}}
  const mine=list[list.length-1];for(const o of list)if(o!==mine)put(o);
  if(sea&&mode==='walk'){g.depthFunc(g.GREATER);g.depthMask(false);g.uniform1f(u('ghost'),1);put(mine);g.uniform1f(u('ghost'),0);g.depthFunc(g.LESS);g.depthMask(true)}
  put(mine)
@@ -1307,7 +1386,7 @@ function frame(ts){
  if(ts-was<14)return;const dt=clamp((ts-was)/1000,0,.05);
  // The fall moves on only with what is really shown: a phone busy drawing the island for the first time would otherwise skip past it.
  if(fall!==null&&ts>fall-60&&ts-was>110)fall=max(fall,min(ts,fall+ts-was-60));was=ts;
- stepSky(ts);step(dt,ts);look(dt);const list=cast(ts);
+ stepSky(ts);stepSeason(dt);step(dt,ts);look(dt);const list=cast(ts);
  g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,2048,2048);render(depth,lm,list,false,ts);g.bindFramebuffer(g.FRAMEBUFFER,null);
  g.clearColor(...sky[1],1);g.viewport(0,0,can.width,can.height);render(main,matrix(basisNow,2*k/W,2*k/H,cx*2/W-1,1-cy*2/H,420),list,true,ts);
  seen=ts;tell('frame',ts)
@@ -1317,14 +1396,14 @@ return {PLAN,U,free,open:open9,
   can.addEventListener('webglcontextlost',e=>{e.preventDefault();gone=true});return this.revive()},
  // Everything the phone had been given is given again. False when it still will not draw.
  revive(){setup(can);if(!g)return false;const w=worn;worn='';if(baseV)dress(w?JSON.parse(w):looks0);else build(looks0);if(!watched){watched=true;new ResizeObserver(size).observe(can)}size();gone=false;dirty=changed=true;return true},seen:()=>seen,well:()=>!!g&&!gone,
- start(){if(!running){running=true;was=performance.now()}if(!this.on){this.on=true;requestAnimationFrame(frame)}},stop(){running=false;fall=cheers=null},setSky,dress,tint(l){l.forEach((c,i)=>tints.set(rgb(c),i*3))},
+ start(){if(!running){running=true;was=performance.now()}if(!this.on){this.on=true;requestAnimationFrame(frame)}},stop(){running=false;fall=cheers=null},setSky,setSeason,dress,tint(l){l.forEach((c,i)=>tints.set(rgb(c),i*3))},
  edit(e){if(!e!==!edit||!e?.wear!==!edit?.wear){view.zoom=e?1:HOME9;view.px=view.pz=view.vx=view.vz=0}edit=e},spin(v){spin9+=v},drop(wait,fn){fall=performance.now()+wait;thuds=0;thud=fn},falling:()=>fall!==null,greet(on,one){cheers=on?{t:performance.now(),once:one}:null},gl:()=>!!g,canvas:()=>can,size:()=>[W,H],
  seat(){view.px=view.pz=view.vx=view.vz=0;folk[0].x=PLAN.start[0];folk[0].z=PLAN.start[1];folk[1].x=PLAN.mate[0];folk[1].z=PLAN.mate[1];for(const o of folk){o.path=[];o.a=cam.yaw}focus.x=me.x;focus.z=me.z},solid:()=>solids,house:()=>HOUSE,tall:objectTall,wide9:radius,reach(x,z,r){return passes(x,z,r)},redraw(){dirty=true},
  near9(){view.zoom=HOME9},going:()=>me.path.length>0||me.moved>.05||!!search||!!lift,jump(){me.hop=performance.now()},
  veil(v){Object.assign(veil,v)},plant(){veil.flag=false;veil.t=performance.now()},puff(){burst('chip',[PLAN.flag[0]*U,height(...PLAN.flag)+.3,PLAN.flag[1]*U],12,.8)},
  phone(i){me=folk[i];you=folk[1-i];near=null;focus.x=me.x;focus.z=me.z},
  push(x,z){pad.x=x;pad.z=z},mode(m){if(m===undefined)return mode;if(m==='walk'&&mode!=='walk'){focus.x=me.x;focus.z=me.z}if(m!==mode)view.zoom=m==='map'?HOME9:1;if(m!==mode)view.px=view.pz=view.vx=view.vz=0;mode=m;near=null;still=0;pad.x=pad.z=0;if(m!=='map')view.spin=0},room(t,b){room.top=t;room.bottom=b},
- scene(shells,things){const old=new Map(scene.shells.map(s=>[s.key,s]));scene.shells=shells.map(s=>old.get(s.key)?.got<1?old.get(s.key):{...s});const th=new Map(scene.things.map(o=>[o.id,o]));scene.things=things.map(o=>({...o,poke:th.get(o.id)?.poke}));grown.length=0;for(const o of things)if(o.r)grown.push([o.x,o.z,o.r]);grid9=null},
+ scene(shells,things){const old=new Map(scene.shells.map(s=>[s.key,s]));scene.shells=shells.map(s=>old.get(s.key)?.got<1?old.get(s.key):{...s});const th=new Map(scene.things.map(o=>[o.id,o]));scene.things=things.map(o=>({...o,poke:th.get(o.id)?.poke}));grown.length=0;for(const o of things)if(o.r)grown.push([o.x,o.z,o.r]);if(seasonTo[3])grown.push(MAN);grid9=null},
  places(l){spots9=l},near:()=>near,refresh(){near=null},poke(id){const o=scene.things.find(o=>o.id===id);if(o)o.poke=performance.now()},
  search(id,win){const o=place9(id);me.path=[];me.a=Math.atan2(o.at[0]-me.x,o.at[1]-me.z);search={id,win,t:performance.now(),last:0}},lower(){lift=null},rustle(id){const o=place9(id),t0=performance.now();burst('chip',[o.at[0]*U,height(...o.at)+.7,o.at[1]*U],1,.5);const f=()=>{const u=(performance.now()-t0)/520;shake[id]=u<1?sin(u*26)*.035*(1-u):0;if(u<1)requestAnimationFrame(f)};f()},
  guide(id){birds=birds.filter(b=>!b.guide);if(id){const o=place9(id);birds.push({guide:true,t:0,p:[(me.x+.8)*U,0,(me.z-.5)*U],to:[o.stand[0]*U+.75,o.stand[1]*U-.1]})}},

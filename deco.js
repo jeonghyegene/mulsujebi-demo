@@ -50,7 +50,7 @@ const hands={
 };
 function shift(id,x,z,up=0){drag[id]=[x,z,up];Play.scene()}
 return{hands,things,editing:()=>!!ed,wearing:()=>!!ed?.wear,
- label(){},init(canvas,pins,fn){act=fn;ready=Play.boot(canvas)},ready:()=>ready,revive(){try{ready=Walk.revive()}catch(e){console.error(String(e));ready=false}return ready},setSky:(...a)=>ready&&Walk.setSky(...a),
+ label(){},init(canvas,pins,fn){act=fn;ready=Play.boot(canvas)},ready:()=>ready,revive(){try{ready=Walk.revive()}catch(e){console.error(String(e));ready=false}return ready},setSky:(...a)=>ready&&Walk.setSky(...a),setSeason:(...a)=>ready&&Walk.setSeason(...a),
  show(d,who,e,reset){if(!ready)return;Walk.start();if(reset&&!e)Walk.seat();apply(d,who,e);Play.enter(reset)},hide(){Walk.stop()},rebuild(d,who,e){if(ready)apply(d,who,e)},
  greet(on,one){Walk.greet(on,one)},drop(w,fn){Walk.drop(w,fn)},falling:()=>Walk.falling(),
  spot(n,x,y,skip,from){const it=data.items;if(from)return snap(n,...from,skip,it);const r=Walk.canvas().getBoundingClientRect(),g=Walk.ground(x-r.left,y-r.top,.6);return snap(n,g[0]*U,g[1]*U,skip,it)},shift,
