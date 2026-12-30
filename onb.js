@@ -106,7 +106,7 @@ function begin(k){
  K=k;at=FLOW[k][0];col='#2fc79b';clash=dated=false;run++;tipping=0;seeing=learned=back1=false;part='';unlit();clearInterval(clock);OB.sent=OB.uncam=null;OB.dress=false;OB.quiet=true;Walk.veil({folk:[true,true],flag:true,t:0});tidy();pal.hard?.();
  linked=opened=live=expired=invited=shot=false;OB.solo=k==='A';
  const b=k==='B';lack=0;
- a.fresh0(b?past():[],{name:b?HER:'상대',since:b?plus(today(),-3):today(),col:{me:col,you:HERCOL},look:{me:{hat:-1,rock:1},you:b?{hat:-1,glasses:true}:{hat:-1,rock:1}},nm9:b?'몽돌섬':'',wy9:'함께한 지',sky:'day'});
+ a.fresh0(b?past():[],{name:b?HER:'상대',since:b?plus(today(),-3):today(),col:{me:col,you:HERCOL},look:{me:{hat:-1,rock:1},you:b?{hat:-1,glasses:true}:{hat:-1,rock:1}},nm9:b?'몽돌섬':'',wy9:'함께한 지',sky:'auto',sky1:1});
  jus.reset(b?HERS():[]);phone.classList.remove('obn','obi');dot();go(at)
 }
 // Which view was open is noted as the page goes away.
