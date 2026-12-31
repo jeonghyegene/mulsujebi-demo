@@ -390,7 +390,8 @@ shut2=()=>{code0.on=false;off0();phone.classList.remove('obn')};
 
 // ---------- What the buttons do
 Object.assign(acts,{
- ob_mail(){run++;mail1()},ob_send(){$('#obmail').blur();if(out){run++;return code1()}terms1()},ob_agree(){const r=++run;pal.close();setTimeout(function f(){if(r!==run)return;pal.open?setTimeout(f,60):code1()},still?0:220)},ob_again(){code1.again()},ob_uncode(){calm=true;begin('A')},
+ ob_mail(){run++;mail1()},ob_send(){if(out){run++;return code1()}$('#obmail').blur();terms1()},// An iPhone brings up the keyboard only for a field taken hold of within the very tap. So the sheet is gone at once, and only its shade fades.
+ ob_agree(){run++;pal.hard();code1();if(still||!onb.animate)return;const s=document.createElement('i');s.style.cssText='position:absolute;inset:0;z-index:60;background:#14161a99;pointer-events:none';phone.append(s);s.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'}).onfinish=()=>s.remove();onb.querySelector('main').animate([{transform:'translateY(18px)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'})},ob_again(){code1.again()},ob_uncode(){calm=true;begin('A')},
  ob_ok(b){const n=+b.dataset.n;agree[n]=agree[n]?0:1;ticks()},ob_see(b){pal.over(()=>sheet('<h2 id="palt">'+TERMS[+b.dataset.n][0].replace(' 동의','')+'</h2><p style="margin:8px 0 6px">약관 내용은 출시 전에 정해서 여기에 넣어요.</p><button class="ok pri" data-do="shutpal">확인</button>'),()=>{const w=agree;terms1();agree=w;ticks()})},
  ob_code2(){run++;code0(true)},ob_uncode2(){run++;if(clash){clash=false;col=HERCOL;a.S.col={me:col,you:'#ff8f7a'};a.tint();a.draw()}shut2()},ob_open(){OB.opening()},ob_col2(){run++;clash=false;shut2();link1(true)},
  ob_code1(){begin('B')},
