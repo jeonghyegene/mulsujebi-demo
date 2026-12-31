@@ -35,41 +35,53 @@ const seen1=()=>{const r=run,look=()=>{if(r!==run)return;guide({q:'#jus .jk',n:3
 // A month as it will look, and the colours to choose from. b: hers is taken.
 const pick0=b=>{const T=today(),first=T.slice(0,8)+'01',n=new Date(+T.slice(0,4),+T.slice(5,7),0).getDate(),M=[2,5,6,9,13,14,18,21,22,25,28],Y=b?[3,5,9,12,14,19,22,26,28]:[];return'<div class="cal" aria-hidden="true"><b>'+ +T.slice(5,7)+'월'+ex('예시')+'</b><div>'+'<span></span>'.repeat(date(first).getDay())+Array.from({length:n},(_,i)=>{const d=i+1,m=M.includes(d),y=Y.includes(d);return'<i class="'+(m&&y?'both':m?'me':y?'you':'')+'">'+(m||y?'':d)+'</i>'}).join('')+'</div></div>'+
   '<div class="cs0" role="radiogroup" aria-label="나의 색">'+COLORS.map(([c,t])=>{const no=b&&c===HERCOL;return'<button role="radio" data-do="ob_col" data-c="'+c+'" style="--c:'+c+'" aria-label="'+t+(no?', '+HER+'가 고른 색':'')+'" aria-checked="'+(c===col&&!no)+'"'+(no?' aria-disabled="true"':'')+'>'+(no?'<em>상대</em>':c===col?icon('Check',22):'')+'</button>'}).join('')+'</div>'};
-// What the bundle is for, shown in its own list: examples come in one above the other, the last a capture that the AI fills in. Then what becomes of them: on a day without a plan one is offered, and is the plan. Nothing of it is kept.
-const EX=[['릴스',{by:0,cat:'맛집·카페',web:'instagram.com',title:'성수 생면 파스타',set:[{s:'img/o9.webp'}]}],['유튜브',{by:1,cat:'놀거리',web:'youtube.com',title:'한강 피크닉 명당',set:[{s:'img/o6.webp'}]}],['AI가 읽는 중',{by:0,cat:'놀거리',title:'빛과 꽃 미디어 전시',memo:'1월 9일 토요일 오후 2시',set:[{s:'img/o8.webp'}]}]],
+// What the bundle is for, shown in its own list. Links come from wherever they were found: in each place the share button is pressed, turns into our mark, and the thing goes to its row.
+// Then a photo that the AI fills in, and what becomes of it all: on a day without a plan one is offered, and is the plan. Nothing of it is kept.
+const im1=n=>'<img src="img/'+n+'.webp" alt="">',map1=(land,road,water,pin)=>'<svg viewBox="0 0 204 176" preserveAspectRatio="xMidYMid slice"><path fill="'+land+'" d="M0 0h204v176H0z"/><path fill="'+water+'" d="M0 128q58-26 104-4t100-14v66H0z"/><g fill="none" stroke="'+road+'" stroke-linecap="round"><path stroke-width="13" d="M-6 62Q70 78 112 40T212 22"/><path stroke-width="9" d="M58-6Q50 60 78 118M150-6q-14 60 14 112M-6 100q50 6 84-6"/></g><path fill="'+pin+'" d="M102 92C88 74 80 65 80 54a22 22 0 0 1 44 0c0 11-8 20-22 38Z"/><circle cx="102" cy="54" r="8.500" fill="#fff"/></svg>',
+EX=[
+{n:'인스타 릴스',i:'Send',v:()=>im1('o9'),full:true,c:{cat:'맛집·카페',web:'instagram.com',title:'성수 생면 파스타',set:[{s:'img/o9.webp'}]}},
+{n:'유튜브',i:'Share',v:()=>'<p class="pl">'+im1('o6')+'<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg></p>',c:{cat:'놀거리',web:'youtube.com',title:'한강 피크닉 명당',set:[{s:'img/o6.webp'}]}},
+{n:'네이버 지도',i:'Share',v:()=>map1('#eef3ea','#fff','#cfe6f5','#1fb35b'),c:{cat:'맛집·카페',web:'map.naver.com',title:'창밖이 예쁜 한옥 카페',set:[{s:'img/o7.webp'}]}},
+{n:'구글 지도',i:'Share',v:()=>map1('#f3f1ea','#fbdc8c','#a9d8ee','#ea4a3c'),c:{cat:'놀거리',web:'maps.google.com',title:'호수 산책로',set:[{s:'img/o3.webp'}]}}],
+SHOT={cat:'놀거리',title:'빛과 꽃 미디어 전시',memo:'1월 9일 토요일 오후 2시',set:[{s:'img/o8.webp'}]},
 ex1=()=>{
  const r=run,jl=$('#jus .jl');if(!jl||a.tab!=='jus')return next();
  $('#app').scrollTop=0;const v=$('#jus .jv');if(v){v.style.setProperty('--i',1);v.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-checked',i===1))}
- const box=document.createElement('div');box.className='jex';box.inert=true;const sw=jl.querySelector('.jsw')||jl;sw.replaceChildren(box);
+ const box=document.createElement('div'),E='cubic-bezier(.32,.72,.25,1)',go=(x,f,o)=>x.animate(f,{fill:'both',easing:E,...o}),calm=still||!box.animate;box.className='jex';box.inert=true;const sw=jl.querySelector('.jsw')||jl;sw.replaceChildren(box);
  // Whichever way the hint goes, the list is its own again.
- let gone=0;const w=setInterval(()=>{if(!box.isConnected)return clearInterval(w);if(lit?.q==='#jus .jex')return void(gone=0);if(++gone>1){clearInterval(w);jus.draw()}},220),
- add=([k,c],t)=>{if(!box.isConnected)return;const ai=k[0]==='A',e=document.createElement('div');e.innerHTML='<div>'+jus.row({kind:'link',memo:'',id:'',...c}).replace(/ data-(do|id)="[^"]*"/g,'')+'<b'+(ai?' class="ai"':'')+'>'+(ai?icon('Sparkle',18)+k:'<i>'+icon('Share',20)+'</i>'+k+'에서 공유')+'</b></div>';box.prepend(e);if(still||!e.animate)return e.querySelector('div>b:last-child').remove();
-  const d=e.firstChild,n=d.lastChild,h=e.offsetHeight,E='cubic-bezier(.32,.72,.25,1)',go=(x,f,o)=>x.animate(f,{fill:'both',easing:E,...o}),s=t+(ai?1500:1050),[words,pic]=d.firstChild.children;
-  go(e,[{height:'0px'},{height:h+'px'}],{delay:t,duration:560});go(d,[{transform:'translateY(-'+h+'px)',opacity:0},{transform:'none',opacity:1}],{delay:t,duration:560});
-  go(n,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-12px)'}],{delay:s,duration:220,easing:'ease-in'});
-  [...words.children].forEach((x,i)=>go(x,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{delay:s+170+i*(ai?230:60),duration:380}));
-  if(!ai)go(n.firstChild,[{transform:'none'},{transform:'scale(.78)'},{transform:'none'}],{delay:t+640,duration:300,fill:'none'});
-  if(pic&&!ai)go(pic,[{opacity:0},{opacity:1}],{delay:s+170,duration:380})},
- say=(h,p,hit)=>guide({q:'#jus .jex',n:3,h,p,ok:'다음',hit(){unlit();hit()}});
- let on=true;
- say('공유만 누르면, 바로 담겨요','인스타든 유튜브든 보던 자리에서.<br>캡처는 AI가 제목까지 적어줘요.',()=>{on=false;if(r!==run)return;
-  say('약속 없는 날, 꺼내드려요','담아둔 곳을 먼저 제안하니까<br>카톡처럼 묻히지 않아요.',next);lit.r.style.transition='none';offer()});
- const offer=()=>{const d=date(today()),n=(6-d.getDay()+7)%7||7,c=EX[0][1],h=box.offsetHeight;d.setDate(d.getDate()+n);
+ let gone=0,part=0;const w=setInterval(()=>{if(!box.isConnected)return clearInterval(w);if(lit?.q==='#jus .jex')return void(gone=0);if(++gone>1){clearInterval(w);jus.draw()}},220),
+ live=p=>r===run&&part===p&&box.isConnected&&lit?.q==='#jus .jex',
+ row=c=>{const e=document.createElement('div');e.innerHTML='<div>'+jus.row({by:0,kind:'link',memo:'',id:'',...c}).replace(/ data-(do|id)="[^"]*"/g,'')+'</div>';box.prepend(e);return e},
+ drop=e=>{const h=e.offsetHeight;go(e,[{height:'0px'},{height:h+'px'}],{duration:560});return h},
+ say=(h,p,hit)=>{const was=part;guide({q:'#jus .jex',n:3,h,p,ok:'다음',hit(){unlit();if(r===run){part++;hit()}}});if(was)lit.r.style.transition='none'},
+ // One place after the other
+ found=n=>{
+  const x=EX[n];if(!x||!live(0))return;const f=document.createElement('div');f.className='jexf'+(x.full?' fu':'');f.innerHTML='<h4>'+x.n+'</h4>'+x.v()+(x.full?'':'<h5>'+x.c.title+'</h5>')+'<b>'+icon(x.i,25)+'</b><b class="lg">'+LOGO+'</b>';
+  const old=[...box.children];box.append(f);old.forEach(e=>go(e,[{opacity:1},{opacity:.12}],{duration:260}));
+  const[p,l]=f.querySelectorAll('b'),T=n?500:1000;
+  go(f,[{opacity:0,transform:'translateY(16px) scale(.94)'},{opacity:1,transform:'none'}],{duration:380});
+  go(p,[{scale:1},{scale:.74},{scale:1.06}],{delay:T,duration:400,fill:'forwards'});go(p,[{opacity:1},{opacity:0}],{delay:T+310,duration:130,fill:'forwards'});
+  go(l,[{opacity:0,scale:.6},{opacity:1,scale:1.12,offset:.6},{opacity:1,scale:1}],{delay:T+310,duration:340});go(l,[{opacity:1},{opacity:0}],{delay:T+(n?720:840),duration:130,fill:'forwards'});
+  setTimeout(()=>{if(!live(0)||!f.isConnected)return;const e=row(x.c),q=e.querySelector('.jh0'),B=e.querySelector('.jr'),A=f.getBoundingClientRect(),Q=q.getBoundingClientRect(),k=Q.width/A.width,cut=(A.height-A.width)/2;drop(e);old.forEach(o=>go(o,[{opacity:.12},{opacity:1}],{duration:420}));
+   go(f,[{transform:'none',clipPath:'inset(0px round 28px)'},{transform:'translate('+(Q.left+Q.width/2-A.left-A.width/2)+'px,'+(Q.top+Q.height/2-A.top-A.height/2)+'px) scale('+k+')',clipPath:'inset('+cut+'px 0px round '+18/k+'px)'}],{duration:540});go(f,[{opacity:1},{opacity:0}],{delay:500,duration:140,easing:'linear',fill:'forwards'}).onfinish=()=>f.remove();
+   go(q,[{opacity:0},{opacity:1}],{delay:470,duration:90});go(B.firstElementChild,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{delay:320,duration:360});
+   setTimeout(()=>found(n+1),n?760:900)},T+(n?800:920))},
+ all=()=>{box.replaceChildren();EX.forEach(x=>row(x.c))},
+ // The photo is there first; its words come after
+ photo=()=>{if(box.children.length!==EX.length||box.querySelector('.jexf'))all();box.getAnimations({subtree:true}).forEach(x=>x.finish());const e=row(SHOT);if(calm)return;const d=e.firstChild,n=document.createElement('b'),h=drop(e);n.innerHTML=icon('Sparkle',18)+'AI로 채우는 중';d.append(n);
+  go(d,[{transform:'translateY(-'+h+'px)',opacity:0},{transform:'none',opacity:1}],{duration:560});go(n,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-12px)'}],{delay:1700,duration:220,easing:'ease-in'});
+  [...d.firstChild.firstElementChild.children].forEach((x,i)=>go(x,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{delay:1870+i*260,duration:400}))};
+ const offer=()=>{const d=date(today()),n=(6-d.getDay()+7)%7||7,c=EX[0].c,h=box.offsetHeight;d.setDate(d.getDate()+n);
   box.innerHTML='<div class="jexd"><h3>'+(d.getMonth()+1)+'월 '+d.getDate()+'일 토요일</h3><div><div class="jb9"><span><img src="'+c.set[0].s+'" alt=""></span><span><small>이날 어때요?</small><b>'+c.title+'</b></span>'+icon('ChevronRight',20)+'</div><div class="ban">'+icon('CalendarDays',20)+'<span>'+c.title+'</span><small>D-'+n+'</small></div></div></div>';box.style.height='auto';
-  const[x,y]=box.querySelector('.jexd>div').children;if(still||!box.animate)return y.remove();const go=(e,f,o)=>e.animate(f,{fill:'both',easing:'cubic-bezier(.32,.72,.25,1)',...o});
+  const[x,y]=box.querySelector('.jexd>div').children;if(calm)return y.remove();
   go(box,[{height:h+'px'},{height:box.offsetHeight+'px'}],{duration:420,fill:'none'});go(box.firstChild,[{opacity:0},{opacity:1}],{duration:320,delay:120});
   go(x,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:460,delay:450});
   // It is pressed, and is the plan of that day
   go(x,[{scale:1},{scale:.955},{scale:1}],{duration:340,delay:2100,fill:'none'});go(x,[{opacity:1},{opacity:0}],{duration:240,delay:2400,fill:'forwards'});go(y,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:2540})};
- // The first is seen where it was found: the paper plane is pressed, turns into our mark, and the picture goes to its row.
- const found=()=>{const c=EX[0][1],f=document.createElement('div');f.className='jexf';f.innerHTML='<img src="'+c.set[0].s+'" alt=""><b>'+icon('Send',25)+'</b><b class="lg">'+LOGO+'</b>';box.append(f);const[,p,l]=f.children,go=(e,k,o)=>e.animate(k,{fill:'both',easing:'cubic-bezier(.32,.72,.25,1)',...o});
-  go(f,[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:380});
-  go(p,[{scale:1},{scale:.74},{scale:1.06}],{delay:1000,duration:420,fill:'forwards'});go(p,[{opacity:1},{opacity:0}],{delay:1330,duration:140,fill:'forwards'});
-  go(l,[{opacity:0,scale:.6},{opacity:1,scale:1.12,offset:.6},{opacity:1,scale:1}],{delay:1330,duration:380});go(l,[{opacity:1},{opacity:0}],{delay:2080,duration:140,fill:'forwards'});
-  setTimeout(()=>{if(!on||!f.isConnected)return;add(EX[0],0);const e=box.firstChild,d=e.firstChild;e.getAnimations({subtree:true}).forEach(x=>x.finish());const q=d.querySelector('.jh0'),B=box.getBoundingClientRect(),A=f.getBoundingClientRect(),Q=q.getBoundingClientRect(),k=Q.width/A.width,cut=(A.height-A.width)/2;
-   go(f,[{transform:'none',clipPath:'inset(0px round 28px)'},{transform:'translate('+(Q.left+Q.width/2-A.left-A.width/2)+'px,'+(Q.top+Q.height/2-A.top-A.height/2)+'px) scale('+k+')',clipPath:'inset('+cut+'px 0px round '+18/k+'px)'}],{duration:560}).onfinish=()=>f.remove();
-   go(q,[{opacity:0},{opacity:1}],{delay:520,duration:40});go(d.firstChild.firstElementChild,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{delay:330,duration:380});go(d.firstChild,[{borderColor:'#eceef000'},{borderColor:'#eceef0'}],{duration:400})},2200)};
- if(still)EX.forEach(x=>add(x,0));else{setTimeout(()=>r===run&&on&&!gone&&found(),350);[1,2].forEach(i=>setTimeout(()=>r===run&&on&&!gone&&add(EX[i],0),1700+i*1750))}
+ say('어디서든 공유 한 번이면 끝','릴스, 유튜브, 지도까지<br>보던 자리에서 바로 담겨요.',()=>{
+  say('사진은 AI로 채워요','캡처만 올리면<br>제목과 메모를 대신 적어줘요.',()=>{
+   say('약속 없는 날, 꺼내드려요','담아둔 곳을 먼저 제안하니까<br>카톡처럼 묻히지 않아요.',next);offer()});photo()});
+ if(calm)all();else setTimeout(()=>found(0),350)
 };
 const STEP={
  join(){cover()},
