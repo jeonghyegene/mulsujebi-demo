@@ -93,10 +93,10 @@ document.addEventListener('click',e=>{if(!lit||pal.open&&!lit.host)return;if(pas
 // Swipes and scrolls wait as well.
 for(const k of['pointerdown','touchstart','wheel'])document.addEventListener(k,e=>{if(!lit||pal.open&&!lit.host||e.target.closest?.('.gb0')||e.target.closest?.(lit.q)||past0(e))return;e.stopPropagation();if(k!=='pointerdown'&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
 // In the moments between two hints only the menu answers, and while the island is being opened nothing does.
-const REST='#app,#isle,#nav,#add',held=e=>{const t=e.target;if(lit||at==='main'||at==='stone'||!t.closest?.(REST))return false;
+const REST='#app,#isle,#nav,#add',held=e=>{const t=e.target;if(lit||at==='main'||at==='stone'||!t.closest?.(REST)||at==='fog'&&t.closest('.gear1 [data-do=set]'))return false;
  if(at==='pinch')return!t.closest('#app');if(FREE.includes(at))return!t.closest('#nav');if(at==='tips')return tipping>0;return true};
 for(const k of['click','pointerdown','touchstart','wheel','keydown'])document.addEventListener(k,e=>{if(k==='keydown'&&!/^(Enter| |Arrow.*)$/.test(e.key)||!held(e))return;e.stopPropagation();if(k!=='pointerdown'&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
-const go=s=>{at=s;run++;tipping=0;unlit();if(s==='join'||s==='code')try{localStorage.removeItem(JOIN)}catch{}else put9();STEP[s]()},next=()=>go(FLOW[K][ix(at)+1]||'main');
+const go=s=>{at=s;run++;phone.classList.remove('gear1');tipping=0;unlit();if(s==='join'||s==='code')try{localStorage.removeItem(JOIN)}catch{}else put9();STEP[s]()},next=()=>go(FLOW[K][ix(at)+1]||'main');
 
 // ---------- From the start: an empty diary, or, with a code, the one the partner already keeps
 // What the partner has left depends on the code, so that each case can be seen. 1: no photos, 2: nothing in the bundle, 4: nothing from today.
@@ -265,6 +265,8 @@ const dot=()=>{$('#nav [data-t=isle]').classList.toggle('new0',linked&&!opened);
 // ---------- The island before both are here: only its outline, through the fog
 const FOG='<div class="fog" aria-hidden="true">'+'<i></i>'.repeat(6)+'</div>';
 OB.closed=()=>!live&&!opened;
+// The island may already be in sight without being ours: until it has its name and flag, the settings are those of before.
+OB.before=()=>!opened;
 // While the first steps are being shown, nothing else asks to be looked at. After them a cookie shows on the menu, also before the island opens.
 OB.early=()=>at!=='main';
 OB.opening=()=>{if(!linked||opened||live)return false;go('fog');return true};
@@ -272,7 +274,7 @@ OB.fogged=()=>{$('.fogp')?.remove();const e=document.createElement('div');e.clas
 const inv0=()=>{const n=a.of(today()).filter(x=>x.by==='me').length,j=jus.items.length;sheet('<h2 id="palt">'+(expired?'새 초대 링크 만들기':invited?'초대 다시 보내기':'상대방 초대하기')+'</h2><p style="margin:4px 0 14px">연결되면 지금까지 남긴 것을 함께 볼 수 있어요.</p><div class="gr sh0"><div class="rw"><i>'+icon('BookHeart',21)+'</i><span>섬 일지 사진</span><b>'+(n?n+'장':'아직 없어요')+'</b></div><div class="rw"><i>'+icon('Bundle',21)+'</i><span>주섬주섬</span><b>'+(j?j+'개':'아직 없어요')+'</b></div></div><p class="hint">초대 링크에는 사진이 들어가지 않아요. 한 번만 쓸 수 있어요.</p><button class="ok pri" data-do="ob_kakao">'+icon('MessageCircle',21)+'카카오톡으로</button><button class="del gray" data-do="ob_copy">'+icon('Link',19)+'링크 복사</button>')};
 
 // ---------- Opening the island, once for each of us
-const tidy=()=>{for(const q of['.fogp','#isle>.fog','.tt0','.bn0','.fg0','.wl0'])document.querySelectorAll(q).forEach(e=>e.remove());obc.hidden=true;phone.classList.remove('went','tip1');if(pinch.end)pinch.end()};
+const tidy=()=>{for(const q of['.fogp','#isle>.fog','.tt0','.bn0','.fg0','.wl0'])document.querySelectorAll(q).forEach(e=>e.remove());obc.hidden=true;phone.classList.remove('went','tip1','gear1');if(pinch.end)pinch.end()};
 // The island itself, with its buttons and its menu put away.
 function isle0(v){off0();live=true;OB.quiet=true;a.S.at3=Date.now();a.S.fell=2;phone.classList.remove('obn');phone.classList.add('obi');$('#isle').classList.remove('shut0');$('.fogp')?.remove();a.deco=false;OB.dress=false;Walk.veil(v);if(a.tab!=='isle')a.show('isle');else a.isle()}
 function open1(){
@@ -280,7 +282,7 @@ function open1(){
  const r=run,n=$('.bn0');tidy();if(n)phone.append(n);isle0({folk:[true,true],flag:true,t:0});const i=$('#isle');i.insertAdjacentHTML('beforeend',FOG);const f=i.querySelector('.fog');const v=Walk.view,T=still?1:2700;v.zoom=.62;
  setTimeout(()=>{if(r!==run)return;f.classList.add('go');const t0=performance.now(),z=now=>{if(r!==run)return;const u=Math.min(1,(now-t0)/T);v.zoom=.62+.62*(1-(1-u)**3);if(u<1)requestAnimationFrame(z);else{f.remove();ready1()}};requestAnimationFrame(z)},still?0:200)
 }
-const ready1=()=>{at='fog';cap(K==='A'?'둘의 섬을 만들어볼까요?':HER+'가 먼저 만든 섬이에요',K==='A'?'이름을 짓고 깃발을 고르면 섬이 열려요.':'이름과 깃발을 보고 내 돌멩이를 만나러 가요.',low('ob_main','나중에')+big('ob_plan',K==='A'?'섬 만들기':'우리 섬 보기'))};
+const ready1=()=>{at='fog';phone.classList.add('gear1');cap(K==='A'?'둘의 섬을 만들어볼까요?':HER+'가 먼저 만든 섬이에요',K==='A'?'이름을 짓고 깃발을 고르면 섬이 열려요.':'이름과 깃발을 보고 내 돌멩이를 만나러 가요.',low('ob_main','나중에')+big('ob_plan',K==='A'?'섬 만들기':'우리 섬 보기'))};
 function plan1(){
  const S=a.S;if(a.tab!=='isle'||!live)isle0({folk:[true,true],flag:true,t:0});phone.classList.remove('went');obc.hidden=true;if(!dated){dated=true;if(S.since>=plus(today(),-9))S.since=plus(today(),-484)}
  const row=(t,b)=>'<div class="rw"><span>'+t+'</span><b class="pl9">'+b+'</b></div>',flag=s=>"<i style='background-image:"+blend(SHAPES.find(x=>x[0]===s)[2])+"'></i>";
