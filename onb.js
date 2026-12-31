@@ -280,9 +280,9 @@ async function pinch(){
   if(!a.zm&&(m!==said||fine!==how)&&/^[1my]$/.test(m)){how=fine;f.classList.toggle('ms0',fine);const up=m!==said&&(m==='m'&&said==='1'||m==='y');said=m;last=performance.now()-900;if(up)navigator.vibrate?.(14);
    if(up&&m==='m'&&!still)$('#track')?.children[1]?.querySelectorAll('.r').forEach((e,i)=>e.animate([{transform:'scale(.6)'},{transform:'scale(1.1)',offset:.6},{transform:'none'}],{duration:300,delay:i*18,easing:'ease-out',fill:'backwards'}));
    cap(...ASK(m,fine),m==='y'?big('ob_next','다음'):'<span aria-label="4개 중 2번째"><i></i><i class="on"></i><i></i><i></i></span>',m==='y'?'':'gd0')}
-  // The fingertips step aside while the hand is at work, and come back when nothing happens. Two pinches and two taps on the date take turns, since either will do.
-  const w=performance.now()-last-1300,q=w%7600,tp=q>=4400,e=$('#app .hd [data-do=step9]');if(w>=0&&f.classList.contains('tp1')!==(tp&&!!e)&&!f.classList.contains('on')){f.classList.toggle('tp1',tp&&!!e);if(tp&&e){const o=phone.getBoundingClientRect(),c=e.getBoundingClientRect();f.style.setProperty('--x',c.right-o.left-5-o.width/2+'px');f.style.setProperty('--y',c.top-o.top+c.height/2+9-o.height*.39+'px')}await wait(20)}
-  f.classList.toggle('on',m!=='y'&&!a.zm&&w>=0&&(tp?q<7250:q<4050)&&f.classList.contains('tp1')===(tp&&!!e));await wait(120)
+  // The fingertips step aside while the hand is at work, and come back when nothing happens. One pinch and one tap on the date take turns, since either will do.
+  const w=performance.now()-last-1300,q=w%4500,tp=q>=2450,e=$('#app .hd [data-do=step9]');if(w>=0&&f.classList.contains('tp1')!==(tp&&!!e)&&!f.classList.contains('on')){f.classList.toggle('tp1',tp&&!!e);if(tp&&e){const o=phone.getBoundingClientRect(),c=e.getBoundingClientRect();f.style.setProperty('--x',c.right-o.left-5-o.width/2+'px');f.style.setProperty('--y',c.top-o.top+c.height/2+9-o.height*.39+'px')}await wait(20)}
+  const on=m!=='y'&&!a.zm&&w>=0&&(tp?q<4100:q<2050)&&f.classList.contains('tp1')===(tp&&!!e);if(on&&!f.classList.contains('on'))f.getAnimations?.({subtree:true}).forEach(x=>{if(x.animationName)x.currentTime=0});f.classList.toggle('on',on);await wait(120)
  }
 }
 
