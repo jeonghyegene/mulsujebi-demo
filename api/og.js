@@ -53,8 +53,8 @@ google=async(u,end)=>{
   const n=named(u);if(n)return{...n,image:''};if(/google\./.test(u.hostname)&&!/^maps\.google\./.test(u.hostname)&&!/^\/maps\/place\//.test(u.pathname))break;
   u=await hop(u.href,end)}
  return{title:'',image:''}};
-// Should Naver not answer, an address that was reached by looking for a place still holds what was looked for.
-const sought=u=>{let s=u.searchParams.get('title')||'';const m=u.pathname.match(/\/search\/([^/]+)/);if(!s&&m)try{s=decodeURIComponent(m[1].replace(/\+/g,' '))}catch{}return plain(s).slice(0,120)};
+// Should Naver not answer, some of its addresses still hold the name. What was typed to find a place, such as "good food nearby", is not its name and is left alone.
+const sought=u=>plain(u.searchParams.get('title')||'').slice(0,120);
 const look=async(t,end)=>{
  const u=good(t);if(isGoogle(u))return google(u,end);if(isInsta(u)){const p=await post(u,end);return{title:'',image:'',...(p?{link:'https://www.instagram.com/'+p.kind+'/'+p.id+'/'}:{})}}
  if(isNaver(u)){let at=u;const n=await place(u,end,x=>at=x);if(n)try{const page=await get('https://m.place.naver.com/place/'+n+'/home',end),html=text(page),s=spot(html);if(s.title)return{...s,image:image(html,page.url)}}catch{}const s=sought(at);if(s)return{title:s,image:''}}
