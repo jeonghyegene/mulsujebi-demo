@@ -980,8 +980,8 @@ function scroll(){
 }
 // Put the props and the pebble on a finished island. Each prop keeps its vertex range so it can be dragged.
 // The couple's flag: their two colours, met in the shape they chose.
-function flag(shape,turn){
- const mine=rgb(turn?'@1':'@0'),hers=rgb(turn?'@0':'@1'),top=4.4,tall=1.3;
+function flag(shape){
+ const mine=rgb('@1'),hers=rgb('@0'),top=4.4,tall=1.3;
  for(const [x,z,q] of [[0,0,.3],[.26,.1,.17],[-.25,.12,.15],[.02,.27,.15]])ball(q>.2?'#a9adb6':'#c3c6cd',x,.06,z,q,q*.62,q*.9,12,.8);
  cyl('#fff6e2',0,.05,0,.07,top,.055,18);ball('#ffc64a',0,top+.13,0,.12,.12,.12,16);
  // Cut out in the very shape of our theme, a little long, since it is mostly seen from above. Every patch is a map from a square to the cloth, x from the pole and y from its top.
@@ -1184,7 +1184,7 @@ let tints=new Float32Array(15);
 function build(looks){
  meadow();scenery=I.length;
  for(const w of [0,1]){piece('shell'+w,()=>shell(w));piece('pin'+w,()=>banner('@'+w,'@'+w,1.15));piece('flag'+w,()=>banner('@'+w,'@'+w,2.1))}
- piece('flag2',()=>banner('@0','@1',2.1));for(const s of ['v','vw','h','hw','moon','heart']){piece('our-'+s,()=>flag(s));piece('own-'+s,()=>flag(s,true))}piece('scroll',scroll);
+ piece('flag2',()=>banner('@0','@1',2.1));for(const s of ['v','vw','h','hw','moon','heart'])piece('our-'+s,()=>flag(s));piece('scroll',scroll);
  {const from=I.length;group([0,0,0],0,winter,1,1.005);parts.snow=[from,I.length-from]}
  piece('sel',()=>ring('#3188ff',[0,.075,0],1,.04));
  [chair,()=>tree(0,0,0,.766,2),cafe,()=>blooms(0,0,10,.506,0),picnic,parasol,mail,music,easel,hydrangea,fire,()=>group([0,0,0],0,tent,.754),lantern].forEach((f,n)=>piece('prop'+n,f));piece('heap',heap);
