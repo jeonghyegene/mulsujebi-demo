@@ -89,7 +89,7 @@ ex1=()=>{
   go(x,[{scale:1},{scale:.955},{scale:1}],{duration:340,delay:2100,fill:'none'});go(x,[{opacity:1},{opacity:0}],{duration:240,delay:2400,fill:'forwards'});go(y,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:2540})};
  say('어디서든 공유 한 번이면 끝','릴스, 유튜브, 지도, 블로그까지<br>보던 자리에서 바로 담겨요.',()=>{
   say('사진은 AI로 채워요','캡처만 올리면<br>제목과 메모를 대신 적어줘요.',()=>{
-   say('약속 없는 날, 꺼내드려요','담아둔 곳을 먼저 제안하니까<br>카톡처럼 묻히지 않아요.',next);offer()});photo()});
+   say('약속 없는 날, 꺼내드려요','담아둔 곳을 먼저 제안해요.<br>누르면 바로 약속으로 이어져요.',next);offer()});photo()});
  if(calm)all();else setTimeout(()=>found(0),350)
 };
 const STEP={
