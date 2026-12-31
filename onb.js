@@ -154,14 +154,14 @@ const go=s=>{at=s;run++;phone.classList.remove('gear1');tipping=0;unlit();if(s==
 
 // ---------- From the start: an empty diary, or, with a code, the one the partner already keeps
 // What the partner has left depends on the code, so that each case can be seen. 1: no photos, 2: nothing in the bundle, 4: nothing from today.
-const CODES={111111:3,222222:2,333333:4};let lack=0;
+const CODES={111111:3,222222:0,333333:6};let lack=2;
 const past=()=>[[-3,'o1','빵 냄새 못 참지','12:20'],[-1,'o6','볕 좋다','14:02'],[0,'o2','퇴근길 노을 예쁘지',12]].filter(x=>!(lack&1)&&!(lack&4&&!x[0])).map(([d,s,c,m])=>({id:uid(),d:plus(today(),d),by:'you',src:'img/'+s+'.webp',cap:c,...(d?{t:m}:{ts:Date.now()-m*6e4})}));
 function begin(k){
  K=k;at=FLOW[k][0];col='#2fc79b';clash=dated=false;run++;tipping=0;learned=back1=false;part='';unlit();clearInterval(clock);OB.sent=OB.uncam=null;OB.dress=false;OB.quiet=true;Walk.veil({folk:[true,true],flag:true,t:0});tidy();pal.hard?.();
  linked=opened=live=expired=invited=shot=false;OB.solo=k==='A';
- const b=k==='B';lack=0;
+ const b=k==='B';lack=2;
  a.fresh0(b?past():[],{name:b?HER:'상대',since:b?plus(today(),-3):today(),col:{me:col,you:HERCOL},look:{me:{hat:-1,rock:1},you:b?{hat:-1,glasses:true}:{hat:-1,rock:1}},nm9:b?'몽돌섬':'',wy9:'함께한 지',sky:'auto',sky1:1});
- jus.reset(b?HERS():[]);phone.classList.remove('obn','obi');dot();go(at)
+ jus.reset([]);phone.classList.remove('obn','obi');dot();go(at)
 }
 // Which view was open is noted as the page goes away.
 const SEEN='isle.seen.v1',note9=()=>{if(opened)try{localStorage.setItem(SEEN,JSON.stringify({tab:a.tab,home:!phone.classList.contains('in')}))}catch{}};
@@ -240,13 +240,13 @@ function code1(){
 }
 const cells=()=>{const v=onb.querySelector('.cd input').value;onb.querySelectorAll('.cd i').forEach((x,i)=>{x.textContent=v[i]||'';x.classList.toggle('on',i===v.length)})};
 // An invitation can also be typed in. One that is used or too old says so and what to do.
-function code0(on=false){code0.on=on;if(on)col=a.S.col.me;page({k:'code',cls:on?'np':'',back:on?'ob_uncode2':'ob_uncode',h:'초대 코드를 넣어주세요',p:on?'연결되면 서로 지금까지 남긴 사진과<br>주섬주섬이 한곳에 합쳐져요.':'상대가 보낸 6자리 코드예요.',body:'<label class="cd"><input id="obinv" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" aria-label="초대 코드 6자리"><span aria-hidden="true">'+'<i></i>'.repeat(6)+'</span></label><p class="er0" role="alert"></p><div class="try0"><p>데모라 아무 글자 6자리나 돼요. 아래 코드는 이렇게 달라요.</p><dl>'+[...(on?[['444444','내가 보낸 초대가 만료됐을 때']]:[]),['111111','상대가 아직 아무것도 안 남겼을 때'],['222222','상대가 주섬주섬은 안 담았을 때'],['333333','상대가 오늘 사진은 아직일 때'],['000000','만료된 코드']].map(([c,x])=>'<dt>'+c+'</dt><dd>'+x+'</dd>').join('')+'</dl></div>'});$('#obinv').focus({preventScroll:true})}
+function code0(on=false){code0.on=on;if(on)col=a.S.col.me;page({k:'code',cls:on?'np':'',back:on?'ob_uncode2':'ob_uncode',h:'초대 코드를 넣어주세요',p:on?'연결되면 서로 지금까지 남긴 사진과<br>주섬주섬이 한곳에 합쳐져요.':'상대가 보낸 6자리 코드예요.',body:'<label class="cd"><input id="obinv" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" aria-label="초대 코드 6자리"><span aria-hidden="true">'+'<i></i>'.repeat(6)+'</span></label><p class="er0" role="alert"></p><div class="try0"><p>데모라 아무 글자 6자리나 돼요. 아래 코드는 이렇게 달라요.</p><dl>'+[...(on?[['444444','내가 보낸 초대가 만료됐을 때']]:[]),['111111','상대가 아직 아무것도 안 남겼을 때'],['222222','상대가 주섬주섬도 담아뒀을 때'],['333333','상대가 오늘 사진은 아직일 때'],['000000','만료된 코드']].map(([c,x])=>'<dt>'+c+'</dt><dd>'+x+'</dd>').join('')+'</dl></div>'});$('#obinv').focus({preventScroll:true})}
 // What an invitation link does: the code is already there.
 const filled=v=>{const e=$('#obinv');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.blur()};
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='obmail'){mail=t.value.trim();onb.querySelector('[data-do=ob_send]').disabled=!okmail(mail)}
  if(t.id==='obname'){name=t.value.trim();t.nextElementSibling.textContent=t.value.length+'/8';onb.querySelector('[data-do=ob_me]').disabled=!t.value.trim()}
- if(t.id==='obinv'){t.value=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);cells();const er=onb.querySelector('.er0');er.textContent='';if(t.value==='000000'){er.textContent='이미 쓴 초대이거나 기간이 지났어요. 새 초대를 부탁해 주세요.';return}if(t.value.length===6){const r=run;t.blur();onb.querySelector('.cd').classList.add('fin0');setTimeout(()=>{if(r!==run)return;lack=CODES[t.value]||0;if(code0.on&&t.value==='444444'){shut2();invited=expired=true;clearTimeout(due);at='main';put9();return a.show('isle')}
+ if(t.id==='obinv'){t.value=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);cells();const er=onb.querySelector('.er0');er.textContent='';if(t.value==='000000'){er.textContent='이미 쓴 초대이거나 기간이 지났어요. 새 초대를 부탁해 주세요.';return}if(t.value.length===6){const r=run;t.blur();onb.querySelector('.cd').classList.add('fin0');setTimeout(()=>{if(r!==run)return;lack=CODES[t.value]??2;if(code0.on&&t.value==='444444'){shut2();invited=expired=true;clearTimeout(due);at='main';put9();return a.show('isle')}
   if(code0.on)return col===HERCOL?same1():(shut2(),link1(true));a.S.photos=past();a.save();a.draw();jus.reset(lack&2?[]:HERS());mail1();toast(HER+'의 초대를 찾았어요')},620)}}
  if(t.id==='obcode'){t.value=t.value.replace(/\D/g,'').slice(0,6);cells();if(t.value.length===6){const r=run;t.blur();clearInterval(clock);onb.querySelector('.cd').classList.add('fin0');setTimeout(()=>{if(r===run)out?login9():next()},520)}}});
 document.addEventListener('focusin',e=>{if(/^ob(code|inv)$/.test(e.target.id))cells()});
