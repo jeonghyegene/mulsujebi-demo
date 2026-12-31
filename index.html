@@ -614,7 +614,9 @@ function home(){
  '<div class="pairw"><button class="w sea" data-do="land" aria-label="둘의 섬 열기">'+(G3?'<span class="stage s3" style="background-image:url('+(S.shot3||'img/isle3.webp')+')"></span>':stage())+'</button><button class="appicon" data-do="enter"><span>'+LOGO+'</span>물수제비</button></div><div class="lab">시안 바꿔 보기<br><button data-do="first">'+esc(jo('이','가'))+' 먼저 올린 날</button><button data-do="none">아무도 안 올린 날</button><br><button data-do="flip8">'+(S.flip?'내 폰으로 보기':esc(her9())+' 폰으로 보기')+'</button></div>'
 }
 const range=(at=anchor)=>{return mode==='1'?[plus(at,-6),at]:[at.slice(0,8)+'01',key(new Date(+at.slice(0,4),+at.slice(5,7),0,12))]},
-near=n=>{const[a,b]=range(),k=n<0?plus(a,-1):plus(b,1);return k},ahead=()=>true;
+near=n=>{const[a,b]=range(),k=n<0?plus(a,-1):plus(b,1);return k},ahead=()=>true,
+// The diary begins on the day we met, or with a photo older than that. The week, the month and the year all go back to there and no further.
+first0=()=>[S.since,days()[0],today()].filter(Boolean).sort()[0],back0=()=>range()[0]>first0();
 let acc=null; // the day whose plans are unfolded
 // What the two stones say on a day that has a plan but no photo yet. A plan over several days may be anything, so it gets the plain line.
 // Asleep: each open eye becomes a closed lid. Glasses stay on.
@@ -663,10 +665,10 @@ function flowSet(p,fresh){
  if(fresh&&$('#strip').clientWidth)$('#strip').style.height=f.firstElementChild.offsetHeight+'px';
  f.style.transform='translateX('+-p*fstep+'px)'
 }
-// Where a throw may stop: days with a photo, today, and plans or marks ahead of today.
+// Where a throw may stop: days with a photo, today, and plans or marks ahead of today. Before the first photo it stops wherever it comes to rest.
 function stopAt(R,from,dir){
  if(R>0){for(let i=0;i<=3;i++)for(const q of[R-i,R+i])if(q>0&&(dates(plus(today(),q)).length||mark(plus(today(),q)))&&(dir<0?q<from:q>from))return q;return Math.min(365,dir>0?Math.max(R,from+1):R)}
- const l=[...new Set([...days().map(ix).filter(i=>i<0),0])].sort((a,b)=>a-b);let q=l.filter(i=>i<=R).at(-1)??l[0];
+ const l=[...new Set([...days().map(ix).filter(i=>i<0),0])].sort((a,b)=>a-b),lo=ix(first0());if(dir<0&&(R<l[0]||from<=l[0]))return Math.max(Math.min(R,from-1),lo);if(dir>0&&from<l[0]&&R<l[0])return Math.max(R,from+1);let q=l.filter(i=>i<=R).at(-1)??l[0];
  if(dir>0&&q<=from)q=l.find(i=>i>from)??Math.max(1,from+1);if(dir<0&&q>=from)q=l.filter(i=>i<from).at(-1)??from;return q
 }
 function roll(to,v=0){
@@ -685,17 +687,17 @@ document.addEventListener('pointermove',e=>{
  const p=hand;if(!p||p.end||!e.isPrimary)return;const d=e.clientX-p.x;
  if(!p.go){if(Math.abs(e.clientY-p.y)>12&&Math.abs(d)<12)return hand=null;if(Math.abs(d)<7)return;p.go=true;p.x=e.clientX;return}
  const now=performance.now();p.l.push([now,e.clientX]);while(p.l.length>2&&now-p.l[0][0]>90)p.l.shift();
- let q=p.p-(e.clientX-p.x)/fstep;const lo=ix(days().at(0)||today())-6,hi=359;if(q<lo)q=lo+(q-lo)*.3;if(q>hi)q=hi+(q-hi)*.3;flowSet(q);say7()
+ let q=p.p-(e.clientX-p.x)/fstep;const lo=ix(first0())-6,hi=359;if(q<lo)q=lo+(q-lo)*.3;if(q>hi)q=hi+(q-hi)*.3;flowSet(q);say7()
 });
 for(const t of['pointerup','pointercancel'])document.addEventListener(t,e=>{
  const p=hand;if(!p||p.end||!e.isPrimary)return;if(!p.go)return hand=null;p.end=true;eat=performance.now();
  const a=p.l[0],b=p.l.at(-1),v=performance.now()-b[0]>70||b[0]===a[0]?0:(b[1]-a[1])/(b[0]-a[0]),T=Math.min(1400,500+Math.abs(v)*330),was6=ix(anchor),R=Math.round(fp-v*T/3/fstep+6),dir=Math.sign(R-was6);
- if(!dir)return roll(was6);const to=stopAt(R,was6,dir);if(dir<0&&to===was6)toast('올린 날짜가 없어요');roll(to,v)
+ if(!dir)return roll(was6);const to=stopAt(R,was6,dir);if(dir<0&&to===was6)toast('여기가 처음이에요');roll(to,v)
 });
 // In the month, the strip follows the finger, then settles on this month or a neighbour.
 let pull=null,gliding=false;
 function glide(n,from=0,r=0){
- glide.land=null; if(mode==='1')return roll(stopAt(ix(anchor)+n,ix(anchor),n));const x=$('#track');if(!x||gliding||cam)return;if(n>0&&!ahead())n=0;const w=$('#strip').clientWidth,end=()=>{gliding=false;glide.land=null;if(!n)return;anchor=near(n);settle();draw();soft()};
+ glide.land=null; if(mode==='1')return roll(stopAt(ix(anchor)+n,ix(anchor),n));const x=$('#track');if(!x||gliding||cam)return;if(n>0&&!ahead()||n<0&&!back0()){if(n<0)toast('여기가 처음이에요');n=0}const w=$('#strip').clientWidth,end=()=>{gliding=false;glide.land=null;if(!n)return;anchor=near(n);settle();draw();soft()};
  gliding=true;if(n)$('#strip').style.height=x.children[n<0?0:2].offsetHeight+'px';if(still||!x.animate){x.style.transform='';return end()}
  const an=x.animate([{transform:'translateX('+from+'px)'},{transform:'translateX('+-n*w+'px)'}],{duration:r?340*Math.min(1.25,Math.max(.55,Math.abs(-n*w-from)/w)):Math.max(170,340*(1-Math.min(.5,Math.abs(from)/w))),easing:'cubic-bezier(.22,.85,.3,1)',fill:'forwards'});let once=false;const fin=()=>{if(once)return;once=true;x.style.transform='';end();if(!n)an.cancel()};an.onfinish=fin;setTimeout(fin,520);
  // Caught before it is there, the month counts as arrived, as a photo does.
@@ -744,10 +746,10 @@ ann9=k=>{const m=mark(k),a=plans().find(p=>p.k==='ann'&&p.t===m),t=icon('Heart',
 banners=(k,on)=>{const m=on?'':mark(k),a=plans().find(p=>p.k==='ann'&&p.t===m);return(m?'<'+(a?'button data-do="plan" data-id="'+a.id+'"':'div')+' class="ban an">'+icon('Heart',20)+'<span>'+(a?esc(m):'우리 '+m)+'</span><small>'+dday(k)+'</small></'+(a?'button':'div')+'>':'')+plans9(k)};
 // A year in one picture: every month in the couple's own pattern. A month opens when pressed.
 function year(){
- const T=today(),Y=+T.slice(0,4),ys=[];for(let y=Y;y>=+S.since.slice(0,4);y--)ys.push(y);
+ const T=today(),Y=+T.slice(0,4),ys=[];for(let y=Y;y>=+first0().slice(0,4);y--)ys.push(y);
  // In the lesson it is the twelve months up to this one, whatever year they are in.
  const roll9=OB.wheel?+T.slice(5,7):0;if(roll9)ys.length=1;
- return ys.map(y0=>{let c=0;const h=[...Array(12)].map((_,m0)=>{const y=roll9&&m0+roll9<12?y0-1:y0,m=(m0+roll9)%12,a=y+'-'+String(m+1).padStart(2,'0')+'-01',n=new Date(y,m+1,0).getDate(),off=key(new Date(y,m,n,12))<S.since;if(off)return'';let d='<i class="no"></i>'.repeat(date(a).getDay()),got=0;
+ return ys.map(y0=>{let c=0;const h=[...Array(12)].map((_,m0)=>{const y=roll9&&m0+roll9<12?y0-1:y0,m=(m0+roll9)%12,a=y+'-'+String(m+1).padStart(2,'0')+'-01',n=new Date(y,m+1,0).getDate(),off=key(new Date(y,m,n,12))<first0();if(off)return'';let d='<i class="no"></i>'.repeat(date(a).getDay()),got=0;
   for(let i=0;i<n;i++){const k=plus(a,i),l=of(k);if(l.length)got++;d+='<i class="'+(l.length?tone(l):mark(k)?'ht':k>T||k<S.since?'la':'')+'"></i>'}c+=got;
   return'<button data-do="mon" data-k="'+a+'" aria-label="'+y+'년 '+(m+1)+'월 열기, 사진 있는 날 '+got+'일"'+(a.slice(0,7)===T.slice(0,7)?' class="nowm"':'')+'><b>'+(m+1)+'월</b><span>'+d+'</span></button>'}).join('');
   return'<section class="yy"><h2>'+(roll9%12?'지난 1년':y0+'년')+'<small>'+(OB.wheel?'1년을 기록하면':c+'일의 기록')+'</small><button data-do="poster" data-y="'+y0+'" data-c="'+c+'" aria-label="'+y0+'년 무늬를 이미지로 만들기">'+icon('Share',21)+'</button></h2><div class="ym">'+h+'</div></section>'}).join('')
@@ -760,7 +762,7 @@ async function poster(y,n){
  try{await Promise.all([800,600,500].map(w=>document.fonts.load(w+' 60px Pretendard',y+'년일월우리의무늬을함께남겼어요물수제비0123456789')))}catch{}
  g.fillStyle='#fff';g.fillRect(0,0,W,H);const text=(t,x,yy,w,z,col,al='left')=>{g.font=w+' '+z+'px '+F;g.fillStyle=col;g.textAlign=al;g.fillText(t,x,yy)};
  text(y+'년, 우리의 무늬',90,218,800,78,'#1d3048');text(n+'일을 함께 남겼어요',92,290,500,40,'#5d6c7a');
- const shape=new Path2D((SHAPES.find(x=>x[0]===S.shape)||SHAPES[0])[2]),heart=new Path2D($('#hrt path').getAttribute('d')),list=[...Array(12)].map((_,m)=>m).filter(m=>key(new Date(y,m+1,0,12))>=S.since),cw=268,gap=48,top=390,rh=list.length>9?304:340;
+ const shape=new Path2D((SHAPES.find(x=>x[0]===S.shape)||SHAPES[0])[2]),heart=new Path2D($('#hrt path').getAttribute('d')),list=[...Array(12)].map((_,m)=>m).filter(m=>key(new Date(y,m+1,0,12))>=first0()),cw=268,gap=48,top=390,rh=list.length>9?304:340;
  list.forEach((m,q)=>{const X=90+q%3*(cw+gap),Y=top+Math.floor(q/3)*rh,a=y+'-'+String(m+1).padStart(2,'0')+'-01',off=date(a).getDay(),days2=new Date(y,m+1,0).getDate(),u=cw/7,rr=u*.43;text(m+1+'월',X+3,Y,600,30,'#5d6c7a');
   for(let i=0;i<days2;i++){const k=plus(a,i),l=of(k),o=off+i,cx=X+(o%7+.5)*u,cy=Y+38+Math.floor(o/7)*u;g.save();
    if(!l.length&&mark(k)&&k<=T){g.translate(cx-rr*1.15,cy-rr*1.15);g.scale(rr*2.3/40,rr*2.3/40);g.fillStyle='#f0525f';g.fill(heart)}
@@ -1744,7 +1746,7 @@ document.addEventListener('pointerdown',e=>{if(mode!=='m'||cam||area(e)!=='strip
  // The dates under the finger are drawn anew then, so the finger is given to the page, which stays.
  if(gliding){if(!e.isPrimary||!glide.land)return;try{$('#app').setPointerCapture(e.pointerId)}catch{}r=glide.land()}
  pull={x:e.clientX,y:e.clientY,d:0,t:performance.now(),go:false};if(Math.abs(r)>=8){Object.assign(pull,{x:e.clientX-r,d:r,r,go:true});$('#track').style.transform='translateX('+r+'px)'}});
-document.addEventListener('pointermove',e=>{if(!pull)return;const d=e.clientX-pull.x;if(!pull.go){if(Math.abs(e.clientY-pull.y)>12&&Math.abs(d)<12)return pull=null;if(Math.abs(d)<7)return;pull.go=true;pull.x=e.clientX;return}pull.d=d>0||ahead()?d:d*.28;$('#track').style.transform='translateX('+pull.d+'px)'});
+document.addEventListener('pointermove',e=>{if(!pull)return;const d=e.clientX-pull.x;if(!pull.go){if(Math.abs(e.clientY-pull.y)>12&&Math.abs(d)<12)return pull=null;if(Math.abs(d)<7)return;pull.go=true;pull.x=e.clientX;return}pull.d=(d>0?back0():ahead())?d:d*.28;$('#track').style.transform='translateX('+pull.d+'px)'});
 for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{const p=pull;pull=null;if(!p?.go)return;const far=p.d-(p.r||0),v=far/Math.max(1,performance.now()-p.t),w=$('#strip').clientWidth,on=Math.abs(v)>.35&&Math.abs(far)>24;eat=performance.now();glide(t==='pointerup'&&(on||(p.r?Math.abs(far)>24&&far*p.d>0:Math.abs(p.d)>w*.28))?((on?far:p.d)<0?1:-1):0,p.d,p.r)});
 let eat=-999;document.addEventListener('click',e=>{if(performance.now()-eat<60){e.stopPropagation();e.preventDefault()}},true);
 {let w=0;const again=()=>{high8();if($('#flow'))flowSet(fp,true)};addEventListener('resize',again);new ResizeObserver(()=>{const n=$('#top').offsetWidth;if(n!==w&&(w=n))again()}).observe($('#top'))}
