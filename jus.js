@@ -54,9 +54,11 @@ ask=q=>{
  }
  if(raw&&g.who<0&&!g.when&&!g.kind&&!g.words.length)g.words=raw.split(/\s+/);return g
 },
-isKind=(c,k)=>k==='사진'?!!c.set?.some(p=>!p.og):c.kind==={링크:'link',메모:'memo'}[k],
+// A memo stays one when a photo is added to it.
+kindOf=c=>c.kind!=='link'&&c.cat===NOTE?'memo':c.kind,
+isKind=(c,k)=>k==='사진'?!!c.set?.some(p=>!p.og):kindOf(c)==={링크:'link',메모:'memo'}[k],
 shown=(g,cat=V.cat)=>{const wd=(date(today()).getDay()+6)%7,when=n=>({오늘:n===0,어제:n===1,그저께:n===2,이번주:n<=wd,지난주:n>wd&&n<=wd+7})[g?.when]??true;
- return J.items.filter(c=>(cat==='전체'||(cat===NONE?loose(c):c.cat===cat))&&(V.who==='전체'||name(c.by)===V.who)&&(V.type==='전체'||c.kind==={사진:'photo',링크:'link',메모:'memo'}[V.type])&&(!g||(g.who<0||c.by===g.who)&&when(ago(c.d))&&(!g.kind||isKind(c,g.kind))&&g.words.every(w=>[c.title,c.memo,web(c),c.cat||NONE,name(c.by)].join(' ').toLowerCase().includes(w)))).sort((x,y)=>(V.order==='최신순'?1:-1)*(x.d===y.d?y.t-x.t:x.d<y.d?1:-1))},
+ return J.items.filter(c=>(cat==='전체'||(cat===NONE?loose(c):c.cat===cat))&&(V.who==='전체'||name(c.by)===V.who)&&(V.type==='전체'||kindOf(c)==={사진:'photo',링크:'link',메모:'memo'}[V.type])&&(!g||(g.who<0||c.by===g.who)&&when(ago(c.d))&&(!g.kind||isKind(c,g.kind))&&g.words.every(w=>[c.title,c.memo,web(c),c.cat||NONE,name(c.by)].join(' ').toLowerCase().includes(w)))).sort((x,y)=>(V.order==='최신순'?1:-1)*(x.d===y.d?y.t-x.t:x.d<y.d?1:-1))},
 hit=(t,g)=>{if(!g?.words.length)return esc(t||'');const by=new RegExp('('+g.words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');return(t||'').split(by).filter(Boolean).map(x=>g.words.includes(x.toLowerCase())?'<mark>'+esc(x)+'</mark>':esc(x)).join('')},
 // Only web addresses are ever opened. Shared text often has words around its address.
 link=t=>{try{const u=new URL(/^https?:\/\//i.test(t.trim())?t.trim():'https://'+t.trim());return/^https?:$/.test(u.protocol)&&/\.[a-z가-힣]{2,}$/i.test(u.hostname)?u:null}catch{return null}},
@@ -89,7 +91,7 @@ inside=cat=>{
  const g=asked()?ask(V.q):null,l=shown(g,cat),days=[...new Set(l.map(c=>c.d))],said=g&&[g.who<0?'':name(g.who),g.when.replace('이번주','이번 주'),g.kind].filter(Boolean);
  return(said?.length?'<div class="jy" role="status">'+(g.who<0?'':dot(g.who))+'<span>'+esc([...said,...g.words].join(', '))+'</span><b>'+l.length+'개</b></div>':'')+
  (l.length?days.map(d=>{const r=l.filter(c=>c.d===d);return'<section class="jday"><h2>'+label(d)+'</h2>'+(J.look==='grid'?'<div class="jg">'+r.map(c=>card(c,g)).join('')+'</div>':r.map(c=>row(c,g)).join(''))+'</section>'}).join('')
- :'<div class="je">'+icon('Bundle',44)+(g?'<b>찾은 게 없어요</b><p>다른 말로 찾아보세요.</p>':'<b>아직 담은 게 없어요</b><p>가고 싶은 곳, 사고 싶은 것,\n아래 + 를 눌러 담아보세요.</p>')+'</div>')
+ :'<div class="je">'+icon('Bundle',44)+(g?'<b>찾은 게 없어요</b><p>다른 말로 찾아보세요.</p>':(V.who!=='전체'||V.type!=='전체')&&J.items.length?'<b>여기엔 맞는 게 없어요</b><p>보기 설정에서 골라둔 것만 보고 있어요.</p><button class="pl9 jun" data-do="junset">모두 보기</button>':'<b>아직 담은 게 없어요</b><p>가고 싶은 곳, 사고 싶은 것,\n아래 + 를 눌러 담아보세요.</p>')+'</div>')
 },
 // The chosen chip comes to the middle of its row.
 chips=(smooth=true)=>{const c=root.querySelector('.jc');if(!c)return;let on;for(const b of c.children){const v=b.dataset.v===V.cat;b.setAttribute('aria-pressed',v);if(v)on=b}c.scrollTo({left:on.offsetLeft+on.offsetWidth/2-c.clientWidth/2,behavior:smooth&&!still?'smooth':'auto'})};
@@ -195,7 +197,7 @@ put=async()=>{
  try{for(const[i,x]of rows.entries()){const set=await store(photo?[{src:x.src,r:x.r}]:x.set);made.push({id:uid(),by:mine(),d:today(),t:now-i,kind:photo?'photo':x.url?'link':set.length?'photo':'memo',cat:x===F.note?NOTE:x.cat,title:x.title.trim(),memo:x.memo.trim(),...(x.url?{url:x.url}:{}),...(x.url&&x.real?{real:x.real}:{}),...(set.length?{set}:{})})}}catch{return tell9('사진을 저장하지 못했어요. 다시 눌러주세요')}
  J.items.unshift(...made);if(!save()){J.items.splice(0,made.length);return tell9('저장하지 못했어요. 다시 눌러주세요')}
  Object.assign(V,{cat:'전체',who:'전체',type:'전체',order:'최신순',find:false,q:''});fresh=made[0].id;setTimeout(()=>fresh='',600);draw();up();if(!photo)F[F.tab].saved=made[0].id;
- F=cur=null;pal.close();if(!OB.kept?.())toast('담았어요')
+ F=cur=null;nodraft();pal.close();if(!OB.kept?.())toast('담았어요')
 },
 // This demo has no AI behind it, so what it writes says plainly that it is an example, and the category is always the first one. What was chosen by hand stays.
 fill=async()=>{
@@ -238,6 +240,16 @@ grabPic=async x=>{const url=x.url;x.ogi=true;let got=null;try{const a=await fetc
 grab=async x=>{const url=x.url;x.og=true;let t='',note='';try{const a=await fetch('api/og',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout?.(8000)});if(a.ok){const d=await a.json();t=String(d.title||'');note=String(d.note||'').slice(0,200);if(x.url===url&&insta(link(String(d.link||''))))x.real=d.link}}catch{}
  if(x.url!==url)return;x.og=false;t||=x.words||'';const free=t&&!x.title.trim();if(free)x.title=x.ogt=t.slice(0,120);const more=note&&!x.memo.trim();if(more)x.memo=x.ogm=note;if(x.saved){const c=find(x.saved);if(c){if(x.real)c.real=x.real;if(free&&!c.title)c.title=x.title;if(more&&!c.memo)c.memo=note;save();list()}return}
  const i=cur===x&&pal.querySelector('.jfix [data-jf=title]');if(i){i.placeholder='제목';if(free)i.value=x.title;const m=pal.querySelector('.jfix [data-jf=memo]');if(more&&m){m.value=x.memo;grow()}marks()}};
+// Whatever is being written is not lost by a stray tap: leaving is asked about. `was` is the post as it stood before it was changed.
+let was='';const plain=x=>JSON.stringify([x.url||'',x.title.trim(),x.memo.trim(),x.cat||'',(x.set||[]).filter(p=>!p.og).length]),DRAFT='isle.draft.v1',nodraft=()=>{try{localStorage.removeItem(DRAFT)}catch{}},
+some=x=>!!(x.url||x.typed||x.title.trim()||x.memo.trim()||x.set.length),
+dirty=()=>pal.querySelector('.jtabs')?!!F&&!F.going&&(F.shots.length>0||some(F.link)||some(F.note)):!!pal.querySelector('.jfix')&&!!pal.querySelector('[data-do=jupd]')&&!!cur&&!!was&&plain(cur)!==was,
+shut0=pal.close;
+pal.close=()=>{if(!pal.open||pal.out||!dirty())return shut0();
+ document.activeElement?.blur?.();pal.over(()=>sheet('<h2 id="palt">쓰던 내용이 있어요</h2><p style="margin-top:6px">지금 닫으면 저장되지 않아요.</p><button class="ok pri" data-do="shutpal">계속 쓰기</button><button class="del" data-do="jleave">저장 안 하고 닫기</button>'))};
+// The phone may let go of the page while someone is away to copy a link. The words are kept until then, and wait behind the plus button.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||!F||F.trial||!pal.open)return;const w=x=>({url:x.url,typed:x.typed||'',title:x.title,memo:x.memo,cat:x.cat});if(some(F.link)||some(F.note))try{localStorage.setItem(DRAFT,JSON.stringify({at:Date.now(),tab:F.tab==='photo'?'link':F.tab,link:w(F.link),note:w(F.note)}))}catch{}});
+const back0=()=>{let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT))}catch{}nodraft();if(!d||Date.now()-d.at>864e5)return false;F.tab=d.tab;for(const k of['link','note'])Object.assign(F[k],d[k]);return some(F.link)||some(F.note)};
 const take=t=>{F={tab:pick(t)?'link':'note',shots:[],link:blank(),note:blank()};adder();if(!setUrl(t)){cur.memo=t.slice(0,1000);paint()}},
 // An iPhone tells nothing of what was copied before its own small `Paste` is pressed, so nothing is asked there until someone presses our button.
 APPLE=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,
@@ -265,17 +277,18 @@ Object.assign(acts,{
  jfind(){V.find=true;V.q='';V.cat='전체';draw();up();$('#jq').focus()},junfind(){V.find=false;V.q='';V.cat='전체';draw()},jwipe(){V.q='';draw();$('#jq').focus()},jword(b){V.q=b.dataset.v;draw()},jcat(b){goto(b.dataset.v)},
  jfilter(){sheet('<h2 id="palt">보기 설정</h2><div class="rows">'+SETS().map(([k,t,l])=>'<div class="sky9"><span>'+t+'</span><div class="sg9" role="radiogroup" aria-label="'+t+'" style="--n:'+l.length+';--i:'+Math.max(0,l.indexOf(V[k]))+'"><i></i>'+l.map(n=>'<button type="button" role="radio" data-do="jset" data-k="'+k+'" data-v="'+esc(n)+'" aria-checked="'+(V[k]===n)+'">'+esc(n)+'</button>').join('')+'</div></div>').join('')+'</div><button class="ok pri" data-do="shutpal">'+shown().length+'개 보기</button><button class="del" data-do="jreset">처음대로</button>')},
  jset(b){V[b.dataset.k]=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sf .ok').textContent=shown().length+'개 보기';draw()},
+ junset(){Object.assign(V,{who:'전체',type:'전체'});draw()},
  jreset(){Object.assign(V,{who:'전체',type:'전체',order:'최신순'});pal.querySelectorAll('.sky9 .sg9').forEach(g=>g.querySelector('button').click())},
  jsee(b){const c=find(b.dataset.id);if(c)detail(c)},jturn(b){const r=b.parentNode.querySelector('.jrail');r.scrollBy({left:+b.dataset.v*r.clientWidth,behavior:still?'auto':'smooth'})},
  jopen(){const c=find(open),u=c?.url&&link(c.url);if(!u)return tell9('예시 링크라서 열리지 않아요');window.open(u.href,'_blank','noopener')},
- jedit(){const c=find(open);if(c)pal.over(()=>form({...blank(),...c,url:c.url||(c.web||''),set:[...c.set||[]],photo:c.kind==='photo'}))},
+ jedit(){const c=find(open);if(c)pal.over(()=>{form({...blank(),...c,url:c.url||(c.web||''),set:[...c.set||[]],photo:c.kind==='photo'});was=plain(cur)})},
  jask(){pal.over(()=>sheet('<h2 id="palt">이 글을 지울까요?</h2><p style="margin-top:6px">'+esc(a.jo('과','와'))+' 함께 보던 화면에서도 사라져요.</p><button class="ok red" data-do="jdel">지우기</button><button class="del gray" data-do="shutpal">그대로 두기</button>'))},
  jdel(){J.items=J.items.filter(c=>c.id!==open);save();tidy();pal.away();list();toast('지웠어요')},
  async jupd(){const c=find(open),x=cur;if(!c||!x)return;if(!ready())return tell9('하나는 적어주세요');let set;try{set=await store(x.set)}catch{return tell9('사진을 저장하지 못했어요. 다시 눌러주세요')}
   if(x.typed&&!x.url)x.url=link(x.typed)?.href||'';const o={...c,title:x.title.trim(),memo:x.memo.trim(),cat:x.cat};if(set.length)o.set=set;else delete o.set;if(c.url||c.web){if(!x.url){delete o.url;delete o.web;delete o.reel;delete o.real;o.kind=set.length?'photo':'memo'}else if(x.url!==c.web&&x.url!==c.url){o.url=x.url;delete o.web;delete o.reel;delete o.real;if(x.real)o.real=x.real}}
   if(isNote(o)&&o.kind!=='link')o.cat=NOTE;
   J.items[J.items.indexOf(c)]=o;save();tidy();cur=null;pal.away();list();toast('수정했어요')},
- jadd(){F={tab:'link',shots:[],link:blank(),note:blank()};adder();peek()},jtab(b){if(F.tab===b.dataset.v)return;F.tab=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sb').scrollTop=0;paint();
+ jleave(){F=cur=null;was='';nodraft();pal.away()},jadd(){F={tab:'link',shots:[],link:blank(),note:blank()};const b=back0();adder();peek();if(b)tell9('쓰던 내용을 불러왔어요')},jtab(b){if(F.tab===b.dataset.v)return;F.tab=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sb').scrollTop=0;paint();
   // The album opens with the tab itself, the first time and while there is no photo yet. Whoever closes it has the button.
   if(F.tab==='photo'&&!F.shots.length&&!F.asked){F.asked=true;album()}},
  jpick:album,jdrop(b){if(cur){cur.set.splice(+b.dataset.id,1);return again()}F.shots=F.shots.filter(x=>x.id!==b.dataset.id);paint()},
