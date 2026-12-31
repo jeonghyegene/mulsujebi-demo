@@ -301,7 +301,7 @@ return{draw,V,card:c=>card(c,null),get items(){return J.items},find,row:c=>row(c
  // For a day ahead with nothing on it: one of the places kept, another one each day. What a plan was already made of is left out.
  idea(k,gone){const l=this.ideas(gone);return l.length?l[Math.abs(ago(k))%l.length]:null},
  // `own` is what a plan was made of: it stays in sight there, whatever became of it.
- ideas:(gone,own)=>J.items.filter(c=>c.title&&(c.id===own||['맛집·카페','놀거리','여행'].includes(c.cat)&&!gone.has(c.id))).map(c=>{const p=c.set?.[0],s=p?src(p):c.reel?'img/'+c.reel+'.webp':'';return{id:c.id,t:c.title,pic:s?'<img src="'+s+'" alt="" decoding="sync">':sign(c)||icon('Bundle',22)}}),
+ ideas:(gone,own)=>J.items.filter(c=>c.title&&(c.id===own||['맛집·카페','놀거리','여행'].includes(c.cat)&&!gone.has(c.id))).map(c=>{const p=c.set?.[0],s=p?src(p):c.reel?'img/'+c.reel+'.webp':'';return{id:c.id,t:c.title,cat:c.cat,pic:s?'<img src="'+s+'" alt="" decoding="sync">':sign(c)||icon('Bundle',22)}}),
  // What the other one kept before we were joined comes in beside mine; nothing of mine changes.
  join(items=[]){J.items.push(...items.map((c,i)=>({id:uid(),d:plus(today(),-1),t:Date.now()-864e5-i*6e4,...c})));save();draw()},
  reset(items=[]){F=cur=null;J.items=items.map((c,i)=>({id:uid(),d:today(),t:Date.now()-i*6e4,...c}));J.ai={m:today().slice(0,7),n:0};J.look='grid';Object.assign(V,{cat:'전체',who:'전체',type:'전체',order:'최신순',find:false,q:'',top:0});save();draw()},
