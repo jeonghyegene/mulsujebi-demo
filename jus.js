@@ -147,7 +147,7 @@ addEventListener('message',e=>{if(e.origin!=='https://www.instagram.com')return;
 
 // ---------- Adding and changing
 // F holds the sheet for adding, `cur` whatever is being written about: the memo, one of the photos, or a post being changed.
-let F=null,cur=null,nope='';const TABS=[['link','링크'],['photo','사진'],['note','메모']];const CLIP=!!(navigator.clipboard?.read||navigator.clipboard?.readText);
+let F=null,cur=null,nope='',begged=false;const TABS=[['link','링크'],['photo','사진'],['note','메모']];const CLIP=!!(navigator.clipboard?.read||navigator.clipboard?.readText);
 const blank=()=>({url:'',title:'',memo:'',cat:'',set:[]}),has=x=>!!(x.title.trim()||x.memo.trim()),busy=x=>x.step==='ai'||x.step==='type',
 used=()=>{const m=today().slice(0,7);if(J.ai.m!==m)J.ai={m,n:0};return J.ai.n},left=()=>Math.max(0,FREE-used()),
 // A photo with a title of its own is finished: a memo left empty may be meant so. One with only a memo still gets a title, and keeps its memo.
@@ -233,7 +233,8 @@ copied=async()=>{const c=navigator.clipboard,at=performance.now();let said='',u=
  if(c.read)try{for(const i of await c.read())for(const k of['text/plain','text/uri-list'])if(i.types.includes(k))try{const t=(await(await i.getType(k)).text()).trim();if(k==='text/uri-list')u||=pick(t)?t:'';else if(t&&!said.includes(t))said+=(said?'\n':'')+t}catch{}}catch(e){if(!c.readText||performance.now()-at>150)throw e}
  if(!said&&!u&&c.readText)said=(await c.readText()).trim();return u&&!pick(said)?said+(said?'\n':'')+u:said},
 // Only a browser that already lets the page look says whether a link was copied. Elsewhere nothing is asked.
-peek=async()=>{const me=F;if(APPLE)return;try{if((await navigator.permissions.query({name:'clipboard-read'})).state!=='granted')return;const s=await copied(),u=pick(s);if(u&&F===me&&pal.querySelector('.jtabs')){F.copied=u.href;F.said=s;offer()}}catch{}},
+// Pressing plus may put the browser's own question, once each time the app is opened; after a yes, every copied link is offered by itself.
+peek=async ask=>{const me=F;if(APPLE)return;try{const s0=(await navigator.permissions.query({name:'clipboard-read'})).state;if(s0!=='granted'){if(s0!=='prompt'||!ask||begged||!OB.free?.())return;begged=true}const s=await copied(),u=pick(s);if(u&&F===me&&pal.querySelector('.jtabs')){F.copied=u.href;F.said=s;offer()}}catch{}},
 // The page's own picture, made small and kept like any other photo.
 grabPic=async x=>{const url=x.url;x.ogi=true;let got=null;try{const a=await fetch('api/og',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,want:'image'}),signal:AbortSignal.timeout?.(10000)});
   if(a.status===200&&/^image\//.test(a.headers.get('content-type')||'')){const u=URL.createObjectURL(await a.blob());try{const m=new Image();await new Promise((ok,no)=>{m.onload=ok;m.onerror=no;m.src=u});if(m.naturalWidth>=120&&m.naturalHeight>=80){const[s,r]=shrink(m,m.naturalWidth,m.naturalHeight,false);got={src:s,r,og:1}}}finally{URL.revokeObjectURL(u)}}}catch{}
@@ -241,7 +242,7 @@ grabPic=async x=>{const url=x.url;x.ogi=true;let got=null;try{const a=await fetc
 // The page's own title, asked of our small helper. What was written by hand in the meantime stays.
 grab=async x=>{const url=x.url;x.og=true;let t='',note='';try{const a=await fetch('api/og',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout?.(8000)});if(a.ok){const d=await a.json();t=String(d.title||'');note=String(d.note||'').slice(0,200);if(x.url===url&&insta(link(String(d.link||''))))x.real=d.link}}catch{}
  if(x.url!==url)return;x.og=false;t||=x.words||'';const free=t&&!x.title.trim();if(free)x.title=x.ogt=t.slice(0,120);const more=note&&!x.memo.trim();if(more)x.memo=x.ogm=note;if(x.saved){const c=find(x.saved);if(c){if(x.real)c.real=x.real;if(free&&!c.title)c.title=x.title;if(more&&!c.memo)c.memo=note;save();list()}return}
- const i=cur===x&&pal.querySelector('.jfix [data-jf=title]');if(i){i.placeholder='제목';if(free)i.value=x.title;const m=pal.querySelector('.jfix [data-jf=memo]');if(more&&m){m.value=x.memo;grow()}marks()}};
+ const i=cur===x&&pal.querySelector('.jfix [data-jf=title]');if(i){i.placeholder=t||x.title?'제목':'제목을 적어주세요';if(free)i.value=x.title;const m=pal.querySelector('.jfix [data-jf=memo]');if(more&&m){m.value=x.memo;grow()}marks()}};
 // Whatever is being written is not lost by a stray tap: leaving is asked about. `was` is the post as it stood before it was changed.
 let was='';const plain=x=>JSON.stringify([x.url||'',x.title.trim(),x.memo.trim(),x.cat||'',(x.set||[]).filter(p=>!p.og).length]),DRAFT='isle.draft.v1',nodraft=()=>{try{localStorage.removeItem(DRAFT)}catch{}},
 some=x=>!!(x.url||x.typed||x.title.trim()||x.memo.trim()||x.set.length),
@@ -291,7 +292,7 @@ Object.assign(acts,{
   if(x.typed&&!x.url)x.url=link(x.typed)?.href||'';const o={...c,title:x.title.trim(),memo:x.memo.trim(),cat:x.cat};if(set.length)o.set=set;else delete o.set;if(c.url||c.web){if(!x.url){delete o.url;delete o.web;delete o.reel;delete o.real;o.kind=set.length?'photo':'memo'}else if(x.url!==c.web&&x.url!==c.url){o.url=x.url;delete o.web;delete o.reel;delete o.real;if(x.real)o.real=x.real}}
   if(isNote(o)&&o.kind!=='link')o.cat=NOTE;
   J.items[J.items.indexOf(c)]=o;save();tidy();cur=null;pal.away();list();toast('수정했어요')},
- jleave(){F=cur=null;was='';nodraft();pal.away()},jadd(){F={tab:'link',shots:[],link:blank(),note:blank()};const b=back0();adder();peek();if(b)tell9('쓰던 내용을 불러왔어요')},jtab(b){if(F.tab===b.dataset.v)return;F.tab=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sb').scrollTop=0;paint();
+ jleave(){F=cur=null;was='';nodraft();pal.away()},jadd(){F={tab:'link',shots:[],link:blank(),note:blank()};const b=back0();adder();peek(!b);if(b)tell9('쓰던 내용을 불러왔어요')},jtab(b){if(F.tab===b.dataset.v)return;F.tab=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sb').scrollTop=0;paint();
   // The album opens with the tab itself, the first time and while there is no photo yet. Whoever closes it has the button.
   if(F.tab==='photo'&&!F.shots.length&&!F.asked){F.asked=true;album()}},
  jpick:album,jdrop(b){if(cur){cur.set.splice(+b.dataset.id,1);return again()}F.shots=F.shots.filter(x=>x.id!==b.dataset.id);paint()},

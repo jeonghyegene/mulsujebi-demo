@@ -37,7 +37,7 @@ const post=async(u,end)=>{for(let i=0;i<=HOPS&&u&&isInsta(u);i++){const m=(u.pat
 // A place on Naver's map: the short link leads to an address that carries the number of the place, and the page of that number says its name and where it is.
 const isNaver=u=>/(^|\.)(naver\.me|map\.naver\.com|place\.naver\.com)$/.test(u.hostname),
 number=u=>{let s=u.href;for(let i=0;i<2;i++)try{s=decodeURIComponent(s)}catch{break}const m=s.match(/(?:place\.naver\.com\/[a-z]+|\/(?:entry\/)?place)\/(\d{5,})/)||s.match(/[?&](?:pinId|placeId|id|code)=(\d{5,})/);return m?m[1]:''},
-place=async(u,end)=>{for(let i=0;i<=HOPS&&u&&isNaver(u);i++){const n=number(u);if(n)return n;u=await hop(u.href,end)}return''},
+place=async(u,end,seen)=>{for(let i=0;i<=HOPS&&u&&isNaver(u);i++){seen?.(u);const n=number(u);if(n)return n;u=await hop(u.href,end)}return''},
 spot=html=>{const a=html.match(/"roadAddress"\s*:\s*"((?:[^"\\]|\\.)+)"/)||html.match(/"address"\s*:\s*"((?:[^"\\]|\\.)+)"/);let note='';if(a)try{note=plain(JSON.parse('"'+a[1]+'"')).slice(0,200)}catch{}
  return{title:title(html).replace(/\s*[:\-–|·]\s*(네이버.*|naver.*)$/i,'').trim(),note}};
 // A place on Google's map: the shared link leads to an address that itself holds the name and where it is. Only that address is read: the page itself, without its programs, says neither. An address without a name is followed one step further.
@@ -53,9 +53,11 @@ google=async(u,end)=>{
   const n=named(u);if(n)return{...n,image:''};if(/google\./.test(u.hostname)&&!/^maps\.google\./.test(u.hostname)&&!/^\/maps\/place\//.test(u.pathname))break;
   u=await hop(u.href,end)}
  return{title:'',image:''}};
+// Should Naver not answer, an address that was reached by looking for a place still holds what was looked for.
+const sought=u=>{let s=u.searchParams.get('title')||'';const m=u.pathname.match(/\/search\/([^/]+)/);if(!s&&m)try{s=decodeURIComponent(m[1].replace(/\+/g,' '))}catch{}return plain(s).slice(0,120)};
 const look=async(t,end)=>{
  const u=good(t);if(isGoogle(u))return google(u,end);if(isInsta(u)){const p=await post(u,end);return{title:'',image:'',...(p?{link:'https://www.instagram.com/'+p.kind+'/'+p.id+'/'}:{})}}
- if(isNaver(u)){const n=await place(u,end);if(n)try{const page=await get('https://m.place.naver.com/place/'+n+'/home',end),html=text(page),s=spot(html);if(s.title)return{...s,image:image(html,page.url)}}catch{}}
+ if(isNaver(u)){let at=u;const n=await place(u,end,x=>at=x);if(n)try{const page=await get('https://m.place.naver.com/place/'+n+'/home',end),html=text(page),s=spot(html);if(s.title)return{...s,image:image(html,page.url)}}catch{}const s=sought(at);if(s)return{title:s,image:''}}
  const ask=ASK.find(a=>a[0].test(u.hostname));if(ask)try{const d=JSON.parse(text(await get(ask[1]+encodeURIComponent(u.href),end,'data')));if(d.title)return{title:[...plain(String(d.title))].slice(0,120).join(''),image:String(d.thumbnail_url||'')}}catch{}
  if(u.hostname==='blog.naver.com')u.hostname='m.blog.naver.com';const page=await get(u.href,end),html=text(page);const name=title(html);
  // A page that has no name of its own has only the site's own sign for a picture.
@@ -74,4 +76,4 @@ module.exports=async(req,res)=>{
   })(),new Promise((_,no)=>stop=setTimeout(()=>no(new Error('slow')),WAIT))])
  }catch{if(!res.headersSent)none()}finally{clearTimeout(stop)}
 };
-Object.assign(module.exports,{named,apart,isGoogle,spot,number,place,post,title,image,text,open,good});
+Object.assign(module.exports,{named,apart,sought,isGoogle,spot,number,place,post,title,image,text,open,good});
