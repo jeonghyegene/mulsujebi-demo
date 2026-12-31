@@ -12,6 +12,8 @@
 .jk b{font-size:16.5px;line-height:22px;font-weight:700;letter-spacing:-.035em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}.jk .jt+b{margin-top:9px}
 .jw{display:flex;align-items:center;gap:5px;min-width:0;font-size:13px;line-height:18px;font-weight:500;letter-spacing:-.01em;color:#59636c}.jw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jk>.jw{margin-top:auto}
 .jk.ph{color:#fff}.jk.ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.jk.ph::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0b1d2a5c,#0b1d2a00 32%,#0b1d2a00 46%,#0b1d2a57 72%,#0b1d2a94)}
+.jge{position:absolute;inset:0;overflow:hidden;background:#6d7780;color:#fff;--k:.4762;--w:210%;--z:1;--o:.125}.jk>.jge{z-index:-2}.jge .jgm{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;color:#fff;opacity:.8}.jh0 .jge{border-radius:18px;--k:.2222;--w:450%}.jh0 .jgm{width:24px;height:24px;margin:-12px}
+.jge iframe{position:absolute;left:calc((1 - var(--z))*50%);top:0;width:var(--w);height:900px;border:0;transform-origin:0 0;transform:scale(calc(var(--k)*var(--z)));margin-top:calc(-54px*var(--k)*var(--z) - 100%*var(--o));opacity:0;transition:opacity .3s;pointer-events:none}.jge.on iframe{opacity:1}
 .jk.ph :is(.jt,.jw){color:#fff}.jk.ph :is(.jt,.jw,b){text-shadow:0 0 5px #0b1d2a66,0 1px 2px #0b1d2a59}.jk.ph .jf0{margin-top:auto}.jk.ph .jw{margin-bottom:3px}.jk.ph b{-webkit-line-clamp:2}
 .jn{margin:-3px -4px -3px auto;display:flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:12px;background:#0b1d2a9e;color:#fff;font-size:12.5px;font-weight:650}
 /* A memo is a slip of paper with its corner turned down. */
