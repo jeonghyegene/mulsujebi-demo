@@ -1749,6 +1749,15 @@ if(plans().some(p=>p.j))draw();show('log');$('#app').inert=true;load5();
 // Allowing the camera reloads the page, so go straight back to it.
 try{const t=+sessionStorage.getItem('week.cam');sessionStorage.removeItem('week.cam');if(t&&Date.now()-t<9e4)acts.quick()}catch{}
 
+// Every drawn stone blinks now and then, each in its own time, as those on the island do. Only what is in sight is looked at, and nothing runs in between. Pictures made to be saved, a stone asleep and the widgets of the home screen keep still.
+if(!still){const next=new WeakMap,PUP='circle[fill="#29231F"]',ONE=[{transform:'none'},{transform:'scaleY(.08)',offset:.45},{transform:'scaleY(.08)',offset:.55},{transform:'none'}],
+ look=()=>{if(document.hidden)return;const now=performance.now(),s=new Set;
+  for(const r of[document,$('#play9')?.shadowRoot])r?.querySelectorAll('svg '+PUP+',svg .ey0 ellipse').forEach(c=>s.add(c.ownerSVGElement));
+  for(const v of s){let at=next.get(v);if(at===undefined){next.set(v,now+900+Math.random()*3800);continue}if(now<at)continue;next.set(v,now+(Math.random()<.16?330:2800+Math.random()*3300));
+   if(!v.getClientRects().length||v.closest('#home'))continue;
+   v.querySelectorAll('circle[fill="#FFFFFF"],'+PUP+',.ey0 ellipse').forEach(c=>{if(c.tagName==='circle'&&+c.getAttribute('r')<4.5)return;c.style.transformBox='fill-box';c.style.transformOrigin='center';c.animate(ONE,{duration:210,easing:'ease-in-out'})})}};
+ setInterval(look,160)}
+
 // In every capsule of choices the white one slides over to what was chosen, also where all of it is drawn anew.
 {const all=(l,f)=>{for(const x of l)if(x.nodeType===1){if(x.matches('.sg9'))f(x);else if(x.firstElementChild)x.querySelectorAll('.sg9').forEach(f)}},name=x=>(x.getAttribute('aria-label')||'')+[...x.querySelectorAll('button')].map(b=>b.dataset.do+b.dataset.v).join(),at=x=>+x.style.getPropertyValue('--i')||0;
 new MutationObserver(l=>{if(still)return;const was=new Map;for(const m of l)all(m.removedNodes,x=>was.set(name(x),at(x)));if(!was.size)return;
