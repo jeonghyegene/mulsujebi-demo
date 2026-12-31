@@ -1292,7 +1292,8 @@ const page0=()=>{$('#body').hidden=tab!=='log';$('#jus').hidden=tab!=='jus'},noa
 // Between these two nothing has to open or close: the new one comes in from its own side.
 swap0=to=>{const n=TABS.indexOf(to)-TABS.indexOf(tab);window1?.finish();show(to);if(still||!phone.animate)return;$(to==='jus'?'#jus':'#body').animate([{opacity:0,transform:'translateX('+(n>0?18:-18)+'px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})};
 // keep: the log stays on screen exactly as it is while the island opens over it.
-function show(t,keep){if(t==='isle'&&sentId)after9(true);if(tab==='jus'&&jus)jus.V.top=$('#app').scrollTop;tab=t;deco=false;held=null;const b=t==='isle';if(!keep)page0();$('#isle').hidden=!b;$('#nav').classList.toggle('b',b);$('#nav').classList.toggle('j',t==='jus');$('#add').dataset.do=t==='jus'?'jadd':'plan';$('#add').setAttribute('aria-label',t==='jus'?'주섬주섬에 담기':'이 날에 약속이나 기념일 추가');$('#nav').querySelectorAll('button').forEach(x=>x.dataset.t===t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));if(!keep){$('#app').style.overflow=b?'hidden':'';$('#app').scrollTop=t==='jus'?jus?.V.top||0:0}pearl9(b?false:undefined);bare9();if(t==='jus')setTimeout(()=>jus?.nudge(),still?0:450);$('#add').classList.toggle('off',noadd());$('#isle').classList.toggle('shut0',b&&OB.closed());if(b&&OB.closed()){OB.fogged();nav3()}else if(b){if(G3)fresh3=true;isle()}else if(G3&&still)rest3();dropTo(t)}
+let sig9='';
+function show(t,keep){if(t==='jus'&&jus){const s=today()+plans().map(p=>p.j&&p.j+p.d+(p.e||'')).join();if(s!==sig9){sig9=s;jus.draw()}}if(t==='isle'&&sentId)after9(true);if(tab==='jus'&&jus)jus.V.top=$('#app').scrollTop;tab=t;deco=false;held=null;const b=t==='isle';if(!keep)page0();$('#isle').hidden=!b;$('#nav').classList.toggle('b',b);$('#nav').classList.toggle('j',t==='jus');$('#add').dataset.do=t==='jus'?'jadd':'plan';$('#add').setAttribute('aria-label',t==='jus'?'주섬주섬에 담기':'이 날에 약속이나 기념일 추가');$('#nav').querySelectorAll('button').forEach(x=>x.dataset.t===t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));if(!keep){$('#app').style.overflow=b?'hidden':'';$('#app').scrollTop=t==='jus'?jus?.V.top||0:0}pearl9(b?false:undefined);bare9();if(t==='jus')setTimeout(()=>jus?.nudge(),still?0:450);$('#add').classList.toggle('off',noadd());$('#isle').classList.toggle('shut0',b&&OB.closed());if(b&&OB.closed()){OB.fogged();nav3()}else if(b){if(G3)fresh3=true;isle()}else if(G3&&still)rest3();dropTo(t)}
 // Going to the island: a round window opens at the button, floats up to our stones, waits a beat, then opens wide. Coming back it closes the same way.
 let window1=null,port=null;
 // The diary opens like a scroll, with nothing drawn: the page itself unrolls up and down from the button that leads back.
@@ -1723,7 +1724,9 @@ for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{con
 let eat=-999;document.addEventListener('click',e=>{if(performance.now()-eat<60){e.stopPropagation();e.preventDefault()}},true);
 {let w=0;const again=()=>{high8();if($('#flow'))flowSet(fp,true)};addEventListener('resize',again);new ResizeObserver(()=>{const n=$('#top').offsetWidth;if(n!==w&&(w=n))again()}).observe($('#top'))}
 tint();home();draw();
-jus=Jus({$,icon,esc,toast,tell9,sheet,acts,uid,today,plus,date,md,still,shrink,jo,db:base5,name:()=>NAME,phone:()=>S.flip?1:0});
+jus=Jus({$,icon,esc,toast,tell9,sheet,acts,uid,today,plus,date,md,still,shrink,jo,db:base5,name:()=>NAME,phone:()=>S.flip?1:0,
+ // The plan made of something kept: the next one, or else the latest.
+ plan(id){const l=plans().filter(p=>p.k==='plan'&&p.j===id).sort((a,b)=>a.d<b.d?-1:1),p=l.find(p=>last(p)>=today())||l.at(-1);return p&&{d:p.d,h:p.h||'',past:last(p)<today(),dd:dday(p.d),t:mdw(p.d)}}});
 show('log');$('#app').inert=true;load5();
 // Allowing the camera reloads the page, so go straight back to it.
 try{const t=+sessionStorage.getItem('week.cam');sessionStorage.removeItem('week.cam');if(t&&Date.now()-t<9e4)acts.quick()}catch{}
