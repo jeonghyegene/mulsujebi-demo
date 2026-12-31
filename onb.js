@@ -353,10 +353,11 @@ function plan1(){
  form1(false);
 }
 // The day we met is not guessed: it is left to be picked, and without it there is nothing to count from. The same sheet makes the island and changes it later. Closed without saving, a change is taken back.
+const kept1=()=>{if(!wayed())a.S.wy9='함께한 지';edit1=null;a.save();a.set9();a.tint();a.draw();a.isle()};
 let edit1=null;const KEEP1=['nm9','wy9','own9','wyp','shape','since','nod'];
 OB.edit=()=>{const S=a.S;edit1=Object.fromEntries(KEEP1.map(k=>[k,S[k]]));S.wyp=1;form1(true);
  // The sheet lies over the settings and goes without a word of its own, so its going is watched for.
- const id=setInterval(()=>{if(pal.out||pal.open&&pal.querySelector('.is2,[data-do=jleave]'))return;clearInterval(id);if(!edit1)return;for(const k of KEEP1)if(edit1[k]===undefined)delete S[k];else S[k]=edit1[k];edit1=null;a.tint();a.set9();a.isle()},120)};
+ const id=setInterval(()=>{if(pal.out||pal.open&&pal.querySelector('.is2,[data-do=jleave],[data-do=ob_rid]'))return;clearInterval(id);if(!edit1)return;for(const k of KEEP1)if(edit1[k]===undefined)delete S[k];else S[k]=edit1[k];edit1=null;a.tint();a.set9();a.isle()},120)};
 function form1(ed){
  const S=a.S,flag=s=>"<i style='background-image:"+blend(SHAPES.find(x=>x[0]===s)[2])+"'></i>";
  // Laid out as a promise is: the name large on a line of its own, the rest a row each. What is seldom changed opens only when its row is pressed.
@@ -366,7 +367,7 @@ function form1(ed){
   +'<div class="rw fl2"><span>우리 깃발</span></div><div class="fo0 on"><div><div class="ss" role="radiogroup" aria-label="깃발 모양">'+SHAPES.map(([k,t])=>'<button role="radio" data-do="ob_flag" data-k="'+k+'" aria-checked="'+(S.shape===k)+'" aria-label="'+t+'">'+flag(k)+'</button>').join('')+'</div></div></div>'
   +'</div></div>'+(ed?'<button class="ok pri" data-do="ob_edit">저장</button>':'<p class="hint">나중에 언제든 바꿀 수 있어요.</p><button class="ok pri" data-do="ob_stone">이 섬으로 할게요</button>'));
 }
-document.addEventListener('change',e=>{if(e.target.id!=='since'||!pal.querySelector('.is2'))return;if(!e.target.value)return;a.S.since=e.target.value;delete a.S.nod;said2();const n=a.S.photos.filter(p=>p.d<e.target.value).length;if(n)a.tell9('그전에 남긴 사진 '+n+'장도 그대로 볼 수 있어요')});
+document.addEventListener('change',e=>{if(e.target.id!=='since'||!pal.querySelector('.is2'))return;if(!e.target.value)return;a.S.since=e.target.value;delete a.S.nod;said2()});
 // The rows show what was picked in what they open.
 const said2=()=>{const w=pal.querySelector('.is2 [data-r=way] .pl9');if(!w)return;const on=wayed();w.textContent=on?way0():'고르기';w.classList.toggle('q',!on);if(!on)pal.querySelectorAll('.is2 .ways9 button').forEach(x=>x.setAttribute('aria-pressed',false))};
 for(const k of['click','input','focusin'])document.addEventListener(k,e=>{if(!pal.querySelector('.is2'))return;if(k==='input'?e.target.id==='own9':e.target.closest?.('.is2 .ways9 button'))a.S.wyp=1;setTimeout(said2)});
@@ -417,7 +418,12 @@ Object.assign(acts,{
  ob_shoot:camera,
  ob_kakao(){sent0();pal.close();toast('데모라 카카오톡은 열리지 않아요');if(at==='ask')at='main';put9();accept()},
  async ob_copy(){sent0();let ok=true;try{await navigator.clipboard.writeText(URL0)}catch{ok=false}pal.close();toast(ok?'초대 링크를 복사했어요':'초대 링크를 만들었어요');if(at==='ask')at='main';put9();accept()},
- ob_main(){go('main')},ob_inv0:inv0,ob_plan(){go('plan')},ob_flag(b){a.S.shape=b.dataset.k;a.tint();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))},ob_row(b){const on=b.getAttribute('aria-expanded')!=='true';pal.querySelectorAll('.is2 button.rw').forEach(x=>{const o=on&&x===b,f=x.nextElementSibling;x.setAttribute('aria-expanded',o);f.classList.toggle('on',o);f.inert=!o})},ob_edit(){if(!wayed())a.S.wy9='함께한 지';edit1=null;a.set9();a.tint();a.draw();a.isle();pal.close()},ob_stone(){const d0=$('#since');if(K==='A'&&d0&&!d0.value){a.tell9('처음 만난 날을 골라주세요');const w=d0.closest('.rw');if(!still)w.animate?.([0,-5,5,-3,3,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:360});try{d0.showPicker()}catch{d0.focus()}return}if(!wayed()&&K==='A')a.S.wy9='함께한 지';if($('#since')?.value)a.S.since=$('#since').value;phone.classList.add('went');pal.close();const r=run;setTimeout(()=>r===run&&go('stone'),still?0:260)},obdone(){go('land')}
+ ob_main(){go('main')},ob_inv0:inv0,ob_plan(){go('plan')},ob_flag(b){a.S.shape=b.dataset.k;a.tint();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))},ob_row(b){const on=b.getAttribute('aria-expanded')!=='true';pal.querySelectorAll('.is2 button.rw').forEach(x=>{const o=on&&x===b,f=x.nextElementSibling;x.setAttribute('aria-expanded',o);f.classList.toggle('on',o);f.inert=!o})},ob_edit(){
+  // Moved later, the first day leaves photos behind it. They stay unless their owner says otherwise, and only one's own can go, as everywhere else.
+  const S=a.S,o=S.photos.filter(p=>p.d<S.since),n=o.filter(p=>p.by==='me').length;
+  if(edit1&&S.since>edit1.since&&n)return pal.ask(()=>sheet('<h2 id="palt">처음 만난 날 전에 남긴<br>내 사진 '+n+'장이 있어요</h2><p style="margin-top:6px">지우면 되돌릴 수 없어요.'+(o.length>n?'<br>'+HER+'가 올린 사진은 그대로 남아요.':'')+'</p><button class="ok pri" data-do="ob_keep">그대로 두기</button><button class="del" data-do="ob_rid">사진 지우기</button>'));
+  kept1();pal.close()},
+ ob_keep(){kept1();pal.away()},ob_rid(){const S=a.S,n=S.photos.length;S.photos=S.photos.filter(p=>p.by!=='me'||p.d>=S.since);const c=n-S.photos.length;kept1();pal.away();toast('사진 '+c+'장을 지웠어요')},ob_stone(){const d0=$('#since');if(K==='A'&&d0&&!d0.value){a.tell9('처음 만난 날을 골라주세요');const w=d0.closest('.rw');if(!still)w.animate?.([0,-5,5,-3,3,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:360});try{d0.showPicker()}catch{d0.focus()}return}if(!wayed()&&K==='A')a.S.wy9='함께한 지';if($('#since')?.value)a.S.since=$('#since').value;phone.classList.add('went');pal.close();const r=run;setTimeout(()=>r===run&&go('stone'),still?0:260)},obdone(){go('land')}
 });
 resume();
 // Shared from another app, which only Android offers to a page kept on the home screen: it opens in the sheet for adding, ready to be kept.
