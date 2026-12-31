@@ -96,6 +96,5 @@
 
 /* In a card the kind and the day share one line: the day is written without its sign, and what is still too long ends in dots. */
 .jct{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jt>:not(.jct){flex:none}.jt .jp9:not(.go){padding:0 8px}.jt .jp9:not(.go) svg{display:none}
-.jk:not(.ph) .jp9.go{background:#fff}.jct i{font-style:normal}
-/* On a narrow phone the first half of a kind is enough beside a day or a number of photos. */
-@media(max-width:385px){.jt:has(.jp9:not(.go),.jn) .jct i{display:none}}@media(max-width:345px){.jt{gap:5px}.jt .jp9:not(.go){padding:0 6px;font-size:12px}.jt .jn{padding:0 6px;gap:3px}}
+.jk:not(.ph) .jp9.go{background:#fff}
+@media(max-width:345px){.jt{gap:5px}.jt .jp9:not(.go){padding:0 6px;font-size:12px}.jt .jn{padding:0 6px;gap:3px}}

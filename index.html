@@ -1487,7 +1487,7 @@ const PK9=10,picks9=(j,id)=>jus.ideas(new Set(plans().filter(p=>p.id!==id).map(p
 card9=(c,j,a)=>'<button data-do="'+a+'" data-id="'+c.id+'" data-c="'+esc(c.cat)+'" aria-pressed="'+(c.id===j)+'"><span>'+c.pic+'<i>'+icon('Check',15)+'</i></span><b>'+esc(c.t)+'</b></button>',
 // The latest ten lie in the sheet itself; all of them have a sheet of their own above it.
 pick9=(j,id)=>{const l=picks9(j,id);return l.length?'<div class="pkw"><h3 class="pkh">주섬주섬에서 고르기'+(l.length>PK9?'<button data-do="picks">전체 보기'+icon('ChevronRight',16)+'</button>':'')+'</h3><div class="pk9">'+l.slice(0,PK9).map(c=>card9(c,j,'pick9')).join('')+'</div></div>':''},
-all9=()=>{const l=picks9(form.j,form.id),cs=['맛집·카페','놀거리','여행'].filter(c=>l.some(x=>x.cat===c));sheet('<h2 id="palt">주섬주섬에서 고르기</h2>'+(cs.length>1?'<div class="opt9 pkc">'+['전체',...cs].map((c,i)=>'<button data-do="pickc" data-v="'+c+'" aria-pressed="'+!i+'">'+c+'</button>').join('')+'</div>':'')+'<div class="pk9 pkg">'+l.map(c=>card9(c,form.j,'pick8')).join('')+'</div>')};
+all9=()=>{const l=picks9(form.j,form.id),cs=['맛집','놀거리','여행'].filter(c=>l.some(x=>x.cat===c));sheet('<h2 id="palt">주섬주섬에서 고르기</h2>'+(cs.length>1?'<div class="opt9 pkc">'+['전체',...cs].map((c,i)=>'<button data-do="pickc" data-v="'+c+'" aria-pressed="'+!i+'">'+c+'</button>').join('')+'</div>':'')+'<div class="pk9 pkg">'+l.map(c=>card9(c,form.j,'pick8')).join('')+'</div>')};
 function planner(id,k='plan',back=false,j=null){
  const o=plans().find(p=>p.id===id),d=o?.d||sel||today();form=o?{...o}:{d,t:'',h:'',k,...(j?{t:(j.title||'').slice(0,40),j:j.id}:{})};form.back=back;
  const e=last(form)>d?form.e:plus(d,1),m=last(form)>d,inp=(id,t,v,x='')=>'<input type="'+t+'" id="'+id+'" required aria-label="'+x+'" value="'+v+'">';

@@ -184,7 +184,7 @@ function resume(){
  if(s==='cut'&&$('#shot').classList.contains('on')){at=s;return heard()}
  go(s);if(s==='main'&&invited&&!linked){a.show('isle');expired||accept()}
 }
-const HERS=()=>[{by:1,kind:'photo',cat:'맛집·카페',title:'이번 주말 연남동 맛집 후보',memo:'토요일에 갈까?',set:['o9','o1','o7'].map(n=>({s:'img/'+n+'.webp'}))},{by:1,kind:'link',cat:'맛집·카페',web:'instagram.com',reel:'o9',from:'pasta.note',title:'성수에서 꼭 가봐야 할 생면 파스타 5곳',memo:'두 번째 가게에서 트러플 파스타 먹어보자!'},{by:1,kind:'photo',cat:'놀거리',title:'빛이랑 꽃, 전시 데이트',memo:'',set:[{s:'img/o8.webp'}]},{by:1,kind:'memo',cat:'메모',title:'같이 볼 영화',memo:'주말에 하나 골라서 보자'}];
+const HERS=()=>[{by:1,kind:'photo',cat:'맛집',title:'이번 주말 연남동 맛집 후보',memo:'토요일에 갈까?',set:['o9','o1','o7'].map(n=>({s:'img/'+n+'.webp'}))},{by:1,kind:'link',cat:'맛집',web:'instagram.com',reel:'o9',from:'pasta.note',title:'성수에서 꼭 가봐야 할 생면 파스타 5곳',memo:'두 번째 가게에서 트러플 파스타 먹어보자!'},{by:1,kind:'photo',cat:'놀거리',title:'빛이랑 꽃, 전시 데이트',memo:'',set:[{s:'img/o8.webp'}]},{by:1,kind:'memo',cat:'메모',title:'같이 볼 영화',memo:'주말에 하나 골라서 보자'}];
 
 // ---------- The cover: our month, larger than the page, is the water. A pebble skips across it. Where it first touches, a day takes both our photos and the first line is said; at the second a day turns into a thing kept, with the second line; then it sits down as the app's mark.
 // Afterwards any day may be touched, and the pebble hops there.
