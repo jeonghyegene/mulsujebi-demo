@@ -31,7 +31,6 @@ cap=(h,p,b,cls='')=>{obc.className=cls;obc.innerHTML='<h2 tabindex="-1">'+h+'</h
 const reply1=()=>{const l=a.S.photos.filter(p=>p.by==='you').map(p=>p.d).sort().at(-1),r=run;home0();if(l===today())return guide({q:'#cards .lens',n:1,h:HER+'가 남긴 오늘 한 컷이에요',p:'카메라를 눌러<br>내 사진으로 답해보세요.',skip:'나중에',hit:camera});
   // Nothing from today: the latest one is shown, and the answer is today's own photo.
   a.sel=l;a.draw();guide({q:'#cards .photo',n:1,ok:'오늘 한 컷 찍기',h:HER+'가 남긴 최근 한 컷이에요',p:'오늘은 내가 먼저 남겨볼까요?',skip:'나중에',hit(){unlit();camera()}})};
-const seen1=()=>{const r=run,look=()=>{if(r!==run)return;guide({q:'#jus .jk',n:3,h:HER+'가 최근에 담은 거예요',p:'눌러서 크게 볼 수 있어요.<br>나도 + 버튼으로 담을 수 있어요.',ok:'다음',hit(b){unlit();if(!b)return next();seeing=true;acts.jsee(b)}})};if(a.tab==='jus'){stay0();return look()}if(a.tab==='isle')a.show('log');stay0();guide({q:'#nav [data-t=jus]',n:3,h:HER+'가 미리 담아뒀어요',p:'주섬주섬을 눌러 구경해 볼까요?',pic:jus.items.find(c=>c.by&&c.set?.length)?.set[0].s,skip:'건너뛰기',hit(){unlit();acts.tab($('#nav [data-t=jus]'));setTimeout(look,still?0:520)}})};
 // A month as it will look, and the colours to choose from. b: hers is taken.
 const pick0=b=>{const T=today(),first=T.slice(0,8)+'01',n=new Date(+T.slice(0,4),+T.slice(5,7),0).getDate(),M=[2,5,6,9,13,14,18,21,22,25,28],Y=b?[3,5,9,12,14,19,22,26,28]:[];return'<div class="cal" aria-hidden="true"><b>'+ +T.slice(5,7)+'월'+ex('예시')+'</b><div>'+'<span></span>'.repeat(date(first).getDay())+Array.from({length:n},(_,i)=>{const d=i+1,m=M.includes(d),y=Y.includes(d);return'<i class="'+(m&&y?'both':m?'me':y?'you':'')+'">'+(m||y?'':d)+'</i>'}).join('')+'</div></div>'+
   '<div class="cs0" role="radiogroup" aria-label="나의 색">'+COLORS.map(([c,t])=>{const no=b&&c===HERCOL;return'<button role="radio" data-do="ob_col" data-c="'+c+'" style="--c:'+c+'" aria-label="'+t+(no?', '+HER+'가 고른 색':'')+'" aria-checked="'+(c===col&&!no)+'"'+(no?' aria-disabled="true"':'')+'>'+(no?'<em>상대</em>':c===col?icon('Check',22):'')+'</button>'}).join('')+'</div>'};
@@ -101,7 +100,7 @@ const STEP={
   '<label class="fl0"><span>이름</span><span class="in9"><input id="obname" maxlength="8" enterkeyhint="done" autocomplete="off" placeholder="상대가 보게 될 이름" value="'+esc(name)+'"><small>'+name.length+'/8</small></span></label><p class="hint">색깔과 이름은 언제든 바꿀 수 있어요.</p>',foot:big('ob_me','시작하기',name?'':' disabled')})},
  cut(){if(a.S.photos.some(p=>p.by==='you'))return reply1();home0();guide({q:'.golab .lens,.card .lens',n:1,h:K==='B'?'첫 사진을 남겨볼까요?':'오늘 한 컷, 남겨볼까요?',p:K==='B'?HER+'도 아직 안 남겼어요.<br>카메라를 눌러 먼저 남겨보세요.':'하루에 딱 한 장이면 돼요.<br>카메라를 눌러보세요.',skip:'나중에 남기기',hit:camera})},
  pinch,
- keep(){if(jus.items.some(c=>c.by))return seen1();kept=false;const r=run,why1=()=>r===run&&ex1();
+ keep(){kept=false;const r=run,why1=()=>r===run&&ex1();
   if(a.tab==='jus'&&!pal.open)return why1();home0();guide({q:'#nav [data-t=jus]',n:3,h:'둘만의 데이트 보관함, 주섬주섬',p:'맛집 링크부터 전시 캡처까지,<br>함께 모아두고 다음 데이트를 골라요.',skip:'건너뛰기',hit(){unlit();acts.tab($('#nav [data-t=jus]'));setTimeout(why1,still?0:480)}})},
  ask(){if(a.tab!=='log'&&a.tab!=='jus')a.show('log');stay0();if(linked)return guide({q:'#nav [data-t=isle]',n:4,h:(put0?'담았어요!<br>':'')+'이제 둘의 섬을 열어볼까요?',p:HER+'와 함께 가꿀 섬이<br>기다리고 있어요.',skip:'나중에',hit(){unlit();OB.opening()}});guide({q:'#nav [data-t=isle]',n:4,h:(put0?'담았어요!<br>':'')+'이제 둘이 함께 써볼까요?',p:'둘의 섬에서 상대를 초대할 수 있어요.',skip:'나중에',hit(){unlit();done0();a.show('isle')}})},
  tie(){home0();obc.className='ctr';cap('<span class="tie" aria-hidden="true"><i style="background:'+HERCOL+'"></i><i style="background:'+col+'"></i><b></b></span>'+HER+'와 연결됐어요','이제 서로의 사진과 주섬주섬을 같이 봐요.<br>둘 다 올린 날은 두 색이 반반으로 만나요.',big('ob_next','둘러보기'),'ctr');
@@ -109,7 +108,7 @@ const STEP={
  main(){off0();tidy();phone.classList.remove('obn','obi');if(live){live=false;OB.dress=false;Walk.stop()}if(a.tab==='isle'){a.today0();a.show('log');a.draw()}dot()},
  fog:open1,plan:plan1,stone:stone1,land:land1,tips:tips1
 };
-let seeing=false,clash=false,dated=false,lit=null,tipping=0;
+let clash=false,dated=false,lit=null,tipping=0;
 // The steps that anyone may walk away from. Another tab is simply opened: the bundle has a hint of its own there, and the rest is over.
 // Only the pinch has to be learned. Whoever went past it meets it on coming back to the diary.
 let learned=false,back1=false;
@@ -158,7 +157,7 @@ const go=s=>{at=s;run++;phone.classList.remove('gear1');tipping=0;unlit();if(s==
 const CODES={111111:3,222222:2,333333:4};let lack=0;
 const past=()=>[[-3,'o1','빵 냄새 못 참지','12:20'],[-1,'o6','볕 좋다','14:02'],[0,'o2','퇴근길 노을 예쁘지',12]].filter(x=>!(lack&1)&&!(lack&4&&!x[0])).map(([d,s,c,m])=>({id:uid(),d:plus(today(),d),by:'you',src:'img/'+s+'.webp',cap:c,...(d?{t:m}:{ts:Date.now()-m*6e4})}));
 function begin(k){
- K=k;at=FLOW[k][0];col='#2fc79b';clash=dated=false;run++;tipping=0;seeing=learned=back1=false;part='';unlit();clearInterval(clock);OB.sent=OB.uncam=null;OB.dress=false;OB.quiet=true;Walk.veil({folk:[true,true],flag:true,t:0});tidy();pal.hard?.();
+ K=k;at=FLOW[k][0];col='#2fc79b';clash=dated=false;run++;tipping=0;learned=back1=false;part='';unlit();clearInterval(clock);OB.sent=OB.uncam=null;OB.dress=false;OB.quiet=true;Walk.veil({folk:[true,true],flag:true,t:0});tidy();pal.hard?.();
  linked=opened=live=expired=invited=shot=false;OB.solo=k==='A';
  const b=k==='B';lack=0;
  a.fresh0(b?past():[],{name:b?HER:'상대',since:b?plus(today(),-3):today(),col:{me:col,you:HERCOL},look:{me:{hat:-1,rock:1},you:b?{hat:-1,glasses:true}:{hat:-1,rock:1}},nm9:b?'몽돌섬':'',wy9:'함께한 지',sky:'auto',sky1:1});
@@ -298,7 +297,7 @@ let part='';const inpal=(d,h,p)=>guide({host:pal,q:'#pal .sf [data-do='+d+']',n:
 OB.trial=s=>{if(s===part)return;part=s;if(lit?.host)unlit();if(at!=='keep')return;const r=run,then=(ms,f)=>setTimeout(()=>{if(r===run&&part===s&&pal.open&&!lit)f()},still?0:ms);
  if(s==='ai')then(520,()=>inpal('jai','이제 AI가 대신 적어줘요','사진을 보고 제목, 카테고리, 메모를<br>채워요. 버튼을 눌러보세요.'));
  if(s==='done')then(1900,()=>inpal('jsave','제목부터 메모까지 채웠어요','나중에 언제든 고칠 수 있어요.<br>담기를 눌러 저장해 보세요.'))};
-pal.addEventListener('close',()=>setTimeout(()=>{if(pal.open||$('#pal2').open)return;if(lit?.host)unlit();if(seeing){seeing=false;if(at==='keep')next();return}if(at==='keep'&&!kept&&!lit&&a.tab==='jus')return next();if(at==='plan'&&!phone.classList.contains('went'))ready1()},80));
+pal.addEventListener('close',()=>setTimeout(()=>{if(pal.open||$('#pal2').open)return;if(lit?.host)unlit();if(at==='keep'&&!kept&&!lit&&a.tab==='jus')return next();if(at==='plan'&&!phone.classList.contains('went'))ready1()},80));
 
 // ---------- Inviting, and being joined
 // The link opens this very page with the code filled in.
