@@ -149,7 +149,7 @@ bare=()=>F.shots.filter(x=>!busy(x)&&!x.done&&!x.title.trim()),can=()=>bare().sl
 need=()=>bare().length,
 quota=()=>F?.trial?'체험이라 무료 횟수는 그대로예요':left()?'AI로 채우기 <b>'+left()+'</b>번 남음':'AI로 채우기는 '+(+today().slice(5,7)%12+1)+'월 1일에 다시 채워져요',
 off=(d,n)=>'<button class="jo" data-do="jdrop" data-id="'+d+'" aria-label="이 사진 빼기"><i>'+icon('X',n)+'</i></button>',
-linkbox=x=>x.url?'<div class="jlk"><i>'+(sign({url:x.url.includes('://')?x.url:'https://'+x.url})||clip(19))+'</i><span>'+esc(x.url.replace(/^https?:\/\/(www\.)?/i,''))+'</span><button data-do="jurlx" aria-label="링크 빼기">'+icon('X',19)+'</button></div>':'<div class="jrow"><label class="in9"><input data-jf="url" type="url" inputmode="url" autocomplete="off" enterkeyhint="done" aria-label="링크" placeholder="링크 붙여넣기">'+(F?'':'<small>선택</small>')+'</label>'+(CLIP?'<button data-do="jpaste">붙여넣기</button>':'')+'</div>',
+linkbox=x=>x.url?'<div class="jlk"><i>'+(sign({url:x.url.includes('://')?x.url:'https://'+x.url})||clip(19))+'</i><span>'+esc(x.url.replace(/^https?:\/\/(www\.)?/i,''))+'</span><button data-do="jurlx" aria-label="링크 빼기">'+icon('X',19)+'</button></div>':'<div class="jrow"><label class="in9"><input data-jf="url" type="url" inputmode="url" autocomplete="off" enterkeyhint="done" aria-label="링크" placeholder="링크 붙여넣기">'+(F?'':'<small>선택</small>')+'</label>'+(CLIP&&!F?'<button data-do="jpaste">붙여넣기</button>':'')+'</div>',
 words=x=>'<label class="in9"><input data-jf="title" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-label="제목" placeholder="'+(x.og&&!x.title&&!gram(x.url)?'제목 가져오는 중':'제목')+'" value="'+esc(x.title)+'"><small></small></label><label class="in9 jm"><textarea data-jf="memo" rows="1" maxlength="1000" aria-label="메모" placeholder="'+(x.photo?'메모':'기억해 두고 싶은 내용')+'">'+esc(x.memo)+'</textarea><small></small></label>',
 picname=x=>'사진'+(x.photo||x.set.length||x.ogi?'':'<em>선택</em>'),minis=x=>x.set.map((p,i)=>'<span><img src="'+(p.src||src(p))+'" alt="">'+(x.photo&&x.set.length<2?'':off(i,10))+'</span>').join('')+(x.ogi?'<span class="jgp" role="img" aria-label="사진 가져오는 중"></span>':'')+(x.set.length<MOST.note?'<button class="pl9" data-do="jpick">고르기</button>':''),
 // Only the row of pictures is drawn anew, so that nobody loses the line they are writing.
@@ -158,20 +158,22 @@ rest=(x,fix)=>'<div class="gr"><div class="rw"><span>'+picname(x)+'</span><div c
 grow=()=>pal.querySelectorAll('.jm textarea').forEach(t=>{t.style.height='0';t.style.height=Math.max(74,t.scrollHeight)+'px'}),
 ready=()=>cur&&!!(cur.photo||cur.url||cur.typed&&link(cur.typed)||!(F&&cur===F.link)&&(has(cur)||cur.set.length)),
 // Nothing but the photo itself is asked for: words can wait.
-marks=()=>{if(!cur)return;pal.querySelectorAll('.in9:has([data-jf=title],[data-jf=memo]) small').forEach(s=>{s.textContent='선택'});pal.querySelector('.sf .ok[data-do=jsave],.sf .ok[data-do=jupd]')?.classList.toggle('wait',!ready())},
+marks=()=>{if(!cur)return;if(CLIP&&F&&cur===F.link&&!cur.url&&!cur.typed===!pal.querySelector('.sf [data-do=jpaste]'))foot();pal.querySelectorAll('.in9:has([data-jf=title],[data-jf=memo]) small').forEach(s=>{s.textContent='선택'});pal.querySelector('.sf .ok[data-do=jsave],.sf .ok[data-do=jupd]')?.classList.toggle('wait',!ready())},
 said=x=>{const b=(w,h)=>'<i style="width:'+w+'%;height:'+h+'px"></i>',z=busy(x);return'<span>'+(x.title.trim()?'<span>'+esc(x.title)+'</span>':z?b(62,16):'<span class="q n">제목 입력</span>')+(can().includes(x)?'<em>AI 채우기 가능</em>':'')+'</span><span>'+(x.cat?esc(x.cat):z?b(26,12):'<span class="q">카테고리 선택</span>')+'</span><span>'+(x.memo.trim()?'<span>'+esc(x.memo.replace(/\s*\n\s*/g,' '))+'</span>':z?b(80,13):'<span class="q n">메모 입력</span>')+'</span>'},
 foot=()=>{
  const f=pal.querySelector('.sf'),n=F.shots.length,k=F.tab==='photo'?can().length:0,z=F.shots.some(busy);
  if(F.tab==='photo'&&!n)f.innerHTML='<button class="ok pri" data-do="jpick">사진 추가</button>';
  else if(F.tab==='photo')f.innerHTML=(k&&!z?'<button class="del mint" data-do="jai">'+icon('Sparkle',19)+'AI로 '+(k>1?k+'장 ':'')+'채우기</button>':!z&&!left()&&need()?'<button class="del mint" data-do="jplan">'+icon('Sparkle',19)+'구독하고 더 쓰기</button>':'')+'<button class="ok pri" data-do="jsave"'+(z?' disabled':'')+'>'+(n>1?n+'장 ':'')+'담기</button>';
- else f.innerHTML='<button class="ok pri" data-do="jsave">담기</button>';
+ else f.innerHTML=CLIP&&F.tab==='link'&&!F.link.url&&!F.link.typed?'<button class="ok pri" data-do="jpaste">복사한 링크 붙여넣기</button>':'<button class="ok pri" data-do="jsave">담기</button>';
  if(F.trial)OB.trial?.(!n?'pick':z?'busy':k?'ai':'done')
 },
-offer=()=>{pal.querySelector('.jb')?.remove();if(F.copied&&F.copied!==nope&&(F.tab==='photo'?!F.shots.length:!F[F.tab].url))pal.querySelector('.sf').insertAdjacentHTML('beforebegin','<div class="jb"><div><span>복사한 링크를 붙여넣을까요?</span><button data-do="jpaste">붙여넣기</button><button data-do="jnope" aria-label="붙여넣지 않기">'+icon('X',18)+'</button></div></div>')},
+// The link that lies copied is shown itself, where the browser lets a page look.
+lead=()=>'<div class="je">'+(F.copied&&F.copied!==nope?'<div class="jcp"><i>'+(sign({url:F.copied})||clip(19))+'</i><span>'+esc(F.copied.replace(/^https?:\/\/(www\.)?/i,''))+'</span></div><b>복사한 링크가 있어요</b>':icon('Link',44)+'<b>어떤 링크를 담아볼까요?</b><p>릴스, 유튜브, 지도 다 좋아요.</p>')+'</div>',
+offer=()=>{pal.querySelector('.jb')?.remove();if(F.tab==='link'){const e=!F.link.url&&pal.querySelector('.sb>.je');if(e)e.outerHTML=lead();return}if(F.copied&&F.copied!==nope&&(F.tab==='photo'?!F.shots.length:!F[F.tab].url))pal.querySelector('.sf').insertAdjacentHTML('beforebegin','<div class="jb"><div><span>복사한 링크를 붙여넣을까요?</span><button data-do="jpaste">붙여넣기</button><button data-do="jnope" aria-label="붙여넣지 않기">'+icon('X',18)+'</button></div></div>')},
 paint=()=>{
  const b=pal.querySelector('.sb');cur=F.tab==='photo'?null:F[F.tab];
  // A link comes first; what can be said of it opens below once it is there.
- b.innerHTML=F.tab==='link'&&!cur.url?linkbox(cur)+'<div class="je">'+icon('Link',44)+'<b>어떤 링크를 담아볼까요?</b><p>릴스, 유튜브, 지도 다 좋아요.</p></div>':cur?(F.tab==='link'?linkbox(cur):'')+words(cur)+rest(cur):!F.shots.length?'<div class="je">'+icon('Image',46)+'<b>어떤 사진을 담아볼까요?</b><p>맛집, 전시, 예매 캡처 다 좋아요.'+(F.trial?'':'\n한 번에 '+MOST.photo+'장까지 고를 수 있어요.')+'</p></div>'
+ b.innerHTML=F.tab==='link'&&!cur.url?linkbox(cur)+lead():cur?(F.tab==='link'?linkbox(cur):'')+words(cur)+rest(cur):!F.shots.length?'<div class="je">'+icon('Image',46)+'<b>어떤 사진을 담아볼까요?</b><p>맛집, 전시, 예매 캡처 다 좋아요.'+(F.trial?'':'\n한 번에 '+MOST.photo+'장까지 고를 수 있어요.')+'</p></div>'
  :'<div class="jz"><span><b>'+F.shots.length+'</b>장</span><span>'+quota()+'</span></div>'+F.shots.map(x=>'<div class="jx" data-id="'+x.id+'"><button data-do="jone" data-id="'+x.id+'"><span class="ja">'+said(x)+'</span><img src="'+x.src+'" alt="" decoding="sync"></button>'+off(x.id,12)+'</div>').join('')+(F.trial?'':F.shots.length<MOST.photo?'<button class="ju" data-do="jpick">'+icon('Plus',19)+'사진 추가</button>':'<button class="ju" disabled>'+MOST.photo+'장을 다 채웠어요</button>');
  foot();offer();marks();grow()
 },
@@ -225,7 +227,7 @@ copied=async()=>{const c=navigator.clipboard,at=performance.now();let said='',u=
  if(c.read)try{for(const i of await c.read())for(const k of['text/plain','text/uri-list'])if(i.types.includes(k))try{const t=(await(await i.getType(k)).text()).trim();if(k==='text/uri-list')u||=pick(t)?t:'';else if(t&&!said.includes(t))said+=(said?'\n':'')+t}catch{}}catch(e){if(!c.readText||performance.now()-at>150)throw e}
  if(!said&&!u&&c.readText)said=(await c.readText()).trim();return u&&!pick(said)?said+(said?'\n':'')+u:said},
 // Only a browser that already lets the page look says whether a link was copied. Elsewhere nothing is asked.
-peek=async()=>{const me=F;try{if((await navigator.permissions.query({name:'clipboard-read'})).state!=='granted')return;const u=pick(await copied());if(u&&F===me&&pal.querySelector('.jtabs')){F.copied=u.href;offer()}}catch{}},
+peek=async()=>{const me=F;try{if((await navigator.permissions.query({name:'clipboard-read'})).state!=='granted')return;const s=await copied(),u=pick(s);if(u&&F===me&&pal.querySelector('.jtabs')){F.copied=u.href;F.said=s;offer()}}catch{}},
 // The page's own picture, made small and kept like any other photo.
 grabPic=async x=>{const url=x.url;x.ogi=true;let got=null;try{const a=await fetch('api/og',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,want:'image'}),signal:AbortSignal.timeout?.(10000)});
   if(a.status===200&&/^image\//.test(a.headers.get('content-type')||'')){const u=URL.createObjectURL(await a.blob());try{const m=new Image();await new Promise((ok,no)=>{m.onload=ok;m.onerror=no;m.src=u});if(m.naturalWidth>=120&&m.naturalHeight>=80){const[s,r]=shrink(m,m.naturalWidth,m.naturalHeight,false);got={src:s,r,og:1}}}finally{URL.revokeObjectURL(u)}}}catch{}
@@ -234,6 +236,8 @@ grabPic=async x=>{const url=x.url;x.ogi=true;let got=null;try{const a=await fetc
 grab=async x=>{const url=x.url;x.og=true;let t='',note='';try{const a=await fetch('api/og',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout?.(8000)});if(a.ok){const d=await a.json();t=String(d.title||'');note=String(d.note||'').slice(0,200);if(x.url===url&&insta(link(String(d.link||''))))x.real=d.link}}catch{}
  if(x.url!==url)return;x.og=false;t||=x.words||'';const free=t&&!x.title.trim();if(free)x.title=x.ogt=t.slice(0,120);const more=note&&!x.memo.trim();if(more)x.memo=x.ogm=note;if(x.saved){const c=find(x.saved);if(c){if(x.real)c.real=x.real;if(free&&!c.title)c.title=x.title;if(more&&!c.memo)c.memo=note;save();list()}return}
  const i=cur===x&&pal.querySelector('.jfix [data-jf=title]');if(i){i.placeholder='제목';if(free)i.value=x.title;const m=pal.querySelector('.jfix [data-jf=memo]');if(more&&m){m.value=x.memo;grow()}marks()}};
+// Someone may go and copy, and come back.
+addEventListener('focus',()=>{if(F&&pal.open&&F.tab==='link'&&!F.link.url)peek()});
 document.addEventListener('change',e=>{if(e.target.dataset?.jf==='url'&&cur&&e.target.value.trim())setTimeout(()=>{if(cur&&!cur.url&&cur.typed)setUrl(cur.typed)})});
 // A field of one line would run the lines of a shared text together, so the text is taken as it was copied.
 document.addEventListener('paste',e=>{const f=e.target.dataset?.jf,t=e.clipboardData?.getData('text/plain')||'';if(!f||!cur)return;
@@ -266,7 +270,7 @@ Object.assign(acts,{
  jpay(){tell9('시안이라 결제는 되지 않아요')},jai9(){used();J.ai.n=FREE;save();tell9('AI로 채우기를 다 쓴 상태예요')},
  jai:fill,jai0(){used();J.ai.n=0;save();tell9('AI로 채우기를 다시 '+FREE+'번 쓸 수 있어요')},jurlx(){cur.url='';delete cur.real;cur.og=cur.ogi=false;cur.set=cur.set.filter(p=>!p.og);if(cur.ogt&&cur.title===cur.ogt)cur.title='';if(cur.ogm&&cur.memo===cur.ogm)cur.memo='';again()},jnope(){nope=F?.copied||'';pal.querySelector('.jb')?.remove()},
  async jpaste(b){
-  const at=performance.now();let t=b.closest('.jb')?F?.copied:'';if(!t)try{t=await copied()}catch{
+  const at=performance.now();let t=b.closest('.jb')||b.closest('.sf')&&F?.copied!==nope?F?.said||'':'';if(!t)try{t=await copied()}catch{
    if(!pal.open)return;const e=pal.querySelector('.jrow input');
    // Refused at once, this browser never lets a button do it. Refused later, the phone's own small question was not answered. Either way it is said.
    if(performance.now()-at<150){e?.focus();return tell9('이 브라우저는 버튼으로 못 붙여요. 링크 칸에 바로 붙여주세요')}return tell9('작게 뜨는 ‘붙여넣기’를 한 번 더 눌러야 들어가요')}

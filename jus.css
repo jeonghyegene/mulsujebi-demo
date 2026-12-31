@@ -84,3 +84,4 @@
 .jpr{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:20px;color:#59636c;font-size:16px;font-weight:600}.jpr b{font-size:28px;line-height:36px;font-weight:750;letter-spacing:-.04em;color:#22252a}
 :is(#pal,#pal2) .sf>.del[data-do=jplan]:not([hidden]){flex-grow:1.25!important}@media(max-width:385px){:is(#pal,#pal2) .sf>.del[data-do=jplan]{padding:0 6px!important}.sf>[data-do=jplan] svg{display:none}}
 .jfix .gr .nt9{margin:0;font-style:normal;font-size:15.5px;font-weight:600;letter-spacing:-.03em;color:#4d5157}
+.jcp{display:flex;align-items:center;gap:12px;max-width:100%;padding:9px 18px 9px 9px;border-radius:20px;background:#f4f5f6;color:#3f474e;font-size:15px;font-weight:550}.jcp i{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#fff}.jcp .jgm{width:21px;height:21px;margin:0}.jcp span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
