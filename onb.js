@@ -291,6 +291,8 @@ const heard=()=>{
 function camera(){off0();obc.hidden=true;a.today0();a.show('log');heard();a.shoot()}
 // The first thing put in the bundle gets no notice of its own: the next hint says it, so that the two never lie over each other.
 let put0=false;
+// Nothing is being shown or asked.
+OB.free=()=>at==='main'&&!lit&&onb.hidden;
 OB.kept=()=>{if(at!=='keep')return false;kept=put0=true;const r=run;setTimeout(()=>{if(r===run)next();put0=false},still?0:900);return true};
 // Inside the trial the light goes to the AI button once a photo is there, and to the last button once the words are.
 let part='';const inpal=(d,h,p)=>guide({host:pal,q:'#pal .sf [data-do='+d+']',n:3,h,p,hit(b){unlit();acts[d](b||pal.querySelector('.sf [data-do='+d+']'))}});
