@@ -115,5 +115,5 @@
 @keyframes tpA{0%{transform:scale(1.35);opacity:0}18%,28%{transform:scale(1.18);opacity:1}45%,55%{transform:scale(.86)}76%,84%{transform:scale(1.18);opacity:1}to{transform:scale(1.18);opacity:0}}@keyframes tpB{0%,45%{transform:scale(.8);opacity:0}50%{opacity:.9}95%,to{transform:scale(1.9);opacity:0}}
 @media(prefers-reduced-motion:reduce){.fg0.tp1 i{animation:none!important}.fg0.tp1 i:nth-child(2){opacity:0}}
 
-/* The year in the lesson looks as it always does. This month stands right above the words, the heading stays in sight, and there is nothing to press. */
+/* The year in the lesson looks as it always does. The heading stays in sight, the last months can be brought up from under the words, and there is nothing to press. */
 .obn .yy{margin:0;padding-bottom:calc(200px + env(safe-area-inset-bottom,0px))}.obn .yy h2 button{display:none}.obn .yy h2{position:sticky;top:60px;z-index:1;background:#fff;margin:0 0 6px;padding:6px 3px 8px}

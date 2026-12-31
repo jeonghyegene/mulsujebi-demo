@@ -267,12 +267,12 @@ async function pinch(){
  const r=run,mine=()=>r===run,T=today(),S=a.S,keep=S.photos.slice(),P=['o0','o1','o3','o4','o5','o6','o7','o8','d0','d1','d2','d3','d5'];
  obc.hidden=true;stay0();phone.classList.add('obn');a.today0();a.show('log');a.draw();
  let z=7;const rnd=()=>(z=(z*1103515245+12345)%2147483648)/2147483648,egs=[];for(let i=1;i<365;i++){const k=plus(T,-i),v=rnd(),add=by=>egs.push({id:'eg'+i+by,d:k,by,src:'img/'+P[Math.floor(rnd()*P.length)]+'.webp',t:'12:00',cap:'',eg:1});if(i<7||v<.56)add('me');if(i>6&&(v<.3||v>.56&&v<.8))add('you')}
- const since=S.since,app=$('#app'),from=(d=>key(new Date(d.getFullYear(),d.getMonth()-11,1,12)))(date(T));S.since=from;let last=0,said='',how=null,f=null;
+ const since=S.since,app=$('#app'),from=[T.slice(0,8)+'01',plus(T,-6)].sort()[0];OB.year9={};for(let i=1;i<366;i++){const v=rnd(),l=[];if(v<.6)l.push({by:'me'});if(v<.3||v>.6&&v<.84)l.push({by:'you'});if(l.length)OB.year9[plus(T,i)]=l}S.since=from;let last=0,said='',how=null,f=null;
  const touch=()=>{last=performance.now();if(f)f.classList.remove('on')},
  // A tap would lead elsewhere; only the title answers, which does the same for a hand that cannot pinch, and once the year is reached not even that.
  tap=e=>{if(e.target.closest?.('#app')&&(a.mode==='y'||!e.target.closest('[data-do=step9]'))){e.stopPropagation();e.preventDefault()}},ev=['touchstart','touchmove','wheel'];
  for(const k of ev)app.addEventListener(k,touch,{passive:true});document.addEventListener('click',tap,true);
- pinch.end=()=>{if(!pinch.end)return;pinch.end=null;OB.wheel=false;for(const k of ev)app.removeEventListener(k,touch);document.removeEventListener('click',tap,true);a.zm?.end(true);S.photos=S.photos.filter(p=>!p.eg);S.since=since;$('.fg0')?.remove();a.today0();a.draw()};
+ pinch.end=()=>{if(!pinch.end)return;pinch.end=null;OB.wheel=false;OB.year9=null;for(const k of ev)app.removeEventListener(k,touch);document.removeEventListener('click',tap,true);a.zm?.end(true);S.photos=S.photos.filter(p=>!p.eg);S.since=since;$('.fg0')?.remove();a.today0();a.draw()};
  OB.wheel=true;await wait(250);
  for(const p of egs.filter(p=>p.d>plus(T,-7))){if(!mine())return;S.photos=[...S.photos,p];a.draw();const c=$('#flow [data-k="'+p.d+'"]');if(c&&!still)c.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.7},{transform:'none'}],{duration:300,easing:'ease-out'});await wait(90)}
  if(!mine())return;S.photos=[...keep,...egs.filter(p=>p.d>=from)];a.draw();
@@ -366,7 +366,7 @@ function form1(ed){
   +'<div class="rw fl2"><span>우리 깃발</span></div><div class="fo0 on"><div><div class="ss" role="radiogroup" aria-label="깃발 모양">'+SHAPES.map(([k,t])=>'<button role="radio" data-do="ob_flag" data-k="'+k+'" aria-checked="'+(S.shape===k)+'" aria-label="'+t+'">'+flag(k)+'</button>').join('')+'</div></div></div>'
   +'</div></div>'+(ed?'<button class="ok pri" data-do="ob_edit">저장</button>':'<p class="hint">나중에 언제든 바꿀 수 있어요.</p><button class="ok pri" data-do="ob_stone">이 섬으로 할게요</button>'));
 }
-document.addEventListener('change',e=>{if(e.target.id!=='since'||!pal.querySelector('.is2'))return;if(!e.target.value)return;a.S.since=e.target.value;delete a.S.nod;said2()});
+document.addEventListener('change',e=>{if(e.target.id!=='since'||!pal.querySelector('.is2'))return;if(!e.target.value)return;a.S.since=e.target.value;delete a.S.nod;said2();const n=a.S.photos.filter(p=>p.d<e.target.value).length;if(n)a.tell9('그전에 남긴 사진 '+n+'장도 그대로 볼 수 있어요')});
 // The rows show what was picked in what they open.
 const said2=()=>{const w=pal.querySelector('.is2 [data-r=way] .pl9');if(!w)return;const on=wayed();w.textContent=on?way0():'고르기';w.classList.toggle('q',!on);if(!on)pal.querySelectorAll('.is2 .ways9 button').forEach(x=>x.setAttribute('aria-pressed',false))};
 for(const k of['click','input','focusin'])document.addEventListener(k,e=>{if(!pal.querySelector('.is2'))return;if(k==='input'?e.target.id==='own9':e.target.closest?.('.is2 .ways9 button'))a.S.wyp=1;setTimeout(said2)});

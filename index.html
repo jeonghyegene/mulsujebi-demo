@@ -621,7 +621,7 @@ let acc=null; // the day whose plans are unfolded
 // What the two stones say on a day that has a plan but no photo yet. A plan over several days may be anything, so it gets the plain line.
 // Asleep: each open eye becomes a closed lid. Glasses stay on.
 const nap=v=>{const worn=/#FAB52F/.test(v),f=[];v=v.replace(/<circle([^>]*)fill="(#FFFFFF|#29231F)"\/>/g,(m,a,c)=>{if(c!=='#FFFFFF')return'';const[x,y,r]=['cx','cy','r'].map(k=>+a.match(new RegExp(k+'="([-\\d.]+)"'))[1]);if(r<7)return m;f.push(lid(x,y-1.2));return worn?m:''});return v.replace(/(<\/g>)?<\/svg>$/,(m,g='')=>f.join('')+g+'</svg>')},lid=(x,y)=>'<path d="M'+(x-6)+' '+y+'q6 6.500 12 0" fill="none" stroke="#29231F" stroke-width="3" stroke-linecap="round"/>',
-rest9=()=>OB.solo||sel<S.since?'<div class="wt9"><b>아직 남긴 사진이 없어요</b><span>오늘부터 하루 한 장씩 모아봐요</span></div>':'<div class="wt9 zz9"><span class="p9">'+nap(ME)+nap(YOU)+'<i aria-hidden="true"><u>z</u><u>z</u><u>z</u></i></span><b>쉿, 둘 다 자고 있어요</b><span>하루쯤 쉬어 가도 괜찮아요</span></div>',
+rest9=()=>OB.solo||sel<first0()?'<div class="wt9"><b>아직 남긴 사진이 없어요</b><span>오늘부터 하루 한 장씩 모아봐요</span></div>':'<div class="wt9 zz9"><span class="p9">'+nap(ME)+nap(YOU)+'<i aria-hidden="true"><u>z</u><u>z</u><u>z</u></i></span><b>쉿, 둘 다 자고 있어요</b><span>하루쯤 쉬어 가도 괜찮아요</span></div>',
 wait9=k=>{const [a,b]=k<today()?['사진 찍는 것도 깜빡했네요','그만큼 재밌었던 걸로 해요']:['약속이 있는 날이에요','사진은 그날 남길 수 있어요'];return'<div class="wt9"><span class="p9">'+two9()+'</span><b>'+a+'</b><span>'+b+'</span></div>'};
 // Every hundred days, and every year on the day itself.
 const mark=k=>{if(OB.solo||k<S.since)return'';const n=nth(k),y=k.slice(0,4)-S.since.slice(0,4),a=plans().find(p=>p.k==='ann'&&(p.y===false?p.d===k:p.d.slice(5)===k.slice(5)&&k>=p.d));return a?a.t:y>0&&k.slice(5)===S.since.slice(5)?y+'주년':n%100===0?n+'일':''},
@@ -747,12 +747,12 @@ banners=(k,on)=>{const m=on?'':mark(k),a=plans().find(p=>p.k==='ann'&&p.t===m);r
 // A year in one picture: every month in the couple's own pattern. A month opens when pressed.
 function year(){
  const T=today(),Y=+T.slice(0,4),ys=[];for(let y=Y;y>=+first0().slice(0,4);y--)ys.push(y);
- // In the lesson it is the twelve months up to this one, whatever year they are in.
- const roll9=OB.wheel?+T.slice(5,7):0;if(roll9)ys.length=1;
- return ys.map(y0=>{let c=0;const h=[...Array(12)].map((_,m0)=>{const y=roll9&&m0+roll9<12?y0-1:y0,m=(m0+roll9)%12,a=y+'-'+String(m+1).padStart(2,'0')+'-01',n=new Date(y,m+1,0).getDate(),off=key(new Date(y,m,n,12))<first0();if(off)return'';let d='<i class="no"></i>'.repeat(date(a).getDay()),got=0;
-  for(let i=0;i<n;i++){const k=plus(a,i),l=of(k);if(l.length)got++;d+='<i class="'+(l.length?tone(l):mark(k)?'ht':k>T||k<S.since?'la':'')+'"></i>'}c+=got;
+ // In the lesson it is the year that begins this month, filled as it will be: `OB.year9` has what the days to come are shown with.
+ const roll9=OB.wheel?+T.slice(5,7)-1:0;if(OB.wheel)ys.length=1;
+ return ys.map(y0=>{let c=0;const h=[...Array(12)].map((_,m0)=>{const y=m0+roll9>11?y0+1:y0,m=(m0+roll9)%12,a=y+'-'+String(m+1).padStart(2,'0')+'-01',n=new Date(y,m+1,0).getDate(),off=key(new Date(y,m,n,12))<first0();if(off)return'';let d='<i class="no"></i>'.repeat(date(a).getDay()),got=0;
+  for(let i=0;i<n;i++){const k=plus(a,i),l=OB.wheel&&OB.year9?.[k]||of(k);if(l.length)got++;d+='<i class="'+(l.length?tone(l):mark(k)?'ht':k>T||k<S.since?'la':'')+'"></i>'}c+=got;
   return'<button data-do="mon" data-k="'+a+'" aria-label="'+y+'년 '+(m+1)+'월 열기, 사진 있는 날 '+got+'일"'+(a.slice(0,7)===T.slice(0,7)?' class="nowm"':'')+'><b>'+(m+1)+'월</b><span>'+d+'</span></button>'}).join('');
-  return'<section class="yy"><h2>'+(roll9%12?'지난 1년':y0+'년')+'<small>'+(OB.wheel?'1년을 기록하면':c+'일의 기록')+'</small><button data-do="poster" data-y="'+y0+'" data-c="'+c+'" aria-label="'+y0+'년 무늬를 이미지로 만들기">'+icon('Share',21)+'</button></h2><div class="ym">'+h+'</div></section>'}).join('')
+  return'<section class="yy"><h2>'+(roll9?'앞으로 1년':y0+'년')+'<small>'+(OB.wheel?'1년을 기록하면':c+'일의 기록')+'</small><button data-do="poster" data-y="'+y0+'" data-c="'+c+'" aria-label="'+y0+'년 무늬를 이미지로 만들기">'+icon('Share',21)+'</button></h2><div class="ym">'+h+'</div></section>'}).join('')
 }
 // The year as a picture to share. It holds the pattern only, never a photo.
 let shotImg=null;
@@ -1655,7 +1655,7 @@ function begin8(dir,x,y,k){
   if(mode==='y'){if(sel?.slice(0,7)!==k.slice(0,7)){anchor=k;mode=to;settle()}else anchor=sel}
   else if(to==='1'){if(!sel)sel=range()[1];anchor=sel}else if(to==='m'){if(!sel)settle();sel??=anchor;anchor=sel}
   mode=to;draw();if(was.mode==='1'&&ribbon&&!ribbon.isConnected)old.querySelector('#strip')?.replaceWith(ribbon);body.classList.add('zm9');$('#cards').classList.remove('in');app.scrollTop=0;
-  if(to==='y'){const m=(sel||anchor).slice(0,7)+'-01',e=$('#app [data-do=mon][data-k="'+m+'"]'),r=e&&at8(e),h=app.clientHeight;if(OB.wheel)app.scrollTop=app.scrollHeight;else if(r&&(r.t+r.h-o.top>h-96||r.t-o.top<64))app.scrollTop=r.y-o.top-h*.42;pose=monthYear(old,body,true,m)}
+  if(to==='y'){const m=(sel||anchor).slice(0,7)+'-01',e=$('#app [data-do=mon][data-k="'+m+'"]'),r=e&&at8(e),h=app.clientHeight;if(r&&!OB.wheel&&(r.t+r.h-o.top>h-96||r.t-o.top<64))app.scrollTop=r.y-o.top-h*.42;pose=monthYear(old,body,true,m)}
   else if(was.mode==='y'){sheet9.style.clipPath='inset('+(at8($('.hd')).t+at8($('.hd')).h-o.top)+'px 0 0)';pose=monthYear(body,old,false,k)}
   else{old.querySelector('.hd').style.visibility='hidden';pose=weekMonth(to==='m'?old:body,to==='m'?body:old,to==='m')}
  }
