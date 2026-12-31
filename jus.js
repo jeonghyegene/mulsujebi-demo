@@ -166,7 +166,8 @@ foot=()=>{
 offer=()=>{pal.querySelector('.jb')?.remove();if(F.copied&&F.copied!==nope&&(F.tab==='photo'?!F.shots.length:!F[F.tab].url))pal.querySelector('.sf').insertAdjacentHTML('beforebegin','<div class="jb"><div><span>복사한 링크를 붙여넣을까요?</span><button data-do="jpaste">붙여넣기</button><button data-do="jnope" aria-label="붙여넣지 않기">'+icon('X',18)+'</button></div></div>')},
 paint=()=>{
  const b=pal.querySelector('.sb');cur=F.tab==='photo'?null:F[F.tab];
- b.innerHTML=cur?(F.tab==='link'?linkbox(cur):'')+words(cur)+rest(cur):!F.shots.length?'<div class="je">'+icon('Image',46)+'<b>어떤 사진을 담아볼까요?</b><p>맛집, 전시, 예매 캡처 다 좋아요.'+(F.trial?'':'\n한 번에 '+MOST.photo+'장까지 고를 수 있어요.')+'</p></div>'
+ // A link comes first; what can be said of it opens below once it is there.
+ b.innerHTML=F.tab==='link'&&!cur.url?linkbox(cur)+'<div class="je">'+icon('Link',44)+'<b>어떤 링크를 담아볼까요?</b><p>릴스, 유튜브, 지도 다 좋아요.</p></div>':cur?(F.tab==='link'?linkbox(cur):'')+words(cur)+rest(cur):!F.shots.length?'<div class="je">'+icon('Image',46)+'<b>어떤 사진을 담아볼까요?</b><p>맛집, 전시, 예매 캡처 다 좋아요.'+(F.trial?'':'\n한 번에 '+MOST.photo+'장까지 고를 수 있어요.')+'</p></div>'
  :'<div class="jz"><span><b>'+F.shots.length+'</b>장</span><span>'+quota()+'</span></div>'+F.shots.map(x=>'<div class="jx" data-id="'+x.id+'"><button data-do="jone" data-id="'+x.id+'"><span class="ja">'+said(x)+'</span><img src="'+x.src+'" alt="" decoding="sync"></button>'+off(x.id,12)+'</div>').join('')+(F.trial?'':F.shots.length<MOST.photo?'<button class="ju" data-do="jpick">'+icon('Plus',19)+'사진 추가</button>':'<button class="ju" disabled>'+MOST.photo+'장을 다 채웠어요</button>');
  foot();offer();marks();grow()
 },
@@ -210,10 +211,10 @@ around=(t,u)=>{const l=t.replace(/https?:\/\/\S+/gi,m=>'\n'+(SHORT.test(m)?m.rep
 setUrl=(t,loud)=>{const u=pick(t);if(!u){if(loud)tell9('복사한 링크가 없어요');return false}
  // A link put among the words of a memo takes them along to its own place.
  if(F&&cur===F.note){if(!F.link.url&&!has(F.link)&&!F.link.set.length){F.link=cur;F.note=blank()}pal.querySelector('.jtabs [data-v=link]').click()}
- cur.url=u.href;delete cur.typed;nope=u.href;
+ const first=F&&cur===F.link&&!cur.url;cur.url=u.href;delete cur.typed;nope=u.href;
  const w=around(t,u);cur.words=/https?:/i.test(t)?w.first:'';if(w.map&&cur.words){if(!cur.title.trim())cur.title=cur.ogt=w.first;if(!cur.memo.trim()&&w.rest)cur.memo=cur.ogm=w.rest}delete cur.real;
  // An Instagram post shows itself in its own frame, so neither its words nor its picture are taken. Only a shared link is asked where it leads.
- if(!gram(u.href)){grab(cur);if(!cur.set.length)grabPic(cur)}else if(!insta(u))grab(cur);else{cur.og=cur.ogi=false;if(cur.words&&!cur.title.trim())cur.title=cur.ogt=cur.words}again();return true},
+ if(!gram(u.href)){grab(cur);if(!cur.set.length)grabPic(cur)}else if(!insta(u))grab(cur);else{cur.og=cur.ogi=false;if(cur.words&&!cur.title.trim())cur.title=cur.ogt=cur.words}again();if(first&&!still)[...pal.querySelector('.sb').children].slice(1).forEach((e,i)=>e.animate?.([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:320,delay:60+i*70,easing:'cubic-bezier(.2,.8,.25,1)',fill:'backwards'}));return true},
 // A copied address may lie there as an address and not as words, so both are looked for.
 copied=async()=>{const c=navigator.clipboard,at=performance.now();let said='',u='';
  // The words and the address may have been copied as two things, so all of them are read.
@@ -267,7 +268,7 @@ Object.assign(acts,{
   if(!pal.open)return;t=t.trim();if(!t)return tell9('복사한 게 없어요');if(F&&!cur&&F.tab==='photo'){if(!pick(t))return tell9('복사한 링크가 없어요');pal.querySelector('.jtabs [data-v=link]').click()}
   if(!cur||setUrl(t))return;
   // Words without an address, such as where a place is, go to the memo.
-  cur.memo=(cur.memo.trim()?cur.memo.trimEnd()+'\n':'')+t.slice(0,1000);again();tell9('링크가 없어서 메모 칸에 넣었어요')},
+  const m=F&&cur===F.link;if(m){pal.querySelector('.jtabs [data-v=note]').click()}cur.memo=(cur.memo.trim()?cur.memo.trimEnd()+'\n':'')+t.slice(0,1000);again();tell9(m?'링크가 없어서 메모로 옮겼어요':'링크가 없어서 메모 칸에 넣었어요')},
  jsave(){if(!F)return;if(F.tab==='photo'){if(!F.shots.length)return}else{const x=F[F.tab];if(x.typed&&!x.url)x.url=link(x.typed)?.href||'';if(!ready())return tell9(F.tab==='link'?'링크를 넣어주세요':'하나만 적어도 담을 수 있어요')}if(F.going)return;F.going=true;const f=F;put().finally(()=>f.going=false)}
 });
 draw();
