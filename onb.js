@@ -83,7 +83,7 @@ ex1=(ms=0)=>{
   const c=EX[0].c;OB.eg9={k,on:false,c:{id:'eg0',t:c.title,pic:'<img src="'+c.set[0].s+'" alt="" decoding="sync">'},plan:{id:'eg0',d:k,t:c.title,h:'',k:'plan',j:'eg0'}};
   a.look0(k);a.show('log');a.draw();$('#app').scrollTop=0;const q='#cards>.here .jb9';
   setTimeout(()=>{if(r!==run||!OB.eg9)return;const e=$(q);if(!e)return next();if(!calm)e.animate([{scale:1},{scale:1.025},{scale:1}],{duration:1500,iterations:Infinity,easing:'ease-in-out'});
-   guide({q,n:3,h:(n<7&&w?'이번':'다음')+' 주말, 어디 갈까요?',p:'섬 일지에서 약속이 없는 날을 누르면<br>둘이 담아둔 곳을 꺼내드려요.',skip:'건너뛰기',hit(){unlit();const e=$(q);if(!calm)e?.animate([{scale:1},{scale:.955},{scale:1}],{duration:220});
+   guide({q,n:3,h:(n<7&&w?'이번':'다음')+' 주말, 어디 갈까요?',p:'둘이 담아둔 곳을 추천해 드려요.<br>아래 카드를 눌러 약속을 잡아보세요.',skip:'건너뛰기',hit(){unlit();const e=$(q);if(!calm)e?.animate([{scale:1},{scale:.955},{scale:1}],{duration:220});
     setTimeout(()=>{if(r!==run||!OB.eg9)return;OB.eg9.on=true;a.plan5();setTimeout(()=>{if(r===run)next()},1500)},calm?0:200)}})},calm?0:520)};
  const start=()=>{if(r!==run||a.tab!=='jus'||!box.isConnected)return void(set=true);say('어디서든 공유 한 번이면 끝','릴스, 유튜브, 지도까지<br>보던 자리에서 바로 담겨요.',()=>{
   say('사진은 AI로 채워요','캡처만 올리면<br>제목과 메모를 대신 적어줘요.',offer);photo()});
@@ -267,7 +267,7 @@ async function pinch(){
  const r=run,mine=()=>r===run,T=today(),S=a.S,keep=S.photos.slice(),P=['o0','o1','o3','o4','o5','o6','o7','o8','d0','d1','d2','d3','d5'];
  obc.hidden=true;stay0();phone.classList.add('obn');a.today0();a.show('log');a.draw();
  let z=7;const rnd=()=>(z=(z*1103515245+12345)%2147483648)/2147483648,egs=[];for(let i=1;i<365;i++){const k=plus(T,-i),v=rnd(),add=by=>egs.push({id:'eg'+i+by,d:k,by,src:'img/'+P[Math.floor(rnd()*P.length)]+'.webp',t:'12:00',cap:'',eg:1});if(i<7||v<.56)add('me');if(i>6&&(v<.3||v>.56&&v<.8))add('you')}
- const since=S.since,app=$('#app'),from=T.slice(5)>'03'?T.slice(0,4)+'-01-01':plus(T,-364);S.since=from;let last=0,said='',how=null,f=null;
+ const since=S.since,app=$('#app'),from=(d=>key(new Date(d.getFullYear(),d.getMonth()-11,1,12)))(date(T));S.since=from;let last=0,said='',how=null,f=null;
  const touch=()=>{last=performance.now();if(f)f.classList.remove('on')},
  // A tap would lead elsewhere; only the title answers, which does the same for a hand that cannot pinch, and once the year is reached not even that.
  tap=e=>{if(e.target.closest?.('#app')&&(a.mode==='y'||!e.target.closest('[data-do=step9]'))){e.stopPropagation();e.preventDefault()}},ev=['touchstart','touchmove','wheel'];

@@ -93,7 +93,7 @@ inside=cat=>{
  const g=asked()?ask(V.q):null,l=shown(g,cat),days=[...new Set(l.map(c=>c.d))],said=g&&[g.who<0?'':name(g.who),g.when.replace('이번주','이번 주'),g.kind].filter(Boolean);
  return(said?.length?'<div class="jy" role="status">'+(g.who<0?'':dot(g.who))+'<span>'+esc([...said,...g.words].join(', '))+'</span><b>'+l.length+'개</b></div>':'')+
  (l.length?days.map(d=>{const r=l.filter(c=>c.d===d);return'<section class="jday"><h2>'+label(d)+'</h2>'+(J.look==='grid'?'<div class="jg">'+r.map(c=>card(c,g)).join('')+'</div>':r.map(c=>row(c,g)).join(''))+'</section>'}).join('')
- :'<div class="je">'+icon('Bundle',44)+(g?'<b>찾은 게 없어요</b><p>다른 말로 찾아보세요.</p>':(V.who!=='전체'||V.type!=='전체')&&J.items.length?'<b>여기엔 맞는 게 없어요</b><p>보기 설정에서 골라둔 것만 보고 있어요.</p><button class="pl9 jun" data-do="junset">모두 보기</button>':'<b>아직 담은 게 없어요</b><p>가고 싶은 곳, 사고 싶은 것,\n아래 + 를 눌러 담아보세요.</p>')+'</div>')
+ :'<div class="je">'+icon('Bundle',44)+(g?'<b>찾은 게 없어요</b><p>다른 말로 찾아보세요.</p>':(V.who!=='전체'||V.type!=='전체')&&J.items.length?'<b>여기엔 맞는 게 없어요</b><p>보기 설정에서 골라둔 것만 보고 있어요.</p><button class="pl9 jun" data-do="junset">모두 보기</button>':'<b>둘이 가고 싶은 곳이 있나요?</b><p>링크나 캡처를 담아보세요.\n다른 앱에서 바로 공유해도 돼요.</p>')+'</div>')
 },
 // The chosen chip comes to the middle of its row.
 chips=(smooth=true)=>{const c=root.querySelector('.jc');if(!c)return;let on;for(const b of c.children){const v=b.dataset.v===V.cat;b.setAttribute('aria-pressed',v);if(v)on=b}c.scrollTo({left:on.offsetLeft+on.offsetWidth/2-c.clientWidth/2,behavior:smooth&&!still?'smooth':'auto'})};
