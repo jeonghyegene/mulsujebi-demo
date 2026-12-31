@@ -83,7 +83,7 @@ ex1=()=>{
   a.look0(k);a.show('log');a.draw();$('#app').scrollTop=0;const q='#cards>.here .jb9';
   setTimeout(()=>{if(r!==run||!OB.eg9)return;const e=$(q);if(!e)return next();if(!calm)e.animate([{scale:1},{scale:1.025},{scale:1}],{duration:1500,iterations:Infinity,easing:'ease-in-out'});
    guide({q,n:3,h:(n<7&&w?'이번':'다음')+' 주말, 어디 갈까요?',p:'섬 일지에서 약속이 없는 날을 누르면<br>둘이 담아둔 곳을 꺼내드려요.',skip:'건너뛰기',hit(){unlit();const e=$(q);if(!calm)e?.animate([{scale:1},{scale:.955},{scale:1}],{duration:220});
-    setTimeout(()=>{if(r!==run||!OB.eg9)return;OB.eg9.on=true;a.plan5();setTimeout(()=>{if(r===run)next()},2600)},calm?0:200)}})},calm?0:520)};
+    setTimeout(()=>{if(r!==run||!OB.eg9)return;OB.eg9.on=true;a.plan5();setTimeout(()=>{if(r===run)next()},1500)},calm?0:200)}})},calm?0:520)};
  say('어디서든 공유 한 번이면 끝','릴스, 유튜브, 지도까지<br>보던 자리에서 바로 담겨요.',()=>{
   say('사진은 AI로 채워요','캡처만 올리면<br>제목과 메모를 대신 적어줘요.',offer);photo()});
  if(calm)all();else setTimeout(()=>found(0),350)
