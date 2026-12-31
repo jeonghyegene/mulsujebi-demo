@@ -42,8 +42,7 @@ const im1=n=>'<img src="img/'+n+'.webp" alt="">',map1=(land,road,water,pin)=>'<s
 EX=[
 {n:'인스타 릴스',i:'Send',v:()=>im1('o9'),full:true,c:{web:'instagram.com',title:'성수 생면 파스타',set:[{s:'img/o9.webp'}]}},
 {n:'유튜브',i:'Share',v:()=>'<p class="pl">'+im1('o6')+'<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg><u></u></p>',c:{web:'youtube.com',title:'한강 피크닉 명당',set:[{s:'img/o6.webp'}]}},
-{n:'네이버 지도',i:'Share',v:()=>map1('#eef3ea','#fff','#cfe6f5','#03c75a'),c:{web:'map.naver.com',title:'아침 여는 빵집',set:[{s:'img/o1.webp'}]}},
-{n:'네이버 블로그',i:'Share',v:()=>im1('o7'),blog:true,c:{web:'blog.naver.com',title:'한옥 카페 다녀온 후기',set:[{s:'img/o7.webp'}]}}],
+{n:'네이버 지도',i:'Share',v:()=>map1('#eef3ea','#fff','#cfe6f5','#03c75a'),c:{web:'map.naver.com',title:'아침 여는 빵집',set:[{s:'img/o1.webp'}]}}],
 SHOT={cat:'놀거리',title:'빛과 꽃 미디어 전시',memo:'1월 9일 토요일 오후 2시 입장',set:[{s:'img/o8.webp'}]},
 ex1=()=>{
  const r=run,jl=$('#jus .jl');if(!jl||a.tab!=='jus')return next();
@@ -57,7 +56,7 @@ ex1=()=>{
  say=(h,p,hit)=>{const was=part;guide({q:'#jus .jex',n:3,h,p,ok:'다음',hit(){unlit();if(r===run){part++;hit()}}});if(was)lit.r.style.transition='none'},
  // One place after the other
  found=n=>{
-  const x=EX[n];if(!x||!live(0))return;const f=document.createElement('div');f.className='jexf'+(x.full?' fu':x.blog?' bl':'');f.innerHTML='<h4>'+jus.sign(x.c.web)+x.n+'</h4>'+x.v()+(x.full?'':'<h5>'+x.c.title+'</h5>')+(x.blog?'<i></i><i></i>':'')+'<b>'+icon(x.i,25)+'</b><b class="lg">'+LOGO+'</b>';
+  const x=EX[n];if(!x||!live(0))return;const f=document.createElement('div');f.className='jexf'+(x.full?' fu':'');f.innerHTML='<h4>'+jus.sign(x.c.web)+x.n+'</h4>'+x.v()+(x.full?'':'<h5>'+x.c.title+'</h5>')+'<b>'+icon(x.i,25)+'</b><b class="lg">'+LOGO+'</b>';
   const old=[...box.children];box.append(f);old.forEach(e=>go(e,[{opacity:1},{opacity:.12}],{duration:260}));
   const[p,l]=f.querySelectorAll('b'),T=n?440:1000;
   go(f,[{opacity:0,transform:'translateY(16px) scale(.94)'},{opacity:1,transform:'none'}],{duration:380});
@@ -86,7 +85,7 @@ ex1=()=>{
   go(x,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:460,delay:450});
   // It is pressed, and is the plan of that day
   go(x,[{scale:1},{scale:.955},{scale:1}],{duration:340,delay:2100,fill:'none'});go(x,[{opacity:1},{opacity:0}],{duration:240,delay:2400,fill:'forwards'});go(y,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:2540})};
- say('어디서든 공유 한 번이면 끝','릴스, 유튜브, 지도, 블로그까지<br>보던 자리에서 바로 담겨요.',()=>{
+ say('어디서든 공유 한 번이면 끝','릴스, 유튜브, 지도까지<br>보던 자리에서 바로 담겨요.',()=>{
   say('사진은 AI로 채워요','캡처만 올리면<br>제목과 메모를 대신 적어줘요.',()=>{
    say('약속 없는 날, 꺼내드려요','담아둔 곳을 먼저 제안해요.<br>누르면 바로 약속으로 이어져요.',next);offer()});photo()});
  if(calm)all();else setTimeout(()=>found(0),350)
