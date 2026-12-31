@@ -35,6 +35,42 @@ const seen1=()=>{const r=run,look=()=>{if(r!==run)return;guide({q:'#jus .jk',n:3
 // A month as it will look, and the colours to choose from. b: hers is taken.
 const pick0=b=>{const T=today(),first=T.slice(0,8)+'01',n=new Date(+T.slice(0,4),+T.slice(5,7),0).getDate(),M=[2,5,6,9,13,14,18,21,22,25,28],Y=b?[3,5,9,12,14,19,22,26,28]:[];return'<div class="cal" aria-hidden="true"><b>'+ +T.slice(5,7)+'월'+ex('예시')+'</b><div>'+'<span></span>'.repeat(date(first).getDay())+Array.from({length:n},(_,i)=>{const d=i+1,m=M.includes(d),y=Y.includes(d);return'<i class="'+(m&&y?'both':m?'me':y?'you':'')+'">'+(m||y?'':d)+'</i>'}).join('')+'</div></div>'+
   '<div class="cs0" role="radiogroup" aria-label="나의 색">'+COLORS.map(([c,t])=>{const no=b&&c===HERCOL;return'<button role="radio" data-do="ob_col" data-c="'+c+'" style="--c:'+c+'" aria-label="'+t+(no?', '+HER+'가 고른 색':'')+'" aria-checked="'+(c===col&&!no)+'"'+(no?' aria-disabled="true"':'')+'>'+(no?'<em>상대</em>':c===col?icon('Check',22):'')+'</button>'}).join('')+'</div>'};
+// What the bundle is for, shown in its own list: examples come in one above the other, the last a capture that the AI fills in. Then what becomes of them: on a day without a plan one is offered, and is the plan. Nothing of it is kept.
+const EX=[['릴스',{by:0,cat:'맛집·카페',web:'instagram.com',title:'성수 생면 파스타',set:[{s:'img/o9.webp'}]}],['유튜브',{by:1,cat:'놀거리',web:'youtube.com',title:'한강 피크닉 명당',set:[{s:'img/o6.webp'}]}],['AI가 읽는 중',{by:0,cat:'놀거리',title:'빛과 꽃 미디어 전시',memo:'1월 9일 토요일 오후 2시',set:[{s:'img/o8.webp'}]}]],
+ex1=()=>{
+ const r=run,jl=$('#jus .jl');if(!jl||a.tab!=='jus')return next();
+ $('#app').scrollTop=0;const v=$('#jus .jv');if(v){v.style.setProperty('--i',1);v.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-checked',i===1))}
+ const box=document.createElement('div');box.className='jex';box.inert=true;const sw=jl.querySelector('.jsw')||jl;sw.replaceChildren(box);
+ // Whichever way the hint goes, the list is its own again.
+ let gone=0;const w=setInterval(()=>{if(!box.isConnected)return clearInterval(w);if(lit?.q==='#jus .jex')return void(gone=0);if(++gone>1){clearInterval(w);jus.draw()}},220),
+ add=([k,c],t)=>{if(!box.isConnected)return;const ai=k[0]==='A',e=document.createElement('div');e.innerHTML='<div>'+jus.row({kind:'link',memo:'',id:'',...c}).replace(/ data-(do|id)="[^"]*"/g,'')+'<b'+(ai?' class="ai"':'')+'>'+(ai?icon('Sparkle',18)+k:'<i>'+icon('Share',20)+'</i>'+k+'에서 공유')+'</b></div>';box.prepend(e);if(still||!e.animate)return e.querySelector('div>b:last-child').remove();
+  const d=e.firstChild,n=d.lastChild,h=e.offsetHeight,E='cubic-bezier(.32,.72,.25,1)',go=(x,f,o)=>x.animate(f,{fill:'both',easing:E,...o}),s=t+(ai?1500:1050),[words,pic]=d.firstChild.children;
+  go(e,[{height:'0px'},{height:h+'px'}],{delay:t,duration:560});go(d,[{transform:'translateY(-'+h+'px)',opacity:0},{transform:'none',opacity:1}],{delay:t,duration:560});
+  go(n,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-12px)'}],{delay:s,duration:220,easing:'ease-in'});
+  [...words.children].forEach((x,i)=>go(x,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{delay:s+170+i*(ai?230:60),duration:380}));
+  if(!ai)go(n.firstChild,[{transform:'none'},{transform:'scale(.78)'},{transform:'none'}],{delay:t+640,duration:300,fill:'none'});
+  if(pic&&!ai)go(pic,[{opacity:0},{opacity:1}],{delay:s+170,duration:380})},
+ say=(h,p,hit)=>guide({q:'#jus .jex',n:3,h,p,ok:'다음',hit(){unlit();hit()}});
+ let on=true;
+ say('공유만 누르면, 바로 담겨요','인스타든 유튜브든 보던 자리에서.<br>캡처는 AI가 제목까지 적어줘요.',()=>{on=false;if(r!==run)return;
+  say('약속 없는 날, 꺼내드려요','담아둔 곳을 먼저 제안하니까<br>카톡처럼 묻히지 않아요.',next);lit.r.style.transition='none';offer()});
+ const offer=()=>{const d=date(today()),n=(6-d.getDay()+7)%7||7,c=EX[0][1],h=box.offsetHeight;d.setDate(d.getDate()+n);
+  box.innerHTML='<div class="jexd"><h3>'+(d.getMonth()+1)+'월 '+d.getDate()+'일 토요일</h3><div><div class="jb9"><span><img src="'+c.set[0].s+'" alt=""></span><span><small>이날 어때요?</small><b>'+c.title+'</b></span>'+icon('ChevronRight',20)+'</div><div class="ban">'+icon('CalendarDays',20)+'<span>'+c.title+'</span><small>D-'+n+'</small></div></div></div>';box.style.height='auto';
+  const[x,y]=box.querySelector('.jexd>div').children;if(still||!box.animate)return y.remove();const go=(e,f,o)=>e.animate(f,{fill:'both',easing:'cubic-bezier(.32,.72,.25,1)',...o});
+  go(box,[{height:h+'px'},{height:box.offsetHeight+'px'}],{duration:420,fill:'none'});go(box.firstChild,[{opacity:0},{opacity:1}],{duration:320,delay:120});
+  go(x,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:460,delay:450});
+  // It is pressed, and is the plan of that day
+  go(x,[{scale:1},{scale:.955},{scale:1}],{duration:340,delay:2100,fill:'none'});go(x,[{opacity:1},{opacity:0}],{duration:240,delay:2400,fill:'forwards'});go(y,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:2540})};
+ // The first is seen where it was found: the paper plane is pressed, turns into our mark, and the picture goes to its row.
+ const found=()=>{const c=EX[0][1],f=document.createElement('div');f.className='jexf';f.innerHTML='<img src="'+c.set[0].s+'" alt=""><b>'+icon('Send',25)+'</b><b class="lg">'+LOGO+'</b>';box.append(f);const[,p,l]=f.children,go=(e,k,o)=>e.animate(k,{fill:'both',easing:'cubic-bezier(.32,.72,.25,1)',...o});
+  go(f,[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:380});
+  go(p,[{scale:1},{scale:.74},{scale:1.06}],{delay:1000,duration:420,fill:'forwards'});go(p,[{opacity:1},{opacity:0}],{delay:1330,duration:140,fill:'forwards'});
+  go(l,[{opacity:0,scale:.6},{opacity:1,scale:1.12,offset:.6},{opacity:1,scale:1}],{delay:1330,duration:380});go(l,[{opacity:1},{opacity:0}],{delay:2080,duration:140,fill:'forwards'});
+  setTimeout(()=>{if(!on||!f.isConnected)return;add(EX[0],0);const e=box.firstChild,d=e.firstChild;e.getAnimations({subtree:true}).forEach(x=>x.finish());const q=d.querySelector('.jh0'),B=box.getBoundingClientRect(),A=f.getBoundingClientRect(),Q=q.getBoundingClientRect(),k=Q.width/A.width,cut=(A.height-A.width)/2;
+   go(f,[{transform:'none',clipPath:'inset(0px round 28px)'},{transform:'translate('+(Q.left+Q.width/2-A.left-A.width/2)+'px,'+(Q.top+Q.height/2-A.top-A.height/2)+'px) scale('+k+')',clipPath:'inset('+cut+'px 0px round '+18/k+'px)'}],{duration:560}).onfinish=()=>f.remove();
+   go(q,[{opacity:0},{opacity:1}],{delay:520,duration:40});go(d.firstChild.firstElementChild,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{delay:330,duration:380});go(d.firstChild,[{borderColor:'#eceef000'},{borderColor:'#eceef0'}],{duration:400})},2200)};
+ if(still)EX.forEach(x=>add(x,0));else{setTimeout(()=>r===run&&on&&!gone&&found(),350);[1,2].forEach(i=>setTimeout(()=>r===run&&on&&!gone&&add(EX[i],0),1700+i*1750))}
+};
 const STEP={
  join(){cover()},
  code(){code0()},
@@ -46,9 +82,8 @@ const STEP={
   '<label class="fl0"><span>이름</span><span class="in9"><input id="obname" maxlength="8" enterkeyhint="done" autocomplete="off" placeholder="상대가 보게 될 이름" value="'+esc(name)+'"><small>'+name.length+'/8</small></span></label><p class="hint">색깔과 이름은 언제든 바꿀 수 있어요.</p>',foot:big('ob_me','시작하기',name?'':' disabled')})},
  cut(){if(a.S.photos.some(p=>p.by==='you'))return reply1();home0();guide({q:'.golab .lens,.card .lens',n:1,h:K==='B'?'첫 사진을 남겨볼까요?':'오늘 한 컷, 남겨볼까요?',p:K==='B'?HER+'도 아직 안 남겼어요.<br>카메라를 눌러 먼저 남겨보세요.':'하루에 딱 한 장이면 돼요.<br>카메라를 눌러보세요.',skip:'나중에 남기기',hit:camera})},
  pinch,
- keep(){if(jus.items.some(c=>c.by))return seen1();kept=false;const r=run,ai1=()=>r===run&&guide({q:'#add',n:3,h:'사진은 AI가 읽어서 채워요',p:'캡처만 올려도<br>제목과 메모가 적혀요.',ok:'다음',hit(b){unlit();if(!b)return next();acts.jadd()}}),
-  why1=()=>r===run&&JusIntro({phone,me:col,her:HERCOL===col?'#ff8f7a':HERCOL,who:'상대',gram:jus.gram,still,done(seen){if(r!==run)return;seen?ai1():next()}});
-  if(a.tab==='jus'&&!pal.open)return why1();home0();guide({q:'#nav [data-t=jus]',n:3,h:'주섬주섬도 열어볼까요?',p:'둘이 나눈 맛집, 전시, 링크를<br>모아두는 곳이에요.',skip:'건너뛰기',hit(){unlit();acts.tab($('#nav [data-t=jus]'));setTimeout(why1,still?0:200)}})},
+ keep(){if(jus.items.some(c=>c.by))return seen1();kept=false;const r=run,why1=()=>r===run&&ex1();
+  if(a.tab==='jus'&&!pal.open)return why1();home0();guide({q:'#nav [data-t=jus]',n:3,h:'‘여기 가자’ 했던 곳, 기억나요?',p:'카톡에 묻히던 다음 데이트,<br>주섬주섬에 담아보세요.',skip:'건너뛰기',hit(){unlit();acts.tab($('#nav [data-t=jus]'));setTimeout(why1,still?0:480)}})},
  ask(){if(a.tab!=='log'&&a.tab!=='jus')a.show('log');stay0();if(linked)return guide({q:'#nav [data-t=isle]',n:4,h:(put0?'담았어요!<br>':'')+'이제 둘의 섬을 열어볼까요?',p:HER+'와 함께 가꿀 섬이<br>기다리고 있어요.',skip:'나중에',hit(){unlit();OB.opening()}});guide({q:'#nav [data-t=isle]',n:4,h:(put0?'담았어요!<br>':'')+'이제 둘이 함께 써볼까요?',p:'둘의 섬에서 상대를 초대할 수 있어요.',skip:'나중에',hit(){unlit();done0();a.show('isle')}})},
  tie(){home0();obc.className='ctr';cap('<span class="tie" aria-hidden="true"><i style="background:'+HERCOL+'"></i><i style="background:'+col+'"></i><b></b></span>'+HER+'와 연결됐어요','이제 서로의 사진과 주섬주섬을 같이 봐요.<br>둘 다 올린 날은 두 색이 반반으로 만나요.',big('ob_next','둘러보기'),'ctr');
   if(!still){const[x,y,z]=obc.querySelector('.tie').children,e='cubic-bezier(.4,0,.2,1)';x.animate([{transform:'translateX(-52px)'},{transform:'none'}],{duration:900,delay:250,easing:e,fill:'backwards'});y.animate([{transform:'translateX(52px)'},{transform:'none'}],{duration:900,delay:250,easing:e,fill:'backwards'});z.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:480,delay:1100,easing:'ease-out',fill:'backwards'})}},
@@ -357,5 +392,8 @@ Object.assign(acts,{
  async ob_copy(){sent0();let ok=true;try{await navigator.clipboard.writeText(URL0)}catch{ok=false}pal.close();toast(ok?'초대 링크를 복사했어요':'초대 링크를 만들었어요');if(at==='ask')at='main';put9();accept()},
  ob_main(){go('main')},ob_inv0:inv0,ob_plan(){go('plan')},ob_flag(b){a.S.shape=b.dataset.k;a.tint();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))},ob_row(b){const on=b.getAttribute('aria-expanded')!=='true';pal.querySelectorAll('.is2 button.rw').forEach(x=>{const o=on&&x===b,f=x.nextElementSibling;x.setAttribute('aria-expanded',o);f.classList.toggle('on',o);f.inert=!o})},ob_edit(){if(!wayed())a.S.wy9='함께한 지';edit1=null;a.set9();a.tint();a.draw();a.isle();pal.close()},ob_stone(){if(!wayed()&&K==='A')a.S.wy9='함께한 지';if($('#since')?.value)a.S.since=$('#since').value;phone.classList.add('went');pal.close();const r=run;setTimeout(()=>r===run&&go('stone'),still?0:260)},obdone(){go('land')}
 });
-resume()
+resume();
+// Shared from another app, which only Android offers to a page kept on the home screen: it opens in the sheet for adding, ready to be kept.
+{const q=new URLSearchParams(location.search),s=[...new Set(['title','text','url'].map(k=>(q.get(k)||'').trim()).filter(Boolean))].join('\n').slice(0,2000);if(s){history.replaceState(null,'',location.pathname);if(at==='main')setTimeout(()=>{acts.enter?.();a.show('jus');jus.take(s)},still?0:500)}}
+
 };
