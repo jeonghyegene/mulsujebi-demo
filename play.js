@@ -335,7 +335,7 @@ async function result(){
  await wait(500);if(duel!==me9)return;Walk.throw(best[0],0);Walk.throw(best[1],1);await wait(1500+Math.max(...best)*330);if(duel!==me9)return;
  if(w<2){Walk.cheer(w);Walk.sad(1-w)}else{Walk.cheer(0);Walk.cheer(1)}ding();
  const col=i=>'<div class="'+(w===i||w===2?'win':'')+'">'+art(i)+'<b>'+R.sum(d.th[i])+'</b></div>';
- card('<h2>'+(w===2?'비겼어요':ga(w)+' 이겼어요!')+'</h2><div class="vs">'+col(mine())+'<i>:</i>'+col(other())+'</div>'+bet9(d.bet)+'<button class="go" data-do="rematch">한 판 더</button><button class="no" data-do="offpier">그만하기</button>',false)
+ card('<h2>'+(w===2?'비겼어요':ga(w)+' 이겼어요!')+'</h2><div class="vs">'+col(other())+'<i>:</i>'+col(mine())+'</div>'+bet9(d.bet)+'<button class="go" data-do="rematch">한 판 더</button><button class="no" data-do="offpier">그만하기</button>',false)
 }
 function offPier(){duel=null;press=null;Walk.pier(false);overview()}
 // ---------- Bottles ----------

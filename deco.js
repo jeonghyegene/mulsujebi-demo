@@ -18,7 +18,7 @@ function snap(n,x,z,skip=-1,items=ed?.items||[]){
 const girth=n=>n===3||n===4?0:n===5?.12:R[n]*.6/U;
 const list=()=>(data?.items||[]).map(([n,x,z,a],i)=>{const d=drag[i];return{id:'prop'+i,mesh:'prop'+n,x:(d?d[0]:x)/U,z:(d?d[1]:z)/U,y:d?d[2]:0,a:a||0,r:d?0:girth(n)}});
 function things(){
- const l=[...(P.scroll?[{id:'scroll',mesh:'scroll',x:P.log[0],z:P.log[1],a:-.15,s:1.02}]:[]),{id:'our',mesh:'our-'+(data?.flag?.shape||'v'),x:P.flag[0],z:P.flag[1],a:-.12},...list()];
+ const l=[...(P.scroll?[{id:'scroll',mesh:'scroll',x:P.log[0],z:P.log[1],a:-.15,s:1.02}]:[]),{id:'our',mesh:(data?.flag?.turn?'own-':'our-')+(data?.flag?.shape||'v'),x:P.flag[0],z:P.flag[1],a:-.12},...list()];
  const o=ed&&data.items[ed.idx];if(o&&!ed.wear)l.push({id:'sel',mesh:'sel',x:o[1]/U,z:o[2]/U,s:max(.5,R[o[0]]*.9)});return l
 }
 function apply(d,who,e){
