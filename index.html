@@ -1133,7 +1133,9 @@ let was=null;
 const st=[];
 // The sheet below keeps its place and its size.
 let SET=null;const step5=()=>[{transform:'none'},{transform:'none'}];
-p.over=(f,back)=>{const lower=u.open?{kids:[...u.childNodes],top:u.querySelector('.sb')?.scrollTop||0,SET}:null;st.push({kids:[...p.children],back,lower});u.replaceChildren(...[...p.children].map(e=>e.cloneNode(true)));bare();if(!lower)u.showModal();keep(p,u);u.set?.cancel();p.hop=(p.hop||0)+1;p.classList.remove('noa');shut1();f();SET=step5();if(!still&&u.animate)u.set=u.animate(SET,{duration:380,easing:'cubic-bezier(.2,.9,.25,1)',fill:'forwards'})};
+p.over=(f,back)=>{const lower=u.open?{kids:[...u.childNodes],top:u.querySelector('.sb')?.scrollTop||0,SET}:null;st.push({kids:[...p.children],back,lower});u.replaceChildren(...[...p.children].map(e=>e.cloneNode(true)));bare();if(!lower)u.showModal();keep(p,u);u.set?.cancel();p.hop=(p.hop||0)+1;p.classList.remove('noa');shut1();f();
+ // Closed and opened within one frame, it would stand there at once: its rise is started over by hand.
+ if(p.open&&!p.classList.contains('noa')){p.classList.add('noa');p.offsetWidth;p.classList.remove('noa')}SET=step5();if(!still&&u.animate)u.set=u.animate(SET,{duration:380,easing:'cubic-bezier(.2,.9,.25,1)',fill:'forwards'})};
 // Forgets the sheet right below, so that closing leads to the one under it.
 p.skip=()=>st.pop();
 p.under=h=>{if(!u.open)return;const y=u.querySelector('.sb')?.scrollTop||0;u.innerHTML=h;dress(u);bare();u.querySelector('.sb').scrollTop=y};
