@@ -993,7 +993,8 @@ function dayCards(k){
  k>today()?dates(k).length?wait9(k):'<button class="empty hop" data-do="plan"><b>약속 잡기</b><span class="stn">'+ME+'</span><svg class="way" viewBox="0 0 200 72" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62Q36-8 74 62Q102 10 133 62Q155 26 178 62Q188 46 200 42"/></svg><em style="left:calc(78px + (100% - 170px)*0.370)"></em><em style="left:calc(78px + (100% - 170px)*0.665)"></em><em style="left:calc(78px + (100% - 170px)*0.890)"></em><i>'+icon('Plus',26)+'</i></button>'+idea9(k):l.length?'':dates(k).length?wait9(k):b?'':rest9())
 }
 // The whole page takes a swipe, margins included: the week above the strip's lower edge, the photos below it.
-const area=e=>{if(!e.target.closest?.('#body')||wide())return'';const b=$('#strip')?.getBoundingClientRect();return b&&e.clientY<b.bottom?'strip':'cards'};
+// While the pinch is being learned nothing goes sideways: the first of two fingers would turn the page.
+const area=e=>{if(OB.wheel||!e.target.closest?.('#body')||wide())return'';const b=$('#strip')?.getBoundingClientRect();return b&&e.clientY<b.bottom?'strip':'cards'};
 // Swiping the photos: ahead of today a day at a time, behind it only the days with a photo.
 const beside=(n,from=sel)=>{
  if(!from)return null;const T=today();if(n>0?from>=T:from>T)return plus(from,n);
