@@ -60,10 +60,10 @@
 :is(#pal,#pal2) .jbig{font-size:21px;line-height:29px;font-weight:700;letter-spacing:-.035em;margin:0 2px;overflow-wrap:anywhere}:is(#pal,#pal2) .jmemo{margin:8px 2px 0;font-size:16px;line-height:25px;color:#3f474e;white-space:pre-line;overflow-wrap:anywhere}.jlk.go{margin:16px 0 0}
 :is(#pal,#pal2) .sf>.del[data-do=jask]{background:#ffe9eb;color:#d22f3d!important}:is(#pal,#pal2) .sf>.del[data-do=jask]:active{background:#ffdcdf}
 
-/* Three menus. In the diary and here the bar makes room for the round button on its right, on the island for the brush on its left. */
+/* Three menus. The bar makes room for the round button on its right, in every tab. */
 #phone{--tw:84px}#nav{width:calc(var(--tw)*3 + 8px)!important;translate:0 0;transition:translate .42s cubic-bezier(.3,.9,.3,1),transform .42s cubic-bezier(.5,0,.3,1),opacity .3s,visibility 0s}#nav.off{transition:translate .42s,transform .42s cubic-bezier(.5,0,.7,.5),opacity .3s .1s,visibility 0s .42s}
-#nav button,#nav [aria-current=page],#nav .row>span{width:var(--tw)!important}#phone:has(#add:not(.off)) #nav{translate:-31.5px 0}#phone #nav.b{translate:30.5px 0}
-#add{margin-left:calc(var(--tw)*1.5 - 18.5px)!important}#phone.g3 #hud3>.acts .dc9{left:calc(50% - var(--tw)*1.5 - 34.5px)!important}
+#nav button,#nav [aria-current=page],#nav .row>span{width:var(--tw)!important}#phone:has(#add:not(.off)) #nav{translate:-31.5px 0}/* The menu stays where it is in every tab: on the island the brush takes the place of the plus. */#phone #nav:is(.b,.hold9){translate:-31.5px 0}#phone.g3 #hud3>.acts:not(:has(.go9)) .dc9{left:50%!important;margin:-27px 0 0 calc(var(--tw)*1.5 - 18.5px)!important;width:54px!important;height:54px!important}
+#add{margin-left:calc(var(--tw)*1.5 - 18.5px)!important}
 #add .n2{display:none}#phone:has(#nav.j) #add :is(.n1,.n2){display:block}#phone:has(#nav.j) #add .n1{display:none}#phone:has(#nav.j) #add{background:linear-gradient(color-mix(in srgb,var(--cam) 74%,#fff),var(--cam) 60%,color-mix(in oklab,var(--cam) 93%,#000))!important;color:#fff!important}
 @media(prefers-reduced-motion:reduce){#nav,#nav.off{transition:none}.ja i,.jx .js{animation:none}}
 /* Photos pass under the bar here, so its glass is milkier than over the white diary. */

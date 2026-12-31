@@ -1280,10 +1280,10 @@ let window1=null,port=null;
 // The diary opens like a scroll, with nothing drawn: the page itself unrolls up and down from the button that leads back.
 function unfold(to='log'){
  window1?.finish();const app=$('#app'),h=P0().height,q=$('#nav').getBoundingClientRect(),y=q.height?q.top-P0().top+q.height/2:h/2,e=$('#isle'),T=820;
- const p=shotNow();if(p)S.shot3=p;show(to);e.hidden=false;e.inert=true;$('#add').classList.add('off');app.style.zIndex=17;app.style.transition='none';
+ const p=shotNow();if(p)S.shot3=p;show(to);e.hidden=false;e.inert=true;$('#add').classList.add('off');$('#nav').classList.add('hold9');app.style.zIndex=17;app.style.transition='none';
  const m=window1=app.animate([{clipPath:'inset('+y+'px 0px '+(h-y)+'px 0px round 28px)'},{clipPath:'inset(0px 0px 0px 0px round 28px)',offset:.97},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],{duration:T,easing:'cubic-bezier(.55,0,.15,1)',fill:'both'});
  for(const x of[...$('#hud3').children,$('#play9')])x.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});$('#pins3').animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards',id:'pin'});
- setTimeout(()=>{if(tab!=='isle')$('#add').classList.toggle('off',noadd())},T*.7);
+ setTimeout(()=>{if(tab!=='isle')$('#add').classList.toggle('off',noadd());$('#nav').classList.remove('hold9')},T*.7);
  m.onfinish=()=>{if(window1===m)window1=null;m.cancel();$('#pins3').getAnimations().forEach(x=>x.cancel());app.style.zIndex=app.style.transition='';if(tab!=='isle'){e.hidden=true;Island.hide();save();home()}e.inert=false;bar9()}
 }
 // Our two drawn pebbles pop up flat in the round window, leap out over the top, and come down from the sky in the round.
