@@ -48,7 +48,7 @@ const STEP={
  pinch,
  keep(){if(jus.items.some(c=>c.by))return seen1();kept=false;const r=run,plus1=()=>r===run&&guide({q:'#add',n:3,h:'같이 가고 싶은 곳을 담아봐요',p:'사진이나 캡처를 올리면<br>AI가 제목과 메모를 채워줘요.',skip:'나중에 담기',hit(){unlit();jus.trial()}});
   if(a.tab==='jus'&&!pal.open)return plus1();home0();guide({q:'#nav [data-t=jus]',n:3,h:'주섬주섬도 열어볼까요?',p:'둘이 나눈 맛집, 전시, 링크를<br>모아두는 곳이에요.',skip:'건너뛰기',hit(){unlit();acts.tab($('#nav [data-t=jus]'));setTimeout(plus1,still?0:480)}})},
- ask(){if(a.tab!=='log'&&a.tab!=='jus')a.show('log');stay0();if(linked)return guide({q:'#nav [data-t=isle]',n:4,h:'이제 둘의 섬을 열어볼까요?',p:HER+'와 함께 가꿀 섬이<br>기다리고 있어요.',skip:'나중에',hit(){unlit();OB.opening()}});guide({q:'#nav [data-t=isle]',n:4,h:'이제 둘이 함께 써볼까요?',p:'둘의 섬에서 상대를 초대할 수 있어요.',skip:'나중에',hit(){unlit();done0();a.show('isle')}})},
+ ask(){if(a.tab!=='log'&&a.tab!=='jus')a.show('log');stay0();if(linked)return guide({q:'#nav [data-t=isle]',n:4,h:(put0?'담았어요!<br>':'')+'이제 둘의 섬을 열어볼까요?',p:HER+'와 함께 가꿀 섬이<br>기다리고 있어요.',skip:'나중에',hit(){unlit();OB.opening()}});guide({q:'#nav [data-t=isle]',n:4,h:(put0?'담았어요!<br>':'')+'이제 둘이 함께 써볼까요?',p:'둘의 섬에서 상대를 초대할 수 있어요.',skip:'나중에',hit(){unlit();done0();a.show('isle')}})},
  tie(){home0();obc.className='ctr';cap('<span class="tie" aria-hidden="true"><i style="background:'+HERCOL+'"></i><i style="background:'+col+'"></i><b></b></span>'+HER+'와 연결됐어요','이제 서로의 사진과 주섬주섬을 같이 봐요.<br>둘 다 올린 날은 두 색이 반반으로 만나요.',big('ob_next','둘러보기'),'ctr');
   if(!still){const[x,y,z]=obc.querySelector('.tie').children,e='cubic-bezier(.4,0,.2,1)';x.animate([{transform:'translateX(-52px)'},{transform:'none'}],{duration:900,delay:250,easing:e,fill:'backwards'});y.animate([{transform:'translateX(52px)'},{transform:'none'}],{duration:900,delay:250,easing:e,fill:'backwards'});z.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:480,delay:1100,easing:'ease-out',fill:'backwards'})}},
  main(){off0();tidy();phone.classList.remove('obn','obi');if(live){live=false;OB.dress=false;Walk.stop()}if(a.tab==='isle'){a.today0();a.show('log');a.draw()}dot()},
@@ -235,7 +235,9 @@ const heard=()=>{
  OB.uncam=()=>{OB.uncam=OB.sent=null;const r=run;if(at==='cut')setTimeout(()=>r===run&&next(),still?0:420)};
  OB.sent=()=>{const r=run;OB.sent=OB.uncam=null;shot=true;setTimeout(()=>{const on=()=>r===run&&next();if(r===run&&!a.duo1(on))on()},K==='A'?150:900)}};
 function camera(){off0();obc.hidden=true;a.today0();a.show('log');heard();a.shoot()}
-OB.kept=()=>{if(at!=='keep')return;kept=true;const r=run;setTimeout(()=>r===run&&next(),1900)};
+// The first thing put in the bundle gets no notice of its own: the next hint says it, so that the two never lie over each other.
+let put0=false;
+OB.kept=()=>{if(at!=='keep')return false;kept=put0=true;const r=run;setTimeout(()=>{if(r===run)next();put0=false},still?0:900);return true};
 // Inside the trial the light goes to the AI button once a photo is there, and to the last button once the words are.
 let part='';const inpal=(d,h,p)=>guide({host:pal,q:'#pal .sf [data-do='+d+']',n:3,h,p,hit(b){unlit();acts[d](b||pal.querySelector('.sf [data-do='+d+']'))}});
 OB.trial=s=>{if(s===part)return;part=s;if(lit?.host)unlit();if(at!=='keep')return;const r=run,then=(ms,f)=>setTimeout(()=>{if(r===run&&part===s&&pal.open&&!lit)f()},still?0:ms);
