@@ -274,8 +274,8 @@ draw();
 return{draw,V,card:c=>card(c,null),get items(){return J.items},find,row:c=>row(c,null),sign:w=>sign({web:w}),
  // What another app handed over: a link takes its own place, plain words are a memo.
  take(t){F={tab:pick(t)?'link':'note',shots:[],link:blank(),note:blank()};adder();if(!setUrl(t)){cur.memo=t.slice(0,1000);paint()}},
- // For a day ahead with nothing on it: one of the places kept, another one each day. What a plan was already made of is left out.
- idea(k,gone){const l=J.items.filter(c=>c.title&&['맛집·카페','놀거리','여행'].includes(c.cat)&&!gone.has(c.id));if(!l.length)return null;const c=l[Math.abs(ago(k))%l.length],p=c.set?.[0],s=p?src(p):c.reel?'img/'+c.reel+'.webp':'';return{id:c.id,t:c.title,pic:s?'<img src="'+s+'" alt="" decoding="sync">':sign(c)||icon('Bundle',22)}},
+ // For a day ahead with nothing on it: one of the places kept, another one each day. A link shared from elsewhere has no category yet and counts as well. What a plan was already made of is left out.
+ idea(k,gone){const l=J.items.filter(c=>c.title&&(['맛집·카페','놀거리','여행'].includes(c.cat)||c.kind==='link'&&loose(c))&&!gone.has(c.id));if(!l.length)return null;const c=l[Math.abs(ago(k))%l.length],p=c.set?.[0],s=p?src(p):c.reel?'img/'+c.reel+'.webp':'';return{id:c.id,t:c.title,pic:s?'<img src="'+s+'" alt="" decoding="sync">':sign(c)||icon('Bundle',22)}},
  // What the other one kept before we were joined comes in beside mine; nothing of mine changes.
  join(items=[]){J.items.push(...items.map((c,i)=>({id:uid(),d:plus(today(),-1),t:Date.now()-864e5-i*6e4,...c})));save();draw()},
  reset(items=[]){F=cur=null;J.items=items.map((c,i)=>({id:uid(),d:today(),t:Date.now()-i*6e4,...c}));J.ai={m:today().slice(0,7),n:0};J.look='grid';Object.assign(V,{cat:'전체',who:'전체',type:'전체',order:'최신순',find:false,q:'',top:0});save();draw()},

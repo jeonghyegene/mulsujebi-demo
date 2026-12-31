@@ -40,11 +40,11 @@ const pick0=b=>{const T=today(),first=T.slice(0,8)+'01',n=new Date(+T.slice(0,4)
 const im1=n=>'<img src="img/'+n+'.webp" alt="">',map1=(land,road,water,pin)=>'<svg viewBox="0 0 204 176" preserveAspectRatio="xMidYMid slice"><path fill="'+land+'" d="M0 0h204v176H0z"/><path fill="'+water+'" d="M0 128q58-26 104-4t100-14v66H0z"/><g fill="none" stroke="'+road+'" stroke-linecap="round"><path stroke-width="13" d="M-6 62Q70 78 112 40T212 22"/><path stroke-width="9" d="M58-6Q50 60 78 118M150-6q-14 60 14 112M-6 100q50 6 84-6"/></g><path fill="'+pin+'" d="M102 92C88 74 80 65 80 54a22 22 0 0 1 44 0c0 11-8 20-22 38Z"/><circle cx="102" cy="54" r="8.500" fill="#fff"/></svg>',
 // n: the place, i: its share button, v: what it looks like there
 EX=[
-{n:'인스타 릴스',i:'Send',v:()=>im1('o9'),full:true,c:{cat:'맛집·카페',web:'instagram.com',title:'성수 생면 파스타',set:[{s:'img/o9.webp'}]}},
-{n:'유튜브',i:'Share',v:()=>'<p class="pl">'+im1('o6')+'<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg><u></u></p>',c:{cat:'놀거리',web:'youtube.com',title:'한강 피크닉 명당',set:[{s:'img/o6.webp'}]}},
-{n:'네이버 지도',i:'Share',v:()=>map1('#eef3ea','#fff','#cfe6f5','#03c75a'),c:{cat:'맛집·카페',web:'map.naver.com',title:'아침 여는 빵집',set:[{s:'img/o1.webp'}]}},
-{n:'네이버 블로그',i:'Share',v:()=>im1('o7'),blog:true,c:{cat:'맛집·카페',web:'blog.naver.com',title:'한옥 카페 다녀온 후기',set:[{s:'img/o7.webp'}]}},
-{n:'구글 지도',i:'Share',v:()=>map1('#f3f1ea','#fbdc8c','#a9d8ee','#ea4335'),c:{cat:'놀거리',web:'maps.google.com',title:'호수 산책로',set:[{s:'img/o3.webp'}]}}],
+{n:'인스타 릴스',i:'Send',v:()=>im1('o9'),full:true,c:{web:'instagram.com',title:'성수 생면 파스타',set:[{s:'img/o9.webp'}]}},
+{n:'유튜브',i:'Share',v:()=>'<p class="pl">'+im1('o6')+'<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg><u></u></p>',c:{web:'youtube.com',title:'한강 피크닉 명당',set:[{s:'img/o6.webp'}]}},
+{n:'네이버 지도',i:'Share',v:()=>map1('#eef3ea','#fff','#cfe6f5','#03c75a'),c:{web:'map.naver.com',title:'아침 여는 빵집',set:[{s:'img/o1.webp'}]}},
+{n:'네이버 블로그',i:'Share',v:()=>im1('o7'),blog:true,c:{web:'blog.naver.com',title:'한옥 카페 다녀온 후기',set:[{s:'img/o7.webp'}]}},
+{n:'구글 지도',i:'Share',v:()=>map1('#f3f1ea','#fbdc8c','#a9d8ee','#ea4335'),c:{web:'maps.google.com',title:'호수 산책로',set:[{s:'img/o3.webp'}]}}],
 SHOT={cat:'놀거리',title:'빛과 꽃 미디어 전시',memo:'1월 9일 토요일 오후 2시 입장',set:[{s:'img/o8.webp'}]},
 ex1=()=>{
  const r=run,jl=$('#jus .jl');if(!jl||a.tab!=='jus')return next();
