@@ -240,15 +240,15 @@ const take=t=>{F={tab:pick(t)?'link':'note',shots:[],link:blank(),note:blank()};
 // An iPhone tells nothing of what was copied, but asked within a tap it offers its own small `Paste`. It is asked once each time someone comes back to the app.
 APPLE=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,
 ask1=()=>{if(!APPLE||!CLIP||!away)return;away=false;copied().then(s=>{if(F&&pal.open&&F.tab==='link'&&!F.link.url&&pick(s))setUrl(s)}).catch(()=>{})},
-// Elsewhere, once the page may look, a link just copied is offered as soon as someone comes back. Each link only once.
+// Elsewhere, once the page may look, a link just copied is offered in the bundle, on opening it or coming back to it. Each link only once.
 CLIPPED='isle.clip.v1',phone=root.closest('#phone'),here=()=>$('#nav [aria-current=page]')?.dataset.t,
 nudge=async()=>{
- const free=()=>!phone.querySelector('.clp9')&&!document.querySelector('dialog[open]')&&OB.free?.()&&phone.classList.contains('in')&&['log','jus'].includes(here())&&!phone.querySelector('#shot.on');if(!CLIP||APPLE||!free())return;
+ const free=()=>!phone.querySelector('.clp9')&&!document.querySelector('dialog[open]')&&OB.free?.()&&phone.classList.contains('in')&&here()==='jus'&&!phone.querySelector('#shot.on');if(!CLIP||APPLE||!free())return;
  try{if((await navigator.permissions.query({name:'clipboard-read'})).state!=='granted')return;const s=await copied(),u=/https?:/i.test(s)&&pick(s);if(!u||!free()||u.href===nope||u.href===localStorage.getItem(CLIPPED)||J.items.some(c=>c.url===u.href))return;localStorage.setItem(CLIPPED,u.href);
   const e=document.createElement('div');e.className='clp9';e.setAttribute('role','status');e.innerHTML='<i>'+(sign({url:u.href})||clip(21))+'</i><span><b>복사한 링크를 담을까요?</b><small>'+esc(u.href.replace(/^https?:\/\/(www\.)?/i,''))+'</small></span><button class="y">담기</button><button aria-label="닫기">'+icon('X',19)+'</button>';phone.append(e);
   let off=false;const go=()=>{if(off)return;off=true;clearTimeout(t);document.removeEventListener('click',by,true);if(still||!e.animate)return e.remove();e.animate([{transform:'none',opacity:1},{transform:'translateY(24px)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=()=>e.remove()},by=x=>{if(!e.contains(x.target))go()},t=setTimeout(go,9000);
   setTimeout(()=>off||document.addEventListener('click',by,true));if(!still)e.animate?.([{transform:'translateY(90px)',opacity:0},{transform:'none',opacity:1}],{duration:460,easing:'cubic-bezier(.2,1.15,.35,1)'});
-  e.addEventListener('click',x=>{const b=x.target.closest('button');if(!b)return;go();if(!b.classList.contains('y'))return;const n=here()!=='jus';if(n)acts.tab($('#nav [data-t=jus]'));setTimeout(()=>take(s),n&&!still?320:60)})}catch{}};
+  e.addEventListener('click',x=>{const b=x.target.closest('button');if(!b)return;go();if(!b.classList.contains('y'))return;setTimeout(()=>take(s),60)})}catch{}};
 let away=true;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true});
 // Someone may go and copy, and come back.
 addEventListener('focus',()=>{if(F&&pal.open){if(F.tab==='link'&&!F.link.url)peek()}else setTimeout(nudge,350)});setTimeout(()=>document.hasFocus()&&nudge(),1800);
@@ -297,7 +297,7 @@ Object.assign(acts,{
 draw();
 return{draw,V,card:c=>card(c,null),get items(){return J.items},find,row:c=>row(c,null),sign:w=>sign({web:w}),
  // What another app handed over: a link takes its own place, plain words are a memo.
- take,
+ take,nudge,
  // For a day ahead with nothing on it: one of the places kept, another one each day. A link shared from elsewhere has no category yet and counts as well. What a plan was already made of is left out.
  idea(k,gone){const l=this.ideas(gone);return l.length?l[Math.abs(ago(k))%l.length]:null},
  ideas:gone=>J.items.filter(c=>c.title&&(['맛집·카페','놀거리','여행'].includes(c.cat)||c.kind==='link'&&loose(c))&&!gone.has(c.id)).map(c=>{const p=c.set?.[0],s=p?src(p):c.reel?'img/'+c.reel+'.webp':'';return{id:c.id,t:c.title,pic:s?'<img src="'+s+'" alt="" decoding="sync">':sign(c)||icon('Bundle',22)}}),
