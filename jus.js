@@ -304,7 +304,7 @@ return{draw,V,card:c=>card(c,null),get items(){return J.items},find,row:c=>row(c
  idea(k,gone){const l=this.ideas(gone);return l.length?l[Math.abs(ago(k))%l.length]:null},
  // `own` is what a plan was made of: it stays in sight there, whatever became of it.
  // For the line of a plan: the sign of the place a link leads to, or the picture itself.
- mark(id){const c=find(id);if(!c)return null;const p=c.set?.[0],u=c.url&&link(c.url);return u?{pic:sign(c)||clip(19),label:web(c)+' 열기'}:{pic:p||c.reel?'<img src="'+(p?src(p):'img/'+c.reel+'.webp')+'" alt="" decoding="sync">':sign(c)||icon('Bundle',19),label:'주섬주섬에서 보기'}},
+ mark(id){const c=find(id);if(!c)return null;const p=c.set?.[0],s=p?src(p):c.reel?'img/'+c.reel+'.webp':'',u=!!(c.url&&link(c.url));return{url:u,label:u?web(c)+' 열기':'주섬주섬에서 보기',pic:s?'<img src="'+s+'" alt="" decoding="sync">':sign(c)||(web(c)?clip(21):icon('Bundle',21))}},
  visit(id){const c=find(id),u=c?.url&&link(c.url);if(u)window.open(u.href,'_blank','noopener');else if(c)detail(c)},
  ideas:(gone,own)=>J.items.filter(c=>c.title&&(c.id===own||['맛집·카페','놀거리','여행'].includes(c.cat)&&!gone.has(c.id))).map(c=>{const p=c.set?.[0],s=p?src(p):c.reel?'img/'+c.reel+'.webp':'';return{id:c.id,t:c.title,cat:c.cat,pic:s?'<img src="'+s+'" alt="" decoding="sync">':sign(c)||icon('Bundle',22)}}),
  // What the other one kept before we were joined comes in beside mine; nothing of mine changes.
