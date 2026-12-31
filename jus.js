@@ -303,6 +303,9 @@ return{draw,V,card:c=>card(c,null),get items(){return J.items},find,row:c=>row(c
  // For a day ahead with nothing on it: one of the places kept, another one each day. What a plan was already made of is left out.
  idea(k,gone){const l=this.ideas(gone);return l.length?l[Math.abs(ago(k))%l.length]:null},
  // `own` is what a plan was made of: it stays in sight there, whatever became of it.
+ // For the line of a plan: the sign of the place a link leads to, or the picture itself.
+ mark(id){const c=find(id);if(!c)return null;const p=c.set?.[0],u=c.url&&link(c.url);return u?{pic:sign(c)||clip(19),label:web(c)+' 열기'}:{pic:p||c.reel?'<img src="'+(p?src(p):'img/'+c.reel+'.webp')+'" alt="" decoding="sync">':sign(c)||icon('Bundle',19),label:'주섬주섬에서 보기'}},
+ visit(id){const c=find(id),u=c?.url&&link(c.url);if(u)window.open(u.href,'_blank','noopener');else if(c)detail(c)},
  ideas:(gone,own)=>J.items.filter(c=>c.title&&(c.id===own||['맛집·카페','놀거리','여행'].includes(c.cat)&&!gone.has(c.id))).map(c=>{const p=c.set?.[0],s=p?src(p):c.reel?'img/'+c.reel+'.webp':'';return{id:c.id,t:c.title,cat:c.cat,pic:s?'<img src="'+s+'" alt="" decoding="sync">':sign(c)||icon('Bundle',22)}}),
  // What the other one kept before we were joined comes in beside mine; nothing of mine changes.
  join(items=[]){J.items.push(...items.map((c,i)=>({id:uid(),d:plus(today(),-1),t:Date.now()-864e5-i*6e4,...c})));save();draw()},
