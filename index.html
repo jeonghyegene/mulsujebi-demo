@@ -417,7 +417,7 @@ html,body{overscroll-behavior-x:none}html{touch-action:manipulation}#body{touch-
 /* Leaving, quietly, below everything else; a row that is pressed keeps its size. */
 .out9{display:flex;justify-content:center;gap:4px;margin:14px 0 2px}.out9 button{height:44px;padding:0 14px;font-size:14.5px;font-weight:550;color:#66707a}:is(#pal,#pal2) .rows button:active,.out9 button:active{transform:none;opacity:.55}
 /* Our first two */
-.two1{position:relative;display:flex;justify-content:center;gap:4px;margin:18px 0 4px;padding:0}.two1 .pic{position:relative!important;inset:auto!important;flex:0 1 150px;width:auto!important;height:auto!important;aspect-ratio:3/4;border-radius:22px 6px 6px 22px}.two1 .pic+.pic{border-radius:6px 22px 22px 6px}
+.two1{position:relative;display:flex;justify-content:center;gap:4px;margin:18px 0 4px;padding:0}.two1 .pic{position:relative!important;inset:auto!important;flex:0 1 150px;overflow:hidden;width:auto!important;height:auto!important;aspect-ratio:3/4;border-radius:22px 6px 6px 22px}.two1 .pic+.pic{border-radius:6px 22px 22px 6px}
 @media(prefers-reduced-motion:no-preference){.two1 .pic{animation:two1 .75s .18s cubic-bezier(.2,.85,.25,1.08) both}.two1 .pic+.pic{--q:-1}@keyframes two1{from{opacity:0;transform:translateX(calc(var(--q,1)*-64px)) rotate(calc(var(--q,1)*-7deg))}}}
 /* Every box you type in wears the same quiet line while it is in use. */
 :is(.inp,.rows input:not([type=checkbox]),.in9 input,.own9 input,.pf .ttl9):is(:focus,:focus-visible){outline:0!important}
@@ -1709,7 +1709,7 @@ setInterval(()=>Play.sync(),4000)}
 let two1=null;
 const pair1=()=>{const T=today(),both=k=>of(k).some(p=>p.by==='me')&&of(k).some(p=>p.by==='you');return!S.two1&&both(T)&&!days().some(k=>k!==T&&both(k))},
 // While the island is still closed nothing is made of it, then or later: the day we met is not known yet, and our two cuts carry it.
-duo1=f=>{if(!pair1())return false;S.two1=1;save();if(OB.closed())return false;two1={f,see:false};const pic=b=>'<span class="pic" '+sq(of(today()).find(p=>p.by===b))+'></span>';
+duo1=f=>{if(!pair1())return false;S.two1=1;save();if(OB.closed())return false;two1={f,see:false};const pic=b=>'<span class="pic">'+im9(of(today()).find(p=>p.by===b))+'</span>';
  sheet('<h2 id="palt">우리의 첫 두 컷이 모였어요</h2><p style="margin-top:4px">오늘 하루가 두 사람의 사진으로 채워졌어요.</p><div class="two1" role="img" aria-label="나와 '+esc(NAME)+'의 오늘 사진">'+pic('me')+pic('you')+'</div><button class="ok pri" data-do="two1">오늘의 두 컷 보기</button>');return true};
 acts.two1=()=>{if(two1)two1.see=true;$('#pal').close();see(today())};
 {const end=()=>{const f=two1?.f;two1=null;f?.()};$('#pal').addEventListener('close',()=>setTimeout(()=>{if(two1&&!two1.see&&!$('#pal').open)end()},120));$('#day').addEventListener('close',()=>setTimeout(()=>two1?.see&&end(),120))}
