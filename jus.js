@@ -227,7 +227,7 @@ copied=async()=>{const c=navigator.clipboard,at=performance.now();let said='',u=
  if(c.read)try{for(const i of await c.read())for(const k of['text/plain','text/uri-list'])if(i.types.includes(k))try{const t=(await(await i.getType(k)).text()).trim();if(k==='text/uri-list')u||=pick(t)?t:'';else if(t&&!said.includes(t))said+=(said?'\n':'')+t}catch{}}catch(e){if(!c.readText||performance.now()-at>150)throw e}
  if(!said&&!u&&c.readText)said=(await c.readText()).trim();return u&&!pick(said)?said+(said?'\n':'')+u:said},
 // Only a browser that already lets the page look says whether a link was copied. Elsewhere nothing is asked.
-peek=async()=>{const me=F;try{if((await navigator.permissions.query({name:'clipboard-read'})).state!=='granted')return;const s=await copied(),u=pick(s);if(u&&F===me&&pal.querySelector('.jtabs')){F.copied=u.href;F.said=s;offer()}}catch{}},
+peek=async()=>{const me=F;if(APPLE)return;try{if((await navigator.permissions.query({name:'clipboard-read'})).state!=='granted')return;const s=await copied(),u=pick(s);if(u&&F===me&&pal.querySelector('.jtabs')){F.copied=u.href;F.said=s;offer()}}catch{}},
 // The page's own picture, made small and kept like any other photo.
 grabPic=async x=>{const url=x.url;x.ogi=true;let got=null;try{const a=await fetch('api/og',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,want:'image'}),signal:AbortSignal.timeout?.(10000)});
   if(a.status===200&&/^image\//.test(a.headers.get('content-type')||'')){const u=URL.createObjectURL(await a.blob());try{const m=new Image();await new Promise((ok,no)=>{m.onload=ok;m.onerror=no;m.src=u});if(m.naturalWidth>=120&&m.naturalHeight>=80){const[s,r]=shrink(m,m.naturalWidth,m.naturalHeight,false);got={src:s,r,og:1}}}finally{URL.revokeObjectURL(u)}}}catch{}
@@ -237,9 +237,8 @@ grab=async x=>{const url=x.url;x.og=true;let t='',note='';try{const a=await fetc
  if(x.url!==url)return;x.og=false;t||=x.words||'';const free=t&&!x.title.trim();if(free)x.title=x.ogt=t.slice(0,120);const more=note&&!x.memo.trim();if(more)x.memo=x.ogm=note;if(x.saved){const c=find(x.saved);if(c){if(x.real)c.real=x.real;if(free&&!c.title)c.title=x.title;if(more&&!c.memo)c.memo=note;save();list()}return}
  const i=cur===x&&pal.querySelector('.jfix [data-jf=title]');if(i){i.placeholder='제목';if(free)i.value=x.title;const m=pal.querySelector('.jfix [data-jf=memo]');if(more&&m){m.value=x.memo;grow()}marks()}};
 const take=t=>{F={tab:pick(t)?'link':'note',shots:[],link:blank(),note:blank()};adder();if(!setUrl(t)){cur.memo=t.slice(0,1000);paint()}},
-// An iPhone tells nothing of what was copied, but asked within a tap it offers its own small `Paste`. It is asked once each time someone comes back to the app.
+// An iPhone tells nothing of what was copied before its own small `Paste` is pressed, so nothing is asked there until someone presses our button.
 APPLE=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,
-ask1=()=>{if(!APPLE||!CLIP||!away)return;away=false;copied().then(s=>{if(F&&pal.open&&F.tab==='link'&&!F.link.url&&pick(s))setUrl(s)}).catch(()=>{})},
 // Elsewhere, once the page may look, a link just copied is offered in the bundle, on opening it or coming back to it. Each link only once.
 CLIPPED='isle.clip.v1',phone=root.closest('#phone'),here=()=>$('#nav [aria-current=page]')?.dataset.t,
 nudge=async()=>{
@@ -249,7 +248,6 @@ nudge=async()=>{
   let off=false;const go=()=>{if(off)return;off=true;clearTimeout(t);document.removeEventListener('click',by,true);if(still||!e.animate)return e.remove();e.animate([{transform:'none',opacity:1},{transform:'translateY(24px)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=()=>e.remove()},by=x=>{if(!e.contains(x.target))go()},t=setTimeout(go,9000);
   setTimeout(()=>off||document.addEventListener('click',by,true));if(!still)e.animate?.([{transform:'translateY(90px)',opacity:0},{transform:'none',opacity:1}],{duration:460,easing:'cubic-bezier(.2,1.15,.35,1)'});
   e.addEventListener('click',x=>{const b=x.target.closest('button');if(!b)return;go();if(!b.classList.contains('y'))return;setTimeout(()=>take(s),60)})}catch{}};
-let away=true;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true});
 // Someone may go and copy, and come back.
 addEventListener('focus',()=>{if(F&&pal.open){if(F.tab==='link'&&!F.link.url)peek()}else setTimeout(nudge,350)});setTimeout(()=>document.hasFocus()&&nudge(),1800);
 document.addEventListener('change',e=>{if(e.target.dataset?.jf==='url'&&cur&&e.target.value.trim())setTimeout(()=>{if(cur&&!cur.url&&cur.typed)setUrl(cur.typed)})});
@@ -275,7 +273,7 @@ Object.assign(acts,{
   if(x.typed&&!x.url)x.url=link(x.typed)?.href||'';const o={...c,title:x.title.trim(),memo:x.memo.trim(),cat:x.cat};if(set.length)o.set=set;else delete o.set;if(c.url||c.web){if(!x.url){delete o.url;delete o.web;delete o.reel;delete o.real;o.kind=set.length?'photo':'memo'}else if(x.url!==c.web&&x.url!==c.url){o.url=x.url;delete o.web;delete o.reel;delete o.real;if(x.real)o.real=x.real}}
   if(isNote(o)&&o.kind!=='link')o.cat=NOTE;
   J.items[J.items.indexOf(c)]=o;save();tidy();cur=null;pal.away();list();toast('수정했어요')},
- jadd(){F={tab:'link',shots:[],link:blank(),note:blank()};adder();APPLE?ask1():peek()},jtab(b){if(F.tab===b.dataset.v)return;F.tab=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sb').scrollTop=0;paint();
+ jadd(){F={tab:'link',shots:[],link:blank(),note:blank()};adder();peek()},jtab(b){if(F.tab===b.dataset.v)return;F.tab=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sb').scrollTop=0;paint();
   // The album opens with the tab itself, the first time and while there is no photo yet. Whoever closes it has the button.
   if(F.tab==='photo'&&!F.shots.length&&!F.asked){F.asked=true;album()}},
  jpick:album,jdrop(b){if(cur){cur.set.splice(+b.dataset.id,1);return again()}F.shots=F.shots.filter(x=>x.id!==b.dataset.id);paint()},
