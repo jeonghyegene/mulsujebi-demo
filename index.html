@@ -625,7 +625,7 @@ wait9=k=>{const [a,b]=k<today()?['사진 찍는 것도 깜빡했네요','그만�
 const mark=k=>{if(OB.solo||k<S.since)return'';const n=nth(k),y=k.slice(0,4)-S.since.slice(0,4),a=plans().find(p=>p.k==='ann'&&(p.y===false?p.d===k:p.d.slice(5)===k.slice(5)&&k>=p.d));return a?a.t:y>0&&k.slice(5)===S.since.slice(5)?y+'주년':n%100===0?n+'일':''},
 plans=()=>S.plans??=[{id:'p1',d:plus(today(),4),t:'서로의 단골집 소개하기',h:'18:30',k:'plan'}],rank=p=>p.k==='plan'&&p.e>p.d?'0':'1'+(p.h||'99'),
  // A trip first, then by the hour, then those without one. Of equals the one added last stands first, said outright so that every browser agrees.
- first5=(a,b)=>rank(a)<rank(b)?-1:rank(a)>rank(b)?1:plans().indexOf(b)-plans().indexOf(a),last=p=>p.k==='plan'&&p.e>p.d?p.e:p.d,trip=k=>plans().filter(p=>p.k==='plan'&&p.e>p.d&&p.d<=k&&k<=p.e).sort((a,b)=>a.d<b.d?-1:1)[0],dates=k=>plans().filter(p=>p.k==='plan'&&p.d<=k&&k<=last(p)).sort(first5);
+ first5=(a,b)=>rank(a)<rank(b)?-1:rank(a)>rank(b)?1:plans().indexOf(b)-plans().indexOf(a),last=p=>p.k==='plan'&&p.e>p.d?p.e:p.d,trip=k=>plans().filter(p=>p.k==='plan'&&p.e>p.d&&p.d<=k&&k<=p.e).sort((a,b)=>a.d<b.d?-1:1)[0],dates=k=>(OB.eg9?.on?[...plans(),OB.eg9.plan]:plans()).filter(p=>p.k==='plan'&&p.d<=k&&k<=last(p)).sort(first5);
 // Circles use small copies of the photos: a full-size one has to be decoded each time it is drawn, which shows as a flicker.
 const thumbs={},whole0=[],
 mini=(src,n=0)=>{if(!n&&thumbs[src]!==undefined||src.startsWith('idb:'))return;thumbs[src]='';const i=new Image(),again=()=>{if(n<4)setTimeout(()=>mini(src,n+1),500*2**n)};whole0.push(i);
@@ -982,7 +982,8 @@ document.addEventListener('pointermove',()=>{if(page?.go&&F?.hold)free()});
 document.addEventListener('pointerup',()=>{if(!F?.hold)return;if(F.e.classList.contains('hd9'))eat=performance.now();free()});document.addEventListener('pointercancel',free);
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.fl9'))e.preventDefault()})}
 new ResizeObserver(()=>{if(!page)fitAll()}).observe($('#app'));
-function idea9(k){const c=jus?.idea(k,new Set(plans().map(p=>p.j)));return c?'<button class="jb9" data-do="idea" data-id="'+c.id+'"><span>'+c.pic+'</span><span><small>이날 어때요?</small><b>'+esc(c.t)+'</b></span>'+icon('ChevronRight',20)+'</button>':''}
+// While the app is being shown for the first time, `OB.eg9` stands in for what is kept: never saved, and gone when that is over.
+function idea9(k){const c=OB.eg9?.k===k?OB.eg9.c:jus?.idea(k,new Set(plans().map(p=>p.j)));return c?'<button class="jb9" data-do="idea" data-id="'+c.id+'"><span>'+c.pic+'</span><span><small>이날 어때요?</small><b>'+esc(c.t)+'</b></span>'+icon('ChevronRight',20)+'</button>':''}
 // The hint waits in the camera, not below their photo.
 function dayCards(k){
  const l=of(k),now=k===today(),mine=l.some(p=>p.by==='me'),b=banners(k,mode==='1'&&l.length>0);
@@ -1746,7 +1747,7 @@ let eat=-999;document.addEventListener('click',e=>{if(performance.now()-eat<60){
 tint();home();draw();
 jus=Jus({$,icon,esc,toast,tell9,sheet,acts,uid,today,plus,date,md,still,shrink,jo,db:base5,name:()=>NAME,phone:()=>S.flip?1:0,
  // The plan made of something kept: the next one, or else the latest.
- plan(id){const l=plans().filter(p=>p.k==='plan'&&p.j===id).sort((a,b)=>a.d<b.d?-1:1),p=l.find(p=>last(p)>=today())||l.at(-1);return p&&{d:p.d,h:p.h||'',past:last(p)<today(),dd:dday(p.d),t:mdw(p.d)}},
+ plan(id){const l=plans().filter(p=>p.k==='plan'&&p.j===id).sort((a,b)=>a.d<b.d?-1:1),p=l.find(p=>last(p)>=today())||l.at(-1);if(!p)return p;let rec='';for(let k=p.d;k<=last(p)&&!rec;k=plus(k,1))if(of(k).length)rec=k;return{d:p.d,h:p.h||'',past:last(p)<today(),dd:dday(p.d),t:(last(p)<today()?md(p.d):+p.d.slice(5,7)+'월 '+ +p.d.slice(8)+'일')+' ('+'일월화수목금토'[date(p.d).getDay()]+')',rec:rec&&{d:rec,t:md(rec)}}},
  // Made from the bundle itself, a plan leaves the diary where it was and leads back to the bundle.
  free:()=>!OB.before(),date9(c){const s=sel;if(!s||s<today())sel=today();planner(null,'plan',false,c);sel=s;form.far=true}});
 if(plans().some(p=>p.j))draw();show('log');$('#app').inert=true;load5();
@@ -1792,7 +1793,7 @@ const fresh0=(photos=[],o={})=>{clearTimeout(replyT);clearTimeout(sentT);fly8?.(
  S={since:today(),quiet:'',photos,plans:[],old:1,e1:1,e3:1,look:{me:{hat:-1,rock:1},you:{hat:-1,rock:1}},col:{me:'#2fc79b',you:'#ffc94d'},shape:'v',fell:2,at3:Date.now(),read:today(),set3:0,...o};NAME=o.name||'상대';
  Play.renew();faceUp();tint();navIcon();pearl9(false);mode='1';sel=anchor=today();acc=null;save();show('log');draw();$('#app').scrollTop=0;phone.classList.add('in');$('#home').inert=true;$('#app').inert=false};
 Onb({WAYS9,logIcon,$,pearl9,duo1,icon,esc,toast,tell9,sheet,acts,uid,today,plus,date,key,md,ymd,nth,img,still,phone,COLORS,SHAPES,LOGO,blend,tone,of,save,draw,show,shoot,shut,tint,faceUp,enter,theirs,name3,set9,isle9,stay9,thud3,open3,done3,isle,step8,begin8,fresh0,jo:(a,b)=>jo(a,b),jus,mut9,
- get S(){return S},get zm(){return zm},get tab(){return tab},get mode(){return mode},set mode(v){mode=v},get soras(){return soras},get ed3(){return ed3},set deco(v){deco=v},set NAME(v){NAME=S.name=v},get NAME(){return NAME},today0(){mode='1';sel=anchor=today()},set sel(k){sel=k}});
+ get S(){return S},get zm(){return zm},get tab(){return tab},get mode(){return mode},set mode(v){mode=v},get soras(){return soras},get ed3(){return ed3},set deco(v){deco=v},set NAME(v){NAME=S.name=v},get NAME(){return NAME},today0(){mode='1';sel=anchor=today()},look0(k){mode='1';sel=anchor=k},plan5,set sel(k){sel=k}});
 }
 // Letters the next screens need come in once the first one has settled.
 addEventListener('load',()=>setTimeout(()=>document.fonts?.load('16px Pretendard','갱갓겪값').catch(()=>{}),2500));

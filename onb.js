@@ -35,7 +35,7 @@ const reply1=()=>{const l=a.S.photos.filter(p=>p.by==='you').map(p=>p.d).sort().
 const pick0=b=>{const T=today(),first=T.slice(0,8)+'01',n=new Date(+T.slice(0,4),+T.slice(5,7),0).getDate(),M=[2,5,6,9,13,14,18,21,22,25,28],Y=b?[3,5,9,12,14,19,22,26,28]:[];return'<div class="cal" aria-hidden="true"><b>'+ +T.slice(5,7)+'월'+ex('예시')+'</b><div>'+'<span></span>'.repeat(date(first).getDay())+Array.from({length:n},(_,i)=>{const d=i+1,m=M.includes(d),y=Y.includes(d);return'<i class="'+(m&&y?'both':m?'me':y?'you':'')+'">'+(m||y?'':d)+'</i>'}).join('')+'</div></div>'+
   '<div class="cs0" role="radiogroup" aria-label="나의 색">'+COLORS.map(([c,t])=>{const no=b&&c===HERCOL;return'<button role="radio" data-do="ob_col" data-c="'+c+'" style="--c:'+c+'" aria-label="'+t+(no?', '+HER+'가 고른 색':'')+'" aria-checked="'+(c===col&&!no)+'"'+(no?' aria-disabled="true"':'')+'>'+(no?'<em>상대</em>':c===col?icon('Check',22):'')+'</button>'}).join('')+'</div>'};
 // What the bundle is for, shown in its own list. Links come from wherever they were found: in each place the share button is pressed, turns into our mark, and the thing goes to its row.
-// Then a photo that the AI fills in, and what becomes of it all: on a day without a plan one is offered, and is the plan. Nothing of it is kept.
+// Then a photo that the AI fills in, and what becomes of it all, tried by hand in the diary. Nothing of it is kept.
 const im1=n=>'<img src="img/'+n+'.webp" alt="">',map1=(land,road,water,pin)=>'<svg viewBox="0 0 204 176" preserveAspectRatio="xMidYMid slice"><path fill="'+land+'" d="M0 0h204v176H0z"/><path fill="'+water+'" d="M0 128q58-26 104-4t100-14v66H0z"/><g fill="none" stroke="'+road+'" stroke-linecap="round"><path stroke-width="13" d="M-6 62Q70 78 112 40T212 22"/><path stroke-width="9" d="M58-6Q50 60 78 118M150-6q-14 60 14 112M-6 100q50 6 84-6"/></g><path fill="'+pin+'" d="M102 92C88 74 80 65 80 54a22 22 0 0 1 44 0c0 11-8 20-22 38Z"/><circle cx="102" cy="54" r="8.500" fill="#fff"/></svg>',
 // n: the place, i: its share button, v: what it looks like there
 EX=[
@@ -77,16 +77,15 @@ ex1=()=>{
    go(f,[{transform:'none',clipPath:'inset(0px round 28px)'},{transform:'translate('+(Q.left+Q.width/2-A.left-A.width/2)+'px,'+(Q.top+Q.height/2-A.top-A.height/2)+'px) scale('+k+')',clipPath:'inset('+cut+'px 0px round '+18/k+'px)'}],{duration:560});go(f,[{opacity:1},{opacity:0}],{delay:520,duration:140,easing:'linear',fill:'forwards'}).onfinish=()=>f.remove();go(q,[{opacity:0},{opacity:1}],{delay:490,duration:90});go(bars,[{opacity:0},{opacity:1}],{delay:250,duration:250});
    setTimeout(()=>{if(!live(1))return;const w=[b,p].map(x=>x.textContent),n=w[0].length,all=n+w[1].length;b.textContent=p.textContent='';b.style.opacity=p.style.opacity=1;let i=0;[...bars.children].forEach((x,k)=>go(x,[{opacity:1},{opacity:0}],{delay:[0,n*48,n*48+160][k],duration:130}));setTimeout(()=>{m.style.opacity=1},n*48+90);
     const z=setInterval(()=>{if(!e.isConnected)return clearInterval(z);i++;if(i<=n)b.textContent=w[0].slice(0,i);else if(i>n+4)p.textContent=w[1].slice(0,i-n-4);if(i>=all+4)clearInterval(z)},48)},1750)},2350)};
- const offer=()=>{const d=date(today()),n=(6-d.getDay()+7)%7||7,c=EX[0].c,h=box.offsetHeight;d.setDate(d.getDate()+n);
-  box.innerHTML='<div class="jexd"><h3>'+(d.getMonth()+1)+'월 '+d.getDate()+'일 토요일</h3><div><div class="jb9"><span><img src="'+c.set[0].s+'" alt=""></span><span><small>이날 어때요?</small><b>'+c.title+'</b></span>'+icon('ChevronRight',20)+'</div><div class="ban">'+icon('CalendarDays',20)+'<span>'+c.title+'</span><small>D-'+n+'</small></div></div></div>';box.style.height='auto';
-  const[x,y]=box.querySelector('.jexd>div').children;if(calm)return y.remove();
-  go(box,[{height:h+'px'},{height:box.offsetHeight+'px'}],{duration:420,fill:'none'});go(box.firstChild,[{opacity:0},{opacity:1}],{duration:320,delay:120});
-  go(x,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:460,delay:450});
-  // It is pressed, and is the plan of that day
-  go(x,[{scale:1},{scale:.955},{scale:1}],{duration:340,delay:2100,fill:'none'});go(x,[{opacity:1},{opacity:0}],{duration:240,delay:2400,fill:'forwards'});go(y,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:2540})};
+ // The diary itself, on the next free day of a weekend: one of the places just kept is offered there, is pressed by hand, and becomes the plan of that day.
+ const offer=()=>{const T=today(),w=date(T).getDay();let k='',n=0;for(n=1;n<29;n++){const q=date(T);q.setDate(q.getDate()+n);if(q.getDay()%6)continue;k=key(q);if(!a.S.plans?.some(p=>p.k==='plan'&&p.d<=k&&k<=(p.e||p.d)))break}
+  const c=EX[0].c;OB.eg9={k,on:false,c:{id:'eg0',t:c.title,pic:'<img src="'+c.set[0].s+'" alt="" decoding="sync">'},plan:{id:'eg0',d:k,t:c.title,h:'',k:'plan',j:'eg0'}};
+  a.look0(k);a.show('log');a.draw();$('#app').scrollTop=0;const q='#cards>.here .jb9';
+  setTimeout(()=>{if(r!==run||!OB.eg9)return;const e=$(q);if(!e)return next();if(!calm)e.animate([{scale:1},{scale:1.025},{scale:1}],{duration:1500,iterations:Infinity,easing:'ease-in-out'});
+   guide({q,n:3,h:(n<7&&w?'이번':'다음')+' 주말, 어디 갈까요?',p:'섬 일지에서 약속이 없는 날을 누르면<br>둘이 담아둔 곳을 꺼내드려요.',skip:'건너뛰기',hit(){unlit();const e=$(q);if(!calm)e?.animate([{scale:1},{scale:.955},{scale:1}],{duration:220});
+    setTimeout(()=>{if(r!==run||!OB.eg9)return;OB.eg9.on=true;a.plan5();setTimeout(()=>{if(r===run)next()},2600)},calm?0:200)}})},calm?0:520)};
  say('어디서든 공유 한 번이면 끝','릴스, 유튜브, 지도까지<br>보던 자리에서 바로 담겨요.',()=>{
-  say('사진은 AI로 채워요','캡처만 올리면<br>제목과 메모를 대신 적어줘요.',()=>{
-   say('약속 없는 날, 꺼내드려요','담아둔 곳을 먼저 제안해요.<br>누르면 바로 약속으로 이어져요.',next);offer()});photo()});
+  say('사진은 AI로 채워요','캡처만 올리면<br>제목과 메모를 대신 적어줘요.',offer);photo()});
  if(calm)all();else setTimeout(()=>found(0),350)
 };
 const STEP={
@@ -112,12 +111,12 @@ let clash=false,dated=false,lit=null,tipping=0;
 // The steps that anyone may walk away from. Another tab is simply opened: the bundle has a hint of its own there, and the rest is over.
 // Only the pinch has to be learned. Whoever went past it meets it on coming back to the diary.
 let learned=false,back1=false;
-const FREE=['cut','keep','ask'],done0=()=>{run++;tidy();unlit();OB.sent=OB.uncam=null;phone.classList.remove('obn');at='main';put9()};
+const FREE=['cut','keep','ask'],done0=()=>{eg0();run++;tidy();unlit();OB.sent=OB.uncam=null;phone.classList.remove('obn');at='main';put9()};
 OB.lit=()=>!!lit;
 // The first time our two are looked at large, the way to pass them on is pointed out. A tap anywhere else puts the hint away and does what it would have done.
 OB.share=()=>guide({host:$('#day'),q:'#days>:not([inert]) .cutb',n:0,of:0,h:'이 두 컷, 공유해볼까요?',p:'한 장으로 예쁘게 묶어서<br>저장하거나 보낼 수 있어요.',skip:'알겠어요',off(){},hit(b){unlit();acts.cut(b)}});
 $('#day').addEventListener('close',()=>{if(lit?.host===$('#day'))unlit()});
-OB.roam=to=>{if(to==='log'&&!learned&&!live&&(at==='main'||FREE.includes(at))){done0();at='pinch';back1=true;put9();const r=run;return void setTimeout(()=>r===run&&a.tab==='log'&&STEP.pinch(),still?0:900)}if(!FREE.includes(at)||at==='keep'&&to==='jus')return;done0();if(to!=='jus')return;at='keep';put9();const r=run;setTimeout(()=>r===run&&a.tab==='jus'&&STEP.keep(),still?0:520)};
+OB.roam=to=>{if(to==='log'&&!learned&&!live&&(at==='main'||FREE.includes(at))){done0();at='pinch';back1=true;put9();const r=run;return void setTimeout(()=>r===run&&a.tab==='log'&&STEP.pinch(),still?0:900)}const eg=OB.eg9;if(!FREE.includes(at)||at==='keep'&&to==='jus'&&!eg)return;done0();if(to!=='jus'||eg)return;at='keep';put9();const r=run;setTimeout(()=>r===run&&a.tab==='jus'&&STEP.keep(),still?0:520)};
 // Out of the opening of the island, which waits until it is asked for again.
 OB.leave=()=>live&&!opened?(go('main'),true):false;
 // Stepping into the app is a moment of its own: my colour fills the screen, says hello, and slips into today on the calendar. Only after a breath does the first hint come.
@@ -150,7 +149,8 @@ for(const k of['pointerdown','touchstart','wheel'])document.addEventListener(k,e
 const REST='#app,#isle,#nav,#add',held=e=>{const t=e.target;if(lit||at==='main'||at==='stone'||!t.closest?.(REST)||at==='fog'&&t.closest('.gear1 [data-do=set]'))return false;
  if(at==='pinch')return!t.closest('#app');if(FREE.includes(at))return!t.closest('#nav');if(at==='tips')return tipping>0;return true};
 for(const k of['click','pointerdown','touchstart','wheel','keydown'])document.addEventListener(k,e=>{if(k==='keydown'&&!/^(Enter| |Arrow.*)$/.test(e.key)||!held(e))return;e.stopPropagation();if(k!=='pointerdown'&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
-const go=s=>{at=s;run++;phone.classList.remove('gear1');tipping=0;unlit();if(s==='join'||s==='code')try{localStorage.removeItem(JOIN)}catch{}else put9();STEP[s]()},next=()=>go(FLOW[K][ix(at)+1]||'main');
+const eg0=()=>{if(!OB.eg9)return;OB.eg9=null;a.today0();a.draw()},
+go=s=>{eg0();at=s;run++;phone.classList.remove('gear1');tipping=0;unlit();if(s==='join'||s==='code')try{localStorage.removeItem(JOIN)}catch{}else put9();STEP[s]()},next=()=>go(FLOW[K][ix(at)+1]||'main');
 
 // ---------- From the start: an empty diary, or, with a code, the one the partner already keeps
 // What the partner has left depends on the code, so that each case can be seen. 1: no photos, 2: nothing in the bundle, 4: nothing from today.
@@ -241,13 +241,16 @@ function code1(){
 const cells=()=>{const v=onb.querySelector('.cd input').value;onb.querySelectorAll('.cd i').forEach((x,i)=>{x.textContent=v[i]||'';x.classList.toggle('on',i===v.length)})};
 // An invitation can also be typed in. One that is used or too old says so and what to do.
 function code0(on=false){code0.on=on;if(on)col=a.S.col.me;page({k:'code',cls:on?'np':'',back:on?'ob_uncode2':'ob_uncode',h:'초대 코드를 넣어주세요',p:on?'연결되면 서로 지금까지 남긴 사진과<br>주섬주섬이 한곳에 합쳐져요.':'상대가 보낸 6자리 코드예요.',body:'<label class="cd"><input id="obinv" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" aria-label="초대 코드 6자리"><span aria-hidden="true">'+'<i></i>'.repeat(6)+'</span></label><p class="er0" role="alert"></p><div class="try0"><p>데모라 아무 글자 6자리나 돼요. 아래 코드는 이렇게 달라요.</p><dl>'+[...(on?[['444444','내가 보낸 초대가 만료됐을 때']]:[]),['111111','상대가 아직 아무것도 안 남겼을 때'],['222222','상대가 주섬주섬도 담아뒀을 때'],['333333','상대가 오늘 사진은 아직일 때'],['000000','만료된 코드']].map(([c,x])=>'<dt>'+c+'</dt><dd>'+x+'</dd>').join('')+'</dl></div>'});$('#obinv').focus({preventScroll:true})}
+// Whose code it is, is said before anything is shared: a wrong one must not open two diaries to each other. Turned down or closed, the boxes are empty again.
+let tie9=null;const tie0=(code,f)=>{tie9=()=>{lack=CODES[code]??2;f()};sheet('<h2 id="palt">'+HER+'님과 연결할까요?</h2><p style="margin-top:6px">연결하면 지금까지 서로 남긴 사진과<br>주섬주섬, 약속을 함께 볼 수 있어요.</p><button class="ok pri" data-do="ob_tie">연결하기</button><button class="del gray" data-do="shutpal">취소</button>')};
+pal.addEventListener('close',()=>{if(!tie9||pal.open)return;tie9=null;const e=$('#obinv');if(!e)return;e.value='';onb.querySelector('.cd').classList.remove('fin0');cells();e.focus({preventScroll:true})});
 // What an invitation link does: the code is already there.
 const filled=v=>{const e=$('#obinv');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.blur()};
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='obmail'){mail=t.value.trim();onb.querySelector('[data-do=ob_send]').disabled=!okmail(mail)}
  if(t.id==='obname'){name=t.value.trim();t.nextElementSibling.textContent=t.value.length+'/8';onb.querySelector('[data-do=ob_me]').disabled=!t.value.trim()}
- if(t.id==='obinv'){t.value=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);cells();const er=onb.querySelector('.er0');er.textContent='';if(t.value==='000000'){er.textContent='이미 쓴 초대이거나 기간이 지났어요. 새 초대를 부탁해 주세요.';return}if(t.value.length===6){const r=run;t.blur();onb.querySelector('.cd').classList.add('fin0');setTimeout(()=>{if(r!==run)return;lack=CODES[t.value]??2;if(code0.on&&t.value==='444444'){shut2();invited=expired=true;clearTimeout(due);at='main';put9();return a.show('isle')}
-  if(code0.on)return col===HERCOL?same1():(shut2(),link1(true));a.S.photos=past();a.save();a.draw();jus.reset(lack&2?[]:HERS());mail1();toast(HER+'의 초대를 찾았어요')},620)}}
+ if(t.id==='obinv'){t.value=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);cells();const er=onb.querySelector('.er0');er.textContent='';if(t.value==='000000'){er.textContent='이미 쓴 초대이거나 기간이 지났어요. 새 초대를 부탁해 주세요.';return}if(t.value.length===6){const r=run;t.blur();onb.querySelector('.cd').classList.add('fin0');setTimeout(()=>{if(r!==run)return;if(code0.on&&t.value==='444444'){shut2();invited=expired=true;clearTimeout(due);at='main';put9();return a.show('isle')}
+  tie0(t.value,()=>{if(code0.on)return col===HERCOL?same1():(shut2(),link1(true));a.S.photos=past();a.save();a.draw();jus.reset(lack&2?[]:HERS());mail1();toast(HER+'의 초대를 찾았어요')})},620)}}
  if(t.id==='obcode'){t.value=t.value.replace(/\D/g,'').slice(0,6);cells();if(t.value.length===6){const r=run;t.blur();clearInterval(clock);onb.querySelector('.cd').classList.add('fin0');setTimeout(()=>{if(r===run)out?login9():next()},520)}}});
 document.addEventListener('focusin',e=>{if(/^ob(code|inv)$/.test(e.target.id))cells()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&/^(obmail|obname)$/.test(e.target.id)){e.preventDefault();if(e.target.id==='obmail'&&okmail(mail))acts.ob_send();else e.target.blur()}});
@@ -340,11 +343,11 @@ function open1(){
 }
 const ready1=()=>{at='fog';phone.classList.add('gear1');cap(K==='A'?'둘의 섬을 만들어볼까요?':HER+'가 먼저 만든 섬이에요',K==='A'?'이름을 짓고 깃발을 고르면 섬이 열려요.':'이름과 깃발을 보고 내 돌멩이를 만나러 가요.',low('ob_main','나중에')+big('ob_plan',K==='A'?'섬 만들기':'우리 섬 보기'))};
 // How the days together are called is left open until something is picked; whoever picks nothing gets the plain words.
-const wayed=()=>!!a.S.wyp&&(a.S.wy9!=='own'||!!(a.S.own9||'').trim());
+const way0=()=>a.S.wy9==='own'?a.S.own9.trim():a.S.wy9||'표류',wayed=()=>!!a.S.wyp&&(a.S.wy9!=='own'||!!(a.S.own9||'').trim());
 function plan1(){
  const S=a.S;if(a.tab!=='isle'||!live)isle0({folk:[true,true],flag:true,t:0});phone.classList.remove('went');obc.hidden=true;if(!dated){dated=true;if(S.since>=plus(today(),-9))S.since=plus(today(),-484)}
  const row=(t,b)=>'<div class="rw"><span>'+t+'</span><b class="pl9">'+b+'</b></div>',flag=s=>"<i style='background-image:"+blend(SHAPES.find(x=>x[0]===s)[2])+"'></i>";
- if(K==='B')return sheet('<h2 id="palt">우리 섬</h2><p style="margin:4px 0 14px">'+HER+'가 정해둔 거예요.</p><div class="gr is0">'+row('섬 이름',esc(a.isle9()))+row('함께한 날',nth(today())+'일째')+row('깃발',flag(S.shape))+'</div><p class="hint">섬 이름과 깃발, 기념일은 언제든 바꿀 수 있어요.</p><button class="ok pri" data-do="ob_stone">내 돌멩이 만나러 가기</button>');
+ if(K==='B')return sheet('<h2 id="palt">우리 섬</h2><p style="margin:4px 0 14px">'+HER+'가 정해둔 거예요.</p><div class="gr is0">'+row('섬 이름',esc(a.isle9()))+row('함께한 날',nth(today())+'일째')+row('우리 깃발',flag(S.shape))+'</div><p class="hint">섬 이름과 깃발, 기념일은 언제든 바꿀 수 있어요.</p><button class="ok pri" data-do="ob_stone">내 돌멩이 만나러 가기</button>');
  form1(false);
 }
 // The same sheet makes the island and changes it later. Closed without saving, a change is taken back.
@@ -357,13 +360,13 @@ function form1(ed){
  // Laid out as a promise is: the name large on a line of its own, the rest a row each. What is seldom changed opens only when its row is pressed.
  const more=(r,l,v)=>'<button class="rw" data-do="ob_row" data-r="'+r+'" aria-expanded="false"><span>'+l+'</span><b class="pl9'+(v==='고르기'?' q':'')+'">'+v+'</b></button>',fold=(r,b)=>'<div class="fo0" data-r="'+r+'" inert><div>'+b+'</div></div>';
  sheet('<h2 id="palt">'+(ed?'우리 섬 수정하기':'우리 섬 정하기')+'</h2><div class="pf is2"><div class="nmw"><input class="ttl9" id="nm9" enterkeyhint="done" autocomplete="off" aria-label="섬 이름" placeholder="섬 이름을 지어주세요" value="'+esc(S.nm9||'')+'"><small hidden></small><button data-do="any9">추천</button></div><div class="gr"><label class="rw"><span>처음 만난 날</span><b class="pl9" id="snt">'+ymd(S.since)+'</b><input type="date" id="since" aria-label="처음 만난 날 고르기" max="'+today()+'" value="'+S.since+'"></label>'
-  +more('way','함께한 날<em>선택</em>',wayed()?esc(a.stay9()):'고르기')+fold('way','<div class="ways9"><div>'+a.WAYS9.map(w=>'<button data-do="way9" data-v="'+w+'" aria-pressed="'+(wayed()&&S.wy9===w)+'">'+w+'</button>').join('')+'<label class="own9'+(S.wy9==='own'?' on':'')+'"><span><i>'+(esc(S.own9||'')||'직접 쓰기')+'</i><input id="own9" enterkeyhint="done" autocomplete="off" aria-label="함께한 날을 부르는 말 직접 쓰기" placeholder="직접 쓰기" value="'+esc(S.own9||'')+'"></span></label></div></div>')
-  +'<div class="rw fl2"><span>깃발</span></div><div class="fo0 on"><div><div class="ss" role="radiogroup" aria-label="깃발 모양">'+SHAPES.map(([k,t])=>'<button role="radio" data-do="ob_flag" data-k="'+k+'" aria-checked="'+(S.shape===k)+'" aria-label="'+t+'">'+flag(k)+'</button>').join('')+'</div></div></div>'
+  +more('way','함께한 날을 부르는 말',wayed()?esc(way0()):'고르기')+fold('way','<div class="ways9"><div>'+a.WAYS9.map(w=>'<button data-do="way9" data-v="'+w+'" aria-pressed="'+(wayed()&&S.wy9===w)+'">'+w+'</button>').join('')+'<label class="own9'+(S.wy9==='own'?' on':'')+'"><span><i>'+(esc(S.own9||'')||'직접 쓰기')+'</i><input id="own9" enterkeyhint="done" autocomplete="off" aria-label="함께한 날을 부르는 말 직접 쓰기" placeholder="직접 쓰기" value="'+esc(S.own9||'')+'"></span></label></div></div>')
+  +'<div class="rw fl2"><span>우리 깃발</span></div><div class="fo0 on"><div><div class="ss" role="radiogroup" aria-label="깃발 모양">'+SHAPES.map(([k,t])=>'<button role="radio" data-do="ob_flag" data-k="'+k+'" aria-checked="'+(S.shape===k)+'" aria-label="'+t+'">'+flag(k)+'</button>').join('')+'</div></div></div>'
   +'</div></div>'+(ed?'<button class="ok pri" data-do="ob_edit">저장</button>':'<p class="hint">나중에 언제든 바꿀 수 있어요.</p><button class="ok pri" data-do="ob_stone">이 섬으로 할게요</button>'));
 }
 document.addEventListener('change',e=>{if(e.target.id!=='since'||!pal.querySelector('.is2'))return;a.S.since=e.target.value;said2()});
 // The rows show what was picked in what they open.
-const said2=()=>{const w=pal.querySelector('.is2 [data-r=way] .pl9');if(!w)return;const on=wayed();w.textContent=on?a.stay9():'고르기';w.classList.toggle('q',!on);if(!on)pal.querySelectorAll('.is2 .ways9 button').forEach(x=>x.setAttribute('aria-pressed',false))};
+const said2=()=>{const w=pal.querySelector('.is2 [data-r=way] .pl9');if(!w)return;const on=wayed();w.textContent=on?way0():'고르기';w.classList.toggle('q',!on);if(!on)pal.querySelectorAll('.is2 .ways9 button').forEach(x=>x.setAttribute('aria-pressed',false))};
 for(const k of['click','input','focusin'])document.addEventListener(k,e=>{if(!pal.querySelector('.is2'))return;if(k==='input'?e.target.id==='own9':e.target.closest?.('.is2 .ways9 button'))a.S.wyp=1;setTimeout(said2)});
 function stone1(){
  phone.classList.add('went');pal.hard();isle0({folk:[false,true],flag:true,t:0});const r=run;a.save();a.open3();Object.assign(a.ed3,{wear:true,who:'me'});a.deco=true;OB.dress=true;a.isle();setTimeout(()=>r===run&&Walk.jump(),1300)
@@ -402,6 +405,7 @@ Object.assign(acts,{
  ob_agree(){run++;pal.hard();code1();if(still||!onb.animate)return;const s=document.createElement('i');s.style.cssText='position:absolute;inset:0;z-index:60;background:#14161a99;pointer-events:none';phone.append(s);s.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'}).onfinish=()=>s.remove();onb.querySelector('main').animate([{transform:'translateY(18px)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'})},ob_again(){code1.again()},ob_uncode(){calm=true;begin('A')},
  ob_ok(b){const n=+b.dataset.n;agree[n]=agree[n]?0:1;ticks()},ob_see(b){pal.over(()=>sheet('<h2 id="palt">'+TERMS[+b.dataset.n][0].replace(' 동의','')+'</h2><p style="margin:8px 0 6px">약관 내용은 출시 전에 정해서 여기에 넣어요.</p><button class="ok pri" data-do="shutpal">확인</button>'),()=>{const w=agree;terms1();agree=w;ticks()})},
  ob_code2(){run++;code0(true)},ob_uncode2(){run++;if(clash){clash=false;col=HERCOL;a.S.col={me:col,you:'#ff8f7a'};a.tint();a.draw()}shut2()},ob_open(){OB.opening()},ob_col2(){run++;clash=false;shut2();link1(true)},
+ ob_tie(){const f=tie9;if(!f)return;tie9=null;pal.close();setTimeout(f,still?0:260)},
  ob_code1(){begin('B')},
  // For showing the app: as if she had joined and the island were made, with everything of mine kept.
  ob_skip(){const S=a.S;clearTimeout(due);invited=linked=opened=learned=dated=true;expired=live=false;at='main';OB.solo=false;a.NAME=HER;if(S.since>=plus(today(),-9))S.since=plus(today(),-484);S.fell=2;S.at3=Date.now();a.save();put9();try{localStorage.setItem(SEEN,JSON.stringify({tab:'isle',home:false}))}catch{}setTimeout(()=>location.reload(),350)},
