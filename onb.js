@@ -283,21 +283,23 @@ function open1(){
  setTimeout(()=>{if(r!==run)return;f.classList.add('go');const t0=performance.now(),z=now=>{if(r!==run)return;const u=Math.min(1,(now-t0)/T);v.zoom=.62+.62*(1-(1-u)**3);if(u<1)requestAnimationFrame(z);else{f.remove();ready1()}};requestAnimationFrame(z)},still?0:200)
 }
 const ready1=()=>{at='fog';phone.classList.add('gear1');cap(K==='A'?'둘의 섬을 만들어볼까요?':HER+'가 먼저 만든 섬이에요',K==='A'?'이름을 짓고 깃발을 고르면 섬이 열려요.':'이름과 깃발을 보고 내 돌멩이를 만나러 가요.',low('ob_main','나중에')+big('ob_plan',K==='A'?'섬 만들기':'우리 섬 보기'))};
+// How the days together are called is left open until something is picked; whoever picks nothing gets the plain words.
+const wayed=()=>!!a.S.wyp&&(a.S.wy9!=='own'||!!(a.S.own9||'').trim());
 function plan1(){
  const S=a.S;if(a.tab!=='isle'||!live)isle0({folk:[true,true],flag:true,t:0});phone.classList.remove('went');obc.hidden=true;if(!dated){dated=true;if(S.since>=plus(today(),-9))S.since=plus(today(),-484)}
  const row=(t,b)=>'<div class="rw"><span>'+t+'</span><b class="pl9">'+b+'</b></div>',flag=s=>"<i style='background-image:"+blend(SHAPES.find(x=>x[0]===s)[2])+"'></i>";
  if(K==='B')return sheet('<h2 id="palt">우리 섬</h2><p style="margin:4px 0 14px">'+HER+'가 정해둔 거예요.</p><div class="gr is0">'+row('섬 이름',esc(a.isle9()))+row('함께한 날',nth(today())+'일째')+row('깃발',flag(S.shape))+'</div><p class="hint">섬 이름과 깃발, 기념일은 언제든 바꿀 수 있어요.</p><button class="ok pri" data-do="ob_stone">내 돌멩이 만나러 가기</button>');
  // Laid out as a promise is: the name large on a line of its own, the rest a row each. What is seldom changed opens only when its row is pressed.
- const more=(r,l,v)=>'<button class="rw" data-do="ob_row" data-r="'+r+'" aria-expanded="false"><span>'+l+'</span><b class="pl9">'+v+'</b></button>',fold=(r,b)=>'<div class="fo0" data-r="'+r+'" inert><div>'+b+'</div></div>';
+ const more=(r,l,v)=>'<button class="rw" data-do="ob_row" data-r="'+r+'" aria-expanded="false"><span>'+l+'</span><b class="pl9'+(v==='고르기'?' q':'')+'">'+v+'</b></button>',fold=(r,b)=>'<div class="fo0" data-r="'+r+'" inert><div>'+b+'</div></div>';
  sheet('<h2 id="palt">우리 섬 정하기</h2><div class="pf is2"><div class="nmw"><input class="ttl9" id="nm9" enterkeyhint="done" autocomplete="off" aria-label="섬 이름" placeholder="섬 이름을 지어주세요" value="'+esc(S.nm9||'')+'"><small hidden></small><button data-do="any9">추천</button></div><div class="gr"><label class="rw"><span>처음 만난 날</span><b class="pl9" id="snt">'+ymd(S.since)+'</b><input type="date" id="since" aria-label="처음 만난 날 고르기" max="'+today()+'" value="'+S.since+'"></label>'
-  +more('way','함께한 날',esc(a.stay9()))+fold('way','<div class="ways9"><div>'+a.WAYS9.map(w=>'<button data-do="way9" data-v="'+w+'" aria-pressed="'+(S.wy9!=='own'&&(S.wy9||'표류')===w)+'">'+w+'</button>').join('')+'<label class="own9'+(S.wy9==='own'?' on':'')+'"><span><i>'+(esc(S.own9||'')||'직접 쓰기')+'</i><input id="own9" enterkeyhint="done" autocomplete="off" aria-label="함께한 날을 부르는 말 직접 쓰기" placeholder="직접 쓰기" value="'+esc(S.own9||'')+'"></span></label></div></div>')
-  +more('flag','깃발',flag(S.shape))+fold('flag','<div class="ss" role="radiogroup" aria-label="깃발 모양">'+SHAPES.map(([k,t])=>'<button role="radio" data-do="ob_flag" data-k="'+k+'" aria-checked="'+(S.shape===k)+'" aria-label="'+t+'">'+flag(k)+'</button>').join('')+'</div>')
+  +more('way','함께한 날<em>선택</em>',wayed()?esc(a.stay9()):'고르기')+fold('way','<div class="ways9"><div>'+a.WAYS9.map(w=>'<button data-do="way9" data-v="'+w+'" aria-pressed="'+(wayed()&&S.wy9===w)+'">'+w+'</button>').join('')+'<label class="own9'+(S.wy9==='own'?' on':'')+'"><span><i>'+(esc(S.own9||'')||'직접 쓰기')+'</i><input id="own9" enterkeyhint="done" autocomplete="off" aria-label="함께한 날을 부르는 말 직접 쓰기" placeholder="직접 쓰기" value="'+esc(S.own9||'')+'"></span></label></div></div>')
+  +'<div class="rw fl2"><span>깃발</span></div><div class="fo0 on"><div><div class="ss" role="radiogroup" aria-label="깃발 모양">'+SHAPES.map(([k,t])=>'<button role="radio" data-do="ob_flag" data-k="'+k+'" aria-checked="'+(S.shape===k)+'" aria-label="'+t+'">'+flag(k)+'</button>').join('')+'</div></div></div>'
   +'</div></div><p class="hint">나중에 언제든 바꿀 수 있어요.</p><button class="ok pri" data-do="ob_stone">이 섬으로 할게요</button>');
 }
 document.addEventListener('change',e=>{if(e.target.id!=='since'||at!=='plan')return;a.S.since=e.target.value;said2()});
 // The rows show what was picked in what they open.
-const said2=()=>{const w=pal.querySelector('.is2 [data-r=way] .pl9'),f=pal.querySelector('.is2 [data-r=flag] .pl9 i');if(w)w.textContent=a.stay9();if(f)f.style.backgroundImage=blend(SHAPES.find(x=>x[0]===a.S.shape)[2])};
-for(const k of['click','input','focusin'])document.addEventListener(k,()=>at==='plan'&&setTimeout(said2));
+const said2=()=>{const w=pal.querySelector('.is2 [data-r=way] .pl9');if(!w)return;const on=wayed();w.textContent=on?a.stay9():'고르기';w.classList.toggle('q',!on);if(!on)pal.querySelectorAll('.is2 .ways9 button').forEach(x=>x.setAttribute('aria-pressed',false))};
+for(const k of['click','input','focusin'])document.addEventListener(k,e=>{if(at!=='plan')return;if(k==='input'?e.target.id==='own9':e.target.closest?.('.is2 .ways9 button'))a.S.wyp=1;setTimeout(said2)});
 function stone1(){
  phone.classList.add('went');pal.hard();isle0({folk:[false,true],flag:true,t:0});const r=run;a.save();a.open3();Object.assign(a.ed3,{wear:true,who:'me'});a.deco=true;OB.dress=true;a.isle();setTimeout(()=>r===run&&Walk.jump(),1300)
 }
@@ -343,7 +345,7 @@ Object.assign(acts,{
  ob_shoot:camera,
  ob_kakao(){sent0();pal.close();toast('데모라 카카오톡은 열리지 않아요');if(at==='ask')at='main';put9();accept()},
  async ob_copy(){sent0();let ok=true;try{await navigator.clipboard.writeText(URL0)}catch{ok=false}pal.close();toast(ok?'초대 링크를 복사했어요':'초대 링크를 만들었어요');if(at==='ask')at='main';put9();accept()},
- ob_main(){go('main')},ob_inv0:inv0,ob_plan(){go('plan')},ob_flag(b){a.S.shape=b.dataset.k;a.tint();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))},ob_row(b){const on=b.getAttribute('aria-expanded')!=='true';pal.querySelectorAll('.is2 button.rw').forEach(x=>{const o=on&&x===b,f=x.nextElementSibling;x.setAttribute('aria-expanded',o);f.classList.toggle('on',o);f.inert=!o})},ob_stone(){if($('#since')?.value)a.S.since=$('#since').value;phone.classList.add('went');pal.close();const r=run;setTimeout(()=>r===run&&go('stone'),still?0:260)},obdone(){go('land')}
+ ob_main(){go('main')},ob_inv0:inv0,ob_plan(){go('plan')},ob_flag(b){a.S.shape=b.dataset.k;a.tint();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))},ob_row(b){const on=b.getAttribute('aria-expanded')!=='true';pal.querySelectorAll('.is2 button.rw').forEach(x=>{const o=on&&x===b,f=x.nextElementSibling;x.setAttribute('aria-expanded',o);f.classList.toggle('on',o);f.inert=!o})},ob_stone(){if(!wayed()&&K==='A')a.S.wy9='함께한 지';if($('#since')?.value)a.S.since=$('#since').value;phone.classList.add('went');pal.close();const r=run;setTimeout(()=>r===run&&go('stone'),still?0:260)},obdone(){go('land')}
 });
 resume()
 };
