@@ -266,7 +266,7 @@ Object.assign(acts,{
  jsave(){if(!F)return;if(F.tab==='photo'){if(!F.shots.length)return}else{const x=F[F.tab];if(x.typed&&!x.url)x.url=link(x.typed)?.href||'';if(!ready())return tell9(F.tab==='link'?'링크를 넣어주세요':'하나만 적어도 담을 수 있어요')}if(F.going)return;F.going=true;const f=F;put().finally(()=>f.going=false)}
 });
 draw();
-return{draw,V,card:c=>card(c,null),get items(){return J.items},find,
+return{draw,V,card:c=>card(c,null),get items(){return J.items},find,gram:sign({url:'https://instagram.com'}),
  // For a day ahead with nothing on it: one of the places kept, another one each day. What a plan was already made of is left out.
  idea(k,gone){const l=J.items.filter(c=>c.title&&['맛집·카페','놀거리','여행'].includes(c.cat)&&!gone.has(c.id));if(!l.length)return null;const c=l[Math.abs(ago(k))%l.length],p=c.set?.[0],s=p?src(p):c.reel?'img/'+c.reel+'.webp':'';return{id:c.id,t:c.title,pic:s?'<img src="'+s+'" alt="" decoding="sync">':sign(c)||icon('Bundle',22)}},
  // What the other one kept before we were joined comes in beside mine; nothing of mine changes.
