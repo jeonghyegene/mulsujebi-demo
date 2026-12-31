@@ -275,7 +275,9 @@ Object.assign(acts,{
   if(x.typed&&!x.url)x.url=link(x.typed)?.href||'';const o={...c,title:x.title.trim(),memo:x.memo.trim(),cat:x.cat};if(set.length)o.set=set;else delete o.set;if(c.url||c.web){if(!x.url){delete o.url;delete o.web;delete o.reel;delete o.real;o.kind=set.length?'photo':'memo'}else if(x.url!==c.web&&x.url!==c.url){o.url=x.url;delete o.web;delete o.reel;delete o.real;if(x.real)o.real=x.real}}
   if(isNote(o)&&o.kind!=='link')o.cat=NOTE;
   J.items[J.items.indexOf(c)]=o;save();tidy();cur=null;pal.away();list();toast('수정했어요')},
- jadd(){F={tab:'link',shots:[],link:blank(),note:blank()};adder();APPLE?ask1():peek()},jtab(b){if(F.tab===b.dataset.v)return;F.tab=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sb').scrollTop=0;paint()},
+ jadd(){F={tab:'link',shots:[],link:blank(),note:blank()};adder();APPLE?ask1():peek()},jtab(b){if(F.tab===b.dataset.v)return;F.tab=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sb').scrollTop=0;paint();
+  // The album opens with the tab itself, the first time and while there is no photo yet. Whoever closes it has the button.
+  if(F.tab==='photo'&&!F.shots.length&&!F.asked){F.asked=true;album()}},
  jpick:album,jdrop(b){if(cur){cur.set.splice(+b.dataset.id,1);return again()}F.shots=F.shots.filter(x=>x.id!==b.dataset.id);paint()},
  jone(b){const x=F.shots.find(x=>x.id===b.dataset.id);if(x&&!busy(x))pal.over(()=>form(x,true),()=>{adder(true);touch()})},jdone(){pal.close()},
  jcatp(b){if(!cur)return;const v=b.dataset.v;cur.cat=cur.cat===v?'':v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===cur.cat));const t=b.parentNode.previousElementSibling.querySelector('span');t.innerHTML='카테고리'+(cur.cat?'':'<em>선택</em>')},
