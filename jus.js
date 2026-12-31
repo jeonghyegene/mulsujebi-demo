@@ -138,7 +138,7 @@ addEventListener('message',e=>{if(e.origin!=='https://www.instagram.com')return;
 // ---------- Adding and changing
 // F holds the sheet for adding, `cur` whatever is being written about: the memo, one of the photos, or a post being changed.
 let F=null,cur=null,nope='';const TABS=[['link','링크'],['photo','사진'],['note','메모']];const CLIP=!!(navigator.clipboard?.read||navigator.clipboard?.readText);
-const blank=()=>({url:'',title:'',memo:'',cat:'',set:[]}),has=x=>!!(x.title.trim()||x.memo.trim()),busy=x=>x.step==='scan'||x.step==='ai'||x.step==='type',
+const blank=()=>({url:'',title:'',memo:'',cat:'',set:[]}),has=x=>!!(x.title.trim()||x.memo.trim()),busy=x=>x.step==='ai'||x.step==='type',
 used=()=>{const m=today().slice(0,7);if(J.ai.m!==m)J.ai={m,n:0};return J.ai.n},left=()=>Math.max(0,FREE-used()),
 // A photo with a title of its own is finished: a memo left empty may be meant so. One with only a memo still gets a title, and keeps its memo.
 bare=()=>F.shots.filter(x=>!busy(x)&&!x.done&&!x.title.trim()),can=()=>bare().slice(0,F.trial?1:left()),
@@ -155,7 +155,7 @@ grow=()=>pal.querySelectorAll('.jm textarea').forEach(t=>{t.style.height='0';t.s
 ready=()=>cur&&!!(cur.photo||cur.url||cur.typed&&link(cur.typed)||!(F&&cur===F.link)&&(has(cur)||cur.set.length)),
 // Nothing but the photo itself is asked for: words can wait.
 marks=()=>{if(!cur)return;pal.querySelectorAll('.in9:has([data-jf=title],[data-jf=memo]) small').forEach(s=>{s.textContent='선택'});pal.querySelector('.sf .ok[data-do=jsave],.sf .ok[data-do=jupd]')?.classList.toggle('wait',!ready())},
-said=x=>{const b=(w,h)=>'<i style="width:'+w+'%;height:'+h+'px"></i>',z=busy(x);if(x.step==='scan')return'<span class="rd">'+icon('Sparkle',17)+'사진을 읽는 중</span>';return'<span>'+(x.title.trim()?'<span>'+esc(x.title)+'</span>':z?b(62,16):'<span class="q n">제목 입력</span>')+(can().includes(x)?'<em>AI 채우기 가능</em>':'')+'</span><span>'+(x.cat?esc(x.cat):z?b(26,12):'<span class="q">카테고리 선택</span>')+'</span><span>'+(x.memo.trim()?'<span>'+esc(x.memo.replace(/\s*\n\s*/g,' '))+'</span>':z?b(80,13):'<span class="q n">메모 입력</span>')+'</span>'},
+said=x=>{const b=(w,h)=>'<i style="width:'+w+'%;height:'+h+'px"></i>',z=busy(x);return'<span>'+(x.title.trim()?'<span>'+esc(x.title)+'</span>':z?b(62,16):'<span class="q n">제목 입력</span>')+(can().includes(x)?'<em>AI 채우기 가능</em>':'')+'</span><span>'+(x.cat?esc(x.cat):z?b(26,12):'<span class="q">카테고리 선택</span>')+'</span><span>'+(x.memo.trim()?'<span>'+esc(x.memo.replace(/\s*\n\s*/g,' '))+'</span>':z?b(80,13):'<span class="q n">메모 입력</span>')+'</span>'},
 foot=()=>{
  const f=pal.querySelector('.sf'),n=F.shots.length,k=F.tab==='photo'?can().length:0,z=F.shots.some(busy);
  if(F.tab==='photo'&&!n)f.innerHTML='<button class="ok pri" data-do="jpick">사진 추가</button>';
@@ -171,7 +171,7 @@ paint=()=>{
  foot();offer();marks();grow()
 },
 // While AI writes, only the words of its rows change.
-touch=()=>{if(!F||F.tab!=='photo'||!pal.querySelector('.jtabs'))return;pal.querySelectorAll('.jx').forEach(e=>{const x=F.shots.find(x=>x.id===e.dataset.id);if(x){e.querySelector('.ja').innerHTML=said(x);e.classList.toggle('sc',x.step==='scan');e.firstChild.disabled=busy(x)}});const l=pal.querySelector('.jz>:last-child');if(l)l.innerHTML=quota();foot()},
+touch=()=>{if(!F||F.tab!=='photo'||!pal.querySelector('.jtabs'))return;pal.querySelectorAll('.jx').forEach(e=>{const x=F.shots.find(x=>x.id===e.dataset.id);if(x){e.querySelector('.ja').innerHTML=said(x);e.firstChild.disabled=busy(x)}});const l=pal.querySelector('.jz>:last-child');if(l)l.innerHTML=quota();foot()},
 adder=calm=>{sheet('<h2 id="palt">주섬주섬에 담기</h2><p></p><button class="ok pri">담기</button>',calm);const i=TABS.findIndex(t=>t[0]===F.tab);pal.querySelector('.sb').classList.add('jfix');pal.querySelector('.sh').insertAdjacentHTML('afterend','<div class="sg9 jtabs" role="radiogroup" aria-label="무엇을 담을까요?" style="--n:3;--i:'+i+'"><i></i>'+TABS.map(([v,t],k)=>'<button role="radio" data-do="jtab" data-v="'+v+'" aria-checked="'+(k===i)+'">'+t+'</button>').join('')+'</div>');if(F.trial)pal.querySelector('.jtabs').hidden=true;paint()},
 // The phone's own album. It belongs to the page, so the sheet may be drawn again while it is open.
 album=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.multiple=!(F?.trial&&!cur);f.hidden=true;f.onchange=async()=>{const all=[...f.files];f.remove();if(!all.length)return;const at=cur,note=at?.set,room=note?MOST.note-at.set.length:F.trial?1:MOST.photo-F.shots.length,l=all.slice(0,room);let bad=0;const got=[];
@@ -190,7 +190,7 @@ put=async()=>{
 },
 // This demo has no AI behind it, so what it writes says plainly that it is an example, and the category is always the first one. What was chosen by hand stays.
 fill=async()=>{
- const l=can();if(!l.length||F.shots.some(busy))return;const me=F;used();if(!F.trial)J.ai.n+=l.length;save();if(!still){for(const x of l)x.step='scan';touch();await wait(1500);if(F!==me)return}for(const x of l)x.step='ai';touch();await wait(still?0:900);
+ const l=can();if(!l.length||F.shots.some(busy))return;const me=F;used();if(!F.trial)J.ai.n+=l.length;save();for(const x of l)x.step='ai';touch();await wait(still?0:1300);
  const T='제목 예시',M='AI가 사진을 보고 쓴 메모가 여기에 들어가요',C=CATS[0],cat=l.map(x=>x.cat?0:1),title=l.map(x=>x.title.trim()?0:1),memo=l.map(x=>x.memo.trim()?0:1);
  for(let i=1;i<=T.length+M.length&&!still;i++){if(F!==me)return;l.forEach((x,k)=>{x.step='type';if(title[k])x.title=T.slice(0,i);if(cat[k]&&i>T.length)x.cat=C;if(memo[k])x.memo=M.slice(0,Math.max(0,i-T.length))});touch();await wait(30)}
  l.forEach((x,k)=>{x.step='';x.done=true;if(title[k])x.title=T;if(cat[k])x.cat=C;if(memo[k])x.memo=M});if(F===me)touch()
