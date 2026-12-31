@@ -99,3 +99,4 @@
 .fo0{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.25,.95,.3,1),visibility 0s .28s}.fo0.on{grid-template-rows:1fr;visibility:visible;transition-delay:0s}.fo0>div{min-height:0;overflow:hidden}
 #pal .fo0 .ways9{padding:2px 0 16px;overflow:visible}#pal .fo0 .ways9>div{flex-wrap:wrap;width:auto;padding:0;gap:7px}#pal .fo0 :is(.ways9 button,.own9){height:36px;padding:0 12px;border-radius:12px;background:#fff;font-size:14.5px}#pal .fo0 .ss{padding:4px 0 17px;justify-items:center}#pal .fo0 .ss button{width:100%;max-width:38px}#pal .is2+.hint{margin-top:14px}
 @media(prefers-reduced-motion:reduce){.fo0{transition:none}}
+#pal .ap5{gap:12px}#pal .ap5 i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#fff;color:var(--ic);transition:color .25s}#pal .ap5 i svg{width:24px;height:24px}#pal .ap5 input{flex:none}
