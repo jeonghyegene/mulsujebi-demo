@@ -1,6 +1,6 @@
 // 주섬주섬: links, photos and memos the two keep together. The app hands over its own tools: sheets, icons, messages, fields.
 const Jus=a=>{
-const{$,icon,esc,toast,tell9,sheet,acts,uid,today,plus,date,md,still,shrink}=a,KEY='isle.jus.v1',CATS=['맛집·카페','놀거리','여행','쇼핑','콘텐츠','생활·메모'],FREE=10,MOST={photo:10,note:3},DAY=864e5,pal=$('#pal'),root=$('#jus'),
+const{$,icon,esc,toast,tell9,sheet,acts,uid,today,plus,date,md,still,shrink}=a,KEY='isle.jus.v1',CATS=['맛집·카페','놀거리','여행','쇼핑','콘텐츠','메모'],NOTE='메모',FREE=10,MOST={photo:10,note:3},DAY=864e5,pal=$('#pal'),root=$('#jus'),
 save=()=>{try{localStorage.setItem(KEY,JSON.stringify(J));return true}catch{return false}},mine=()=>a.phone(),name=by=>by===mine()?'나':a.name(),dot=by=>'<i class="jd '+(by===mine()?'me':'you')+'"></i>',wait=ms=>new Promise(ok=>setTimeout(ok,ms));
 const gram=t=>/^https?:\/\/([\w-]+\.)*instagram\.com\//i.test(t);
 const NONE='미분류',loose=c=>!CATS.includes(c.cat);
@@ -12,7 +12,7 @@ if(!J?.items){
   S(0,0,'link',{cat:'여행',web:'lakewalk.example',title:'호수 한 바퀴 산책 코스',memo:'해 질 때쯤 가면 예쁠 듯',set:I('o3')}),
   S(0,1,'link',{cat:'쇼핑',web:'cleanhome.example',title:'무향 세탁세제 리필 2L, 3개 세트'}),
   S(0,1,'photo',{cat:'맛집·카페',title:'이번 주말 연남동 맛집 후보',set:I('o9','o1','o7')}),
-  S(0,0,'memo',{cat:'생활·메모',title:'장보기',memo:'우유, 바질, 방울토마토, 올리브오일'}),
+  S(0,0,'memo',{cat:'메모',title:'장보기',memo:'우유, 바질, 방울토마토, 올리브오일'}),
   S(0,1,'photo',{cat:'놀거리',title:'빛이랑 꽃, 전시 데이트',set:I('o8')}),
   S(1,0,'link',{cat:'여행',web:'instagram.com',reel:'o2',from:'busan.walk',title:'부산에서 하루, 바다 보이는 산책 코스',memo:'해 질 때쯤 같이 걷고 싶어'}),
   S(1,1,'link',{cat:'콘텐츠',web:'movienight.example',title:'주말에 같이 볼 영화 목록'}),
@@ -22,6 +22,8 @@ if(!J?.items){
   S(8,1,'link',{cat:'쇼핑',web:'turntable.example',title:'턴테이블 스피커 세트',memo:'거실에 두면 예쁠 듯',set:I('d3')})
  ].map(({ago,...o},i)=>({id:'e'+i,d:plus(today(),-ago),t:Date.now()-ago*DAY-i*6e4,...o}))};save()
 }
+// Memos were once filed with everyday things, or anywhere else.
+{let n=0;for(const c of J.items){const to=c.kind==='memo'||c.cat==='생활·메모'&&c.kind!=='link'?NOTE:c.kind==='link'&&['생활·메모',NOTE].includes(c.cat)?'':c.cat;if(to!==c.cat){c.cat=to;n++}}if(n)save()}
 // Nothing of an Instagram post is kept here but its address. What an earlier version kept is let go.
 {let n=0;for(const c of J.items)if(gram(c.url||'')&&c.set?.some(p=>p.og)){c.set=c.set.filter(p=>!p.og);if(!c.set.length)delete c.set;n++}if(n)save()}
 // The two sample reels had no category at first.
@@ -71,6 +73,8 @@ sign=c=>{const h=web(c),m=h&&MARKS.find(m=>m[0].test(h));return m?'<svg class="j
 head=()=>V.find?'<div class="jq"><label class="in9">'+icon('Search',19)+'<input id="jq" type="text" enterkeyhint="search" autocomplete="off" aria-label="찾을 말" placeholder="제목, 메모, 이름으로 찾기" value="'+esc(V.q)+'"><button data-do="jwipe" aria-label="검색어 지우기"'+(V.q?'':' hidden')+'>'+icon('X',19)+'</button></label><button data-do="junfind">닫기</button></div>'
  :'<div class="hd"><h1>주섬주섬</h1><div class="hr"><button class="dt" data-do="jfind" aria-label="찾기">'+icon('Search',22)+'</button><button class="dt" data-do="jfilter" aria-label="보기 설정">'+icon('Sliders',22)+(V.who!=='전체'||V.type!=='전체'||V.order!=='최신순'?'<i></i>':'')+'</button><div class="sg9 jv" role="radiogroup" aria-label="보기 방식" style="--n:2;--i:'+(J.look==='grid'?0:1)+'"><i></i><button role="radio" data-do="jlook" data-v="grid" aria-label="썸네일로 보기" aria-checked="'+(J.look==='grid')+'">'+icon('LayoutGrid',18)+'</button><button role="radio" data-do="jlook" data-v="list" aria-label="목록으로 보기" aria-checked="'+(J.look!=='grid')+'">'+icon('List',19)+'</button></div></div></div>',
 many=c=>c.set?.length>1?c.set.length:0,
+// A memo is always filed under memos, and nothing else is.
+isNote=x=>x.kind==='memo'||x.cat===NOTE||!!F&&x===F.note,
 card=(c,g)=>{const e=small(c),p=e?null:c.set?.[0],top='<span class="jt">'+dot(c.by)+esc(c.cat||'')+(many(c)?'<span class="jn">'+icon('Copy',12)+many(c)+'</span>':'')+'</span>',w=web(c)?'<span class="jw">'+clip(14)+'<span>'+esc(web(c))+'</span></span>':'',gr=isGram(c),t=c.title||(p||e?c.memo:'')||(gr?called(c):''),ig=!p&&gr;
  return'<button class="jk'+(p||e?' ph'+(t||w?'':' bare'):ig?' ig':c.kind==='memo'?' me0':'')+(c.id===fresh?' jnew':'')+'" data-do="jsee" data-id="'+c.id+'" aria-label="'+esc([name(c.by),c.cat,c.title||c.memo||(c.url?called(c):web(c))].filter(Boolean).join(', '))+'">'+(p||e?(e||'<img src="'+src(p)+'" alt="" decoding="sync">')+top+'<span class="jf0">'+w+'<b>'+(t?sign(c):'')+hit(t,g)+'</b></span>':top+(t||c.kind==='link'&&!c.memo?'<b>'+sign(c)+hit(t||called(c),g)+'</b>':'')+(c.memo&&(c.kind==='memo'||!c.title)?'<p>'+hit(c.memo,g)+'</p>':'')+w)+'</button>'},
 row=(c,g)=>{const e=small(c),p=e?null:c.set?.[0];return'<button class="jr'+(c.id===fresh?' jnew':'')+'" data-do="jsee" data-id="'+c.id+'"><span>'+(c.title||isGram(c)||c.kind==='link'&&!c.memo?'<b>'+sign(c)+hit(c.title||called(c),g)+'</b>':c.memo?'':'<b class="no">제목 없는 사진</b>')+'<span class="jm0">'+dot(c.by)+'<em>'+esc(name(c.by))+'</em>'+(c.cat?'<span>'+esc(c.cat)+'</span>':'')+(web(c)?'<span class="jw">'+clip(14)+'<span>'+esc(web(c))+'</span></span>':'')+'</span>'+(c.memo?'<p>'+hit(c.memo,g)+'</p>':'')+'</span>'+(e?'<span class="jh0">'+e+'</span>':p?'<span class="jh0"><img src="'+src(p)+'" alt="" decoding="sync">'+(many(c)?'<span class="jn">'+many(c)+'장</span>':'')+'</span>':'')+'</button>'};
@@ -150,7 +154,7 @@ words=x=>'<label class="in9"><input data-jf="title" type="text" maxlength="120" 
 picname=x=>'사진'+(x.photo||x.set.length||x.ogi?'':'<em>선택</em>'),minis=x=>x.set.map((p,i)=>'<span><img src="'+(p.src||src(p))+'" alt="">'+(x.photo&&x.set.length<2?'':off(i,10))+'</span>').join('')+(x.ogi?'<span class="jgp" role="img" aria-label="사진 가져오는 중"></span>':'')+(x.set.length<MOST.note?'<button class="pl9" data-do="jpick">고르기</button>':''),
 // Only the row of pictures is drawn anew, so that nobody loses the line they are writing.
 repic=x=>{const e=cur===x&&!x.src&&pal.querySelector('.jfix .jp');if(e){e.innerHTML=minis(x);e.previousElementSibling.innerHTML=picname(x);marks()}},
-rest=(x,fix)=>'<div class="gr"><div class="rw"><span>'+picname(x)+'</span><div class="jp">'+(fix?'<span><img src="'+x.src+'" alt=""></span>':minis(x))+'</div></div><div class="rw"><span>카테고리'+(x.cat?'':'<em>선택</em>')+'</span></div><div class="opt9 jcat">'+CATS.map(n=>'<button data-do="jcatp" data-v="'+n+'" aria-pressed="'+(x.cat===n)+'">'+n+'</button>').join('')+'</div></div>',
+rest=(x,fix)=>'<div class="gr"><div class="rw"><span>'+picname(x)+'</span><div class="jp">'+(fix?'<span><img src="'+x.src+'" alt=""></span>':minis(x))+'</div></div><div class="rw"><span>카테고리'+(x.cat||isNote(x)?'':'<em>선택</em>')+'</span>'+(isNote(x)?'<em class="nt9">'+NOTE+'</em></div></div>':'</div><div class="opt9 jcat">'+CATS.filter(n=>n!==NOTE).map(n=>'<button data-do="jcatp" data-v="'+n+'" aria-pressed="'+(x.cat===n)+'">'+n+'</button>').join('')+'</div></div>'),
 grow=()=>pal.querySelectorAll('.jm textarea').forEach(t=>{t.style.height='0';t.style.height=Math.max(74,t.scrollHeight)+'px'}),
 ready=()=>cur&&!!(cur.photo||cur.url||cur.typed&&link(cur.typed)||!(F&&cur===F.link)&&(has(cur)||cur.set.length)),
 // Nothing but the photo itself is asked for: words can wait.
@@ -184,7 +188,7 @@ form=(x,fix,calm)=>{cur=x;sheet('<h2 id="palt">수정하기</h2>'+words(x)+(x.ki
 again=()=>{if(F&&cur&&cur===F[F.tab])paint();else if(cur)form(cur,false,true)},
 put=async()=>{
  const photo=F.tab==='photo',now=Date.now(),rows=photo?F.shots:[F[F.tab]],made=[];
- try{for(const[i,x]of rows.entries()){const set=await store(photo?[{src:x.src,r:x.r}]:x.set);made.push({id:uid(),by:mine(),d:today(),t:now-i,kind:photo?'photo':x.url?'link':set.length?'photo':'memo',cat:x.cat,title:x.title.trim(),memo:x.memo.trim(),...(x.url?{url:x.url}:{}),...(x.url&&x.real?{real:x.real}:{}),...(set.length?{set}:{})})}}catch{return tell9('사진을 저장하지 못했어요. 다시 눌러주세요')}
+ try{for(const[i,x]of rows.entries()){const set=await store(photo?[{src:x.src,r:x.r}]:x.set);made.push({id:uid(),by:mine(),d:today(),t:now-i,kind:photo?'photo':x.url?'link':set.length?'photo':'memo',cat:x===F.note?NOTE:x.cat,title:x.title.trim(),memo:x.memo.trim(),...(x.url?{url:x.url}:{}),...(x.url&&x.real?{real:x.real}:{}),...(set.length?{set}:{})})}}catch{return tell9('사진을 저장하지 못했어요. 다시 눌러주세요')}
  J.items.unshift(...made);if(!save()){J.items.splice(0,made.length);return tell9('저장하지 못했어요. 다시 눌러주세요')}
  Object.assign(V,{cat:'전체',who:'전체',type:'전체',order:'최신순',find:false,q:''});fresh=made[0].id;setTimeout(()=>fresh='',600);draw();up();if(!photo)F[F.tab].saved=made[0].id;
  F=cur=null;pal.close();if(!OB.kept?.())toast('담았어요')
@@ -251,6 +255,7 @@ Object.assign(acts,{
  jdel(){J.items=J.items.filter(c=>c.id!==open);save();tidy();pal.away();list();toast('지웠어요')},
  async jupd(){const c=find(open),x=cur;if(!c||!x)return;if(!ready())return tell9('하나는 적어주세요');let set;try{set=await store(x.set)}catch{return tell9('사진을 저장하지 못했어요. 다시 눌러주세요')}
   if(x.typed&&!x.url)x.url=link(x.typed)?.href||'';const o={...c,title:x.title.trim(),memo:x.memo.trim(),cat:x.cat};if(set.length)o.set=set;else delete o.set;if(c.url||c.web){if(!x.url){delete o.url;delete o.web;delete o.reel;delete o.real;o.kind=set.length?'photo':'memo'}else if(x.url!==c.web&&x.url!==c.url){o.url=x.url;delete o.web;delete o.reel;delete o.real;if(x.real)o.real=x.real}}
+  if(isNote(o)&&o.kind!=='link')o.cat=NOTE;
   J.items[J.items.indexOf(c)]=o;save();tidy();cur=null;pal.away();list();toast('수정했어요')},
  jadd(){F={tab:'link',shots:[],link:blank(),note:blank()};adder();peek()},jtab(b){if(F.tab===b.dataset.v)return;F.tab=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sb').scrollTop=0;paint()},
  jpick:album,jdrop(b){if(cur){cur.set.splice(+b.dataset.id,1);return again()}F.shots=F.shots.filter(x=>x.id!==b.dataset.id);paint()},
