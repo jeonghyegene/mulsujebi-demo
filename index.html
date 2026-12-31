@@ -1653,7 +1653,7 @@ function begin8(dir,x,y,k){
   if(mode==='y'){if(sel?.slice(0,7)!==k.slice(0,7)){anchor=k;mode=to;settle()}else anchor=sel}
   else if(to==='1'){if(!sel)sel=range()[1];anchor=sel}else if(to==='m'){if(!sel)settle();sel??=anchor;anchor=sel}
   mode=to;draw();if(was.mode==='1'&&ribbon&&!ribbon.isConnected)old.querySelector('#strip')?.replaceWith(ribbon);body.classList.add('zm9');$('#cards').classList.remove('in');app.scrollTop=0;
-  if(to==='y'){const m=(sel||anchor).slice(0,7)+'-01',e=$('#app [data-do=mon][data-k="'+m+'"]'),r=e&&at8(e),h=app.clientHeight;if(r&&(r.t+r.h-o.top>h-96||r.t-o.top<64))app.scrollTop=r.y-o.top-h*.42;pose=monthYear(old,body,true,m)}
+  if(to==='y'){const m=(sel||anchor).slice(0,7)+'-01',e=$('#app [data-do=mon][data-k="'+m+'"]'),r=e&&at8(e),h=app.clientHeight;if(r&&!OB.wheel&&(r.t+r.h-o.top>h-96||r.t-o.top<64))app.scrollTop=r.y-o.top-h*.42;pose=monthYear(old,body,true,m)}
   else if(was.mode==='y'){sheet9.style.clipPath='inset('+(at8($('.hd')).t+at8($('.hd')).h-o.top)+'px 0 0)';pose=monthYear(body,old,false,k)}
   else{old.querySelector('.hd').style.visibility='hidden';pose=weekMonth(to==='m'?old:body,to==='m'?body:old,to==='m')}
  }
