@@ -620,7 +620,7 @@ let acc=null; // the day whose plans are unfolded
 // Asleep: each open eye becomes a closed lid. Glasses stay on.
 const nap=v=>{const worn=/#FAB52F/.test(v),f=[];v=v.replace(/<circle([^>]*)fill="(#FFFFFF|#29231F)"\/>/g,(m,a,c)=>{if(c!=='#FFFFFF')return'';const[x,y,r]=['cx','cy','r'].map(k=>+a.match(new RegExp(k+'="([-\\d.]+)"'))[1]);if(r<7)return m;f.push(lid(x,y-1.2));return worn?m:''});return v.replace(/(<\/g>)?<\/svg>$/,(m,g='')=>f.join('')+g+'</svg>')},lid=(x,y)=>'<path d="M'+(x-6)+' '+y+'q6 6.500 12 0" fill="none" stroke="#29231F" stroke-width="3" stroke-linecap="round"/>',
 rest9=()=>OB.solo||sel<S.since?'<div class="wt9"><b>아직 남긴 사진이 없어요</b><span>오늘부터 하루 한 장씩 모아봐요</span></div>':'<div class="wt9 zz9"><span class="p9">'+nap(ME)+nap(YOU)+'<i aria-hidden="true"><u>z</u><u>z</u><u>z</u></i></span><b>쉿, 둘 다 자고 있어요</b><span>하루쯤 쉬어 가도 괜찮아요</span></div>',
-wait9=k=>{const [a,b]=k<today()?['사진 찍는 것도 깜빡했네요','그만큼 재밌었던 걸로 해요']:['이날을 기다리는 중이에요','사진은 그날 남길 수 있어요'];return'<div class="wt9"><span class="p9">'+two9()+'</span><b>'+a+'</b><span>'+b+'</span></div>'};
+wait9=k=>{const [a,b]=k<today()?['사진 찍는 것도 깜빡했네요','그만큼 재밌었던 걸로 해요']:['약속이 있는 날이에요','사진은 그날 남길 수 있어요'];return'<div class="wt9"><span class="p9">'+two9()+'</span><b>'+a+'</b><span>'+b+'</span></div>'};
 // Every hundred days, and every year on the day itself.
 const mark=k=>{if(OB.solo||k<S.since)return'';const n=nth(k),y=k.slice(0,4)-S.since.slice(0,4),a=plans().find(p=>p.k==='ann'&&(p.y===false?p.d===k:p.d.slice(5)===k.slice(5)&&k>=p.d));return a?a.t:y>0&&k.slice(5)===S.since.slice(5)?y+'주년':n%100===0?n+'일':''},
 plans=()=>S.plans??=[{id:'p1',d:plus(today(),4),t:'서로의 단골집 소개하기',h:'18:30',k:'plan'}],rank=p=>p.k==='plan'&&p.e>p.d?'0':'1'+(p.h||'99'),
