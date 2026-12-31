@@ -43,12 +43,13 @@ EX=[
 {n:'유튜브',i:'Share',v:()=>'<p class="pl">'+im1('o6')+'<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg><u></u></p>',c:{web:'youtube.com',title:'한강 피크닉 명당',set:[{s:'img/o6.webp'}]}},
 {n:'네이버 지도',i:'Share',v:()=>map1('#eef3ea','#fff','#cfe6f5','#03c75a'),c:{web:'map.naver.com',title:'아침 여는 빵집',set:[{s:'img/o1.webp'}]}}],
 SHOT={cat:'놀거리',title:'빛과 꽃 미디어 전시',memo:'1월 9일 토요일 오후 2시 입장',set:[{s:'img/o8.webp'}]},
-ex1=()=>{
+// With `ms` the stage is cleared at once and the words come after it, so that what is kept there already is never seen in between.
+ex1=(ms=0)=>{
  const r=run,jl=$('#jus .jl');if(!jl||a.tab!=='jus')return next();
  $('#app').scrollTop=0;const v=$('#jus .jv');if(v){v.style.setProperty('--i',1);v.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-checked',i===1))}
  const box=document.createElement('div'),E='cubic-bezier(.32,.72,.25,1)',go=(x,f,o)=>x.animate(f,{fill:'both',easing:E,...o}),calm=still||!box.animate;box.className='jex';box.inert=true;const sw=jl.querySelector('.jsw')||jl;sw.replaceChildren(box);
  // Whichever way the hint goes, the list is its own again.
- let gone=0,part=0;const w=setInterval(()=>{if(!box.isConnected)return clearInterval(w);if(lit?.q==='#jus .jex')return void(gone=0);if(++gone>1){clearInterval(w);jus.draw()}},220),
+ let gone=0,part=0,set=!ms;const w=setInterval(()=>{if(!box.isConnected)return clearInterval(w);if(!set&&r===run)return;if(lit?.q==='#jus .jex')return void(gone=0);if(++gone>1){clearInterval(w);jus.draw()}},220),
  live=p=>r===run&&part===p&&box.isConnected&&lit?.q==='#jus .jex',
  row=c=>{const e=document.createElement('div');e.innerHTML='<div>'+jus.row({by:0,kind:'link',memo:'',id:'',...c}).replace(/ data-(do|id)="[^"]*"/g,'')+'</div>';box.prepend(e);return e},
  drop=e=>{const h=e.offsetHeight;go(e,[{height:'0px'},{height:h+'px'}],{duration:560});return h},
@@ -84,9 +85,10 @@ ex1=()=>{
   setTimeout(()=>{if(r!==run||!OB.eg9)return;const e=$(q);if(!e)return next();if(!calm)e.animate([{scale:1},{scale:1.025},{scale:1}],{duration:1500,iterations:Infinity,easing:'ease-in-out'});
    guide({q,n:3,h:(n<7&&w?'이번':'다음')+' 주말, 어디 갈까요?',p:'섬 일지에서 약속이 없는 날을 누르면<br>둘이 담아둔 곳을 꺼내드려요.',skip:'건너뛰기',hit(){unlit();const e=$(q);if(!calm)e?.animate([{scale:1},{scale:.955},{scale:1}],{duration:220});
     setTimeout(()=>{if(r!==run||!OB.eg9)return;OB.eg9.on=true;a.plan5();setTimeout(()=>{if(r===run)next()},1500)},calm?0:200)}})},calm?0:520)};
- say('어디서든 공유 한 번이면 끝','릴스, 유튜브, 지도까지<br>보던 자리에서 바로 담겨요.',()=>{
+ const start=()=>{if(r!==run||a.tab!=='jus'||!box.isConnected)return void(set=true);say('어디서든 공유 한 번이면 끝','릴스, 유튜브, 지도까지<br>보던 자리에서 바로 담겨요.',()=>{
   say('사진은 AI로 채워요','캡처만 올리면<br>제목과 메모를 대신 적어줘요.',offer);photo()});
- if(calm)all();else setTimeout(()=>found(0),350)
+ if(calm)all();else setTimeout(()=>found(0),350);set=true};
+ ms?setTimeout(start,ms):start()
 };
 const STEP={
  join(){cover()},
@@ -99,8 +101,8 @@ const STEP={
   '<label class="fl0"><span>이름</span><span class="in9"><input id="obname" maxlength="8" enterkeyhint="done" autocomplete="off" placeholder="상대가 보게 될 이름" value="'+esc(name)+'"><small>'+name.length+'/8</small></span></label><p class="hint">색깔과 이름은 언제든 바꿀 수 있어요.</p>',foot:big('ob_me','시작하기',name?'':' disabled')})},
  cut(){if(a.S.photos.some(p=>p.by==='you'))return reply1();home0();guide({q:'.golab .lens,.card .lens',n:1,h:K==='B'?'첫 사진을 남겨볼까요?':'오늘 한 컷, 남겨볼까요?',p:K==='B'?HER+'도 아직 안 남겼어요.<br>카메라를 눌러 먼저 남겨보세요.':'하루에 딱 한 장이면 돼요.<br>카메라를 눌러보세요.',skip:'나중에 남기기',hit:camera})},
  pinch,
- keep(){kept=false;const r=run,why1=()=>r===run&&ex1();
-  if(a.tab==='jus'&&!pal.open)return why1();home0();guide({q:'#nav [data-t=jus]',n:3,h:'둘만의 데이트 보관함, 주섬주섬',p:'맛집 링크부터 전시 캡처까지,<br>함께 모아두고 다음 데이트를 골라요.',skip:'건너뛰기',hit(){unlit();acts.tab($('#nav [data-t=jus]'));setTimeout(why1,still?0:480)}})},
+ keep(){kept=false;const r=run,why1=ms=>r===run&&ex1(ms);
+  if(a.tab==='jus'&&!pal.open)return why1();home0();guide({q:'#nav [data-t=jus]',n:3,h:'둘만의 데이트 보관함, 주섬주섬',p:'맛집 링크부터 전시 캡처까지,<br>함께 모아두고 다음 데이트를 골라요.',skip:'건너뛰기',hit(){unlit();acts.tab($('#nav [data-t=jus]'));why1(still?0:480)}})},
  ask(){if(a.tab!=='log'&&a.tab!=='jus')a.show('log');stay0();if(linked)return guide({q:'#nav [data-t=isle]',n:4,h:(put0?'담았어요!<br>':'')+'이제 둘의 섬을 열어볼까요?',p:HER+'와 함께 가꿀 섬이<br>기다리고 있어요.',skip:'나중에',hit(){unlit();OB.opening()}});guide({q:'#nav [data-t=isle]',n:4,h:(put0?'담았어요!<br>':'')+'이제 둘이 함께 써볼까요?',p:'둘의 섬에서 상대를 초대할 수 있어요.',skip:'나중에',hit(){unlit();done0();a.show('isle')}})},
  tie(){home0();obc.className='ctr';cap('<span class="tie" aria-hidden="true"><i style="background:'+HERCOL+'"></i><i style="background:'+col+'"></i><b></b></span>'+HER+'와 연결됐어요','이제 서로의 사진과 주섬주섬을 같이 봐요.<br>둘 다 올린 날은 두 색이 반반으로 만나요.',big('ob_next','둘러보기'),'ctr');
   if(!still){const[x,y,z]=obc.querySelector('.tie').children,e='cubic-bezier(.4,0,.2,1)';x.animate([{transform:'translateX(-52px)'},{transform:'none'}],{duration:900,delay:250,easing:e,fill:'backwards'});y.animate([{transform:'translateX(52px)'},{transform:'none'}],{duration:900,delay:250,easing:e,fill:'backwards'});z.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:480,delay:1100,easing:'ease-out',fill:'backwards'})}},
