@@ -248,7 +248,7 @@ function basket(tab='in'){
 }
 let draft=null;
 function write(){draft={type:'쿠폰',text:'',how:'isle',cond:'now',spot:null};ask9('<h2>'+call(other())+'에게 뭘 줄까요?</h2><div class="tabs"><button data-do="ty" data-v="쿠폰" aria-pressed="true">쿠폰</button><button data-do="ty" data-v="쪽지" aria-pressed="false">쪽지</button></div><div class="cap9 ck5"><textarea class="ttl9" id="ctx" rows="1" enterkeyhint="done" autocomplete="off" aria-label="쿠키에 넣을 한 줄" placeholder="내일 아침은 내가 차릴게"></textarea><small role="status"></small></div><button class="go" data-do="how">섬에 숨기기</button><button class="go g2" data-do="mailnow">바로 보내기</button>');line5('#ctx',40)}
-function cookieFrom(){return{id:S.nextId++,from:mine(),to:other(),type:draft.type,text:draft.text,how:draft.how,cond:draft.cond,set:now(),open:draft.cond==='now'?now():null,spot:draft.spot,found:null,opened:null,want:null,done:null,seen:[],hint:0}}
+function cookieFrom(){delete kept5['#ctx'];return{id:S.nextId++,from:mine(),to:other(),type:draft.type,text:draft.text,how:draft.how,cond:draft.cond,set:now(),open:draft.cond==='now'?now():null,spot:draft.spot,found:null,opened:null,want:null,done:null,seen:[],hint:0}}
 function choose(edit){
  hiding={edit};shut();hush();Walk.mode('map');view('hide');Walk.room(60,190);Walk.view.home=false;Walk.view.px=Walk.view.pz=Walk.view.yaw=Walk.view.spin=0;Walk.view.zoom=1;Walk.view.el=1.15;$('#hides').innerHTML=Object.keys(SPOT).map((k,i)=>'<button data-do="hid" data-v="'+k+'">'+(i+1)+'</button>').join('');$('#hidet').innerHTML='<b>어디에 숨길까요?</b><span>번호를 누르면 바로 숨겨져요</span>';scene()
 }
@@ -277,8 +277,10 @@ function pier(){
 // The line that goes with a challenge is set before the first throw, and stays in sight while playing.
 function word9(){ask9('<h2>도전장 한마디<small>선택</small></h2><div class="cap9"><textarea class="ttl9" id="dbet" rows="1" enterkeyhint="done" autocomplete="off" aria-label="도전장 한마디" placeholder="예) 설거지 내기야"></textarea><small role="status"></small></div><button class="go" data-do="gofar">시작하기</button>','unword');line5('#dbet',20)}
 // A line of words: so many letters. One more is not taken, the words tremble and a small line says why. A long one shrinks a little to stay within two lines, never below 17px.
+// What was written for a cookie or a challenge waits until it is sent.
+const kept5={};
 function line5(q,max){
- const t=$(q),w=t.parentNode;let kept=t.value,calm=0;const fit=()=>{let z=24;do{t.style.fontSize=z+'px';t.style.lineHeight=Math.round(z*1.3)+'px';t.style.height='auto'}while(t.scrollHeight>97&&--z>=17);t.style.height=t.scrollHeight+1+'px'};
+ const t=$(q),w=t.parentNode;if(kept5[q])t.value=kept5[q];t.addEventListener('input',()=>setTimeout(()=>kept5[q]=t.value));let kept=t.value,calm=0;const fit=()=>{let z=24;do{t.style.fontSize=z+'px';t.style.lineHeight=Math.round(z*1.3)+'px';t.style.height='auto'}while(t.scrollHeight>97&&--z>=17);t.style.height=t.scrollHeight+1+'px'};
  t.oninput=()=>{let v=t.value.replace(/\n/g,''),at=t.selectionStart-(t.value.length-v.length);
   if(v.length>max){const old=kept.length>=max;at=Math.min(max,Math.max(0,at-(old?v.length-kept.length:0)));v=old?kept:v.slice(0,max);w.lastChild.textContent=max+'자까지 쓸 수 있어요';w.classList.add('full');clearTimeout(calm);calm=setTimeout(()=>w.classList.remove('full'),1600);navigator.vibrate?.(18);if(!calm9())t.animate?.([0,-5,5,-4,4,-2.5,2,-1,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:360})}
   if(v!==t.value){t.value=v;t.setSelectionRange(at,at)}kept=v;fit()}
@@ -383,7 +385,7 @@ const acts={
  gull(){practice={spot:Object.keys(SPOT)[Math.floor(Math.random()*6)],seen:[],hint:0};shut();if(Walk.mode()!=='walk'){walk()}else scene();line('갈매기가 종이 쿠키를 숨겼어. 끼룩!',4000)},
  duo(){setDuel(false)},far(){word9()},prac(){shut();if(duel){duel.prac=true;return next()}atPier(true)},pracend(){offPier();pier()},
  accept(){atPier()},refuse(){S.duel=null;save();shut();toast('다음에 하자고 했어요');scene()},calloff(){S.duel=null;save();shut();if(duel)offPier();else scene();toast('승패 없이 끝냈어요')},
- unword(){unask9();pier()},gofar(){const t=($('#dbet')?.value||'').trim();setDuel(true,mine(),t)},send(){S.duel.state='sent';S.duel.told=false;save();shut();offPier();toast(call(other())+'에게 도전장을 보냈어요')},hand(){shut();next()},rematch(){const d=S.duel;shut();if(d.far){offPier();return pier()}setDuel(false,1-d.first)},offpier(){shut();offPier()},
+ unword(){unask9();pier()},gofar(){const t=($('#dbet')?.value||'').trim();delete kept5['#dbet'];setDuel(true,mine(),t)},send(){S.duel.state='sent';S.duel.told=false;save();shut();offPier();toast(call(other())+'에게 도전장을 보냈어요')},hand(){shut();next()},rematch(){const d=S.duel;shut();if(d.far){offPier();return pier()}setDuel(false,1-d.first)},offpier(){shut();offPier()},
  quitd(){const d=S.duel;offPier();if(d?.state==='play'||d?.state==='sent')toast('던진 기록은 남아 있어요. 이어서 할 수 있어요')},
  buy(b){const [k,n,c]=SHOP.find(s=>s[0]===b.dataset.k);if(S.sora<c)return toast('모래쿠키 '+(c-S.sora)+'개가 더 필요해요');ask9('<h2>'+n+'</h2><div class="buy9">'+ware(k)+'</div><p>우리 모래쿠키 '+c+'개로 살까요? '+(S.sora-c)+'개가 남아요.</p><button class="go" data-do="buyok" data-k="'+k+'">살게요</button><button class="no" data-do="back5">돌아가기</button>')},
  buyok(b){const [k,n,c]=SHOP.find(s=>s[0]===b.dataset.k);if(S.sora<c||S.shop.some(s=>s.k===k))return;S.sora-=c;S.shop.push({k,by:mine(),t:now()});save();shut();if(Walk.mode()!=='map')endWalk();scene();Walk.poke(k);ding();toast('섬에 놓았어요')},

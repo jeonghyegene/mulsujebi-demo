@@ -135,7 +135,7 @@ const detail=(c,calm)=>{
  (e?'<div class="jig em" style="--r:'+'.8'+'"><iframe src="'+esc(e)+'" title="인스타그램 게시물" scrolling="no" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>':c.reel?'<div class="jig"><header><img src="img/'+c.reel+'.webp" alt=""><div>'+esc(c.from)+'<small>인스타그램 릴스</small></div></header><button data-do="jopen" aria-label="릴스 보기"><img src="img/'+c.reel+'.webp" alt=""><svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button></div>':'')+
  (p=>p?'<button class="jpl" data-do="goplan" data-d="'+p.d+'">'+icon('CalendarDays',20)+'<span>'+p.t+(p.past?'':' 약속')+(p.h?' '+p.h:'')+'</span><small>'+(p.past?'지난 약속':p.dd)+'</small>'+icon('ChevronRight',18)+'</button>':'')(a.plan?.(c.id))+(c.title?'<div class="jbig">'+esc(c.title)+'</div>':'')+(c.memo?'<p class="jmemo">'+esc(c.memo)+'</p>':'')+
  (web(c)?'<div class="jlk go"><i>'+(sign(c)||clip(19))+'</i><span>'+esc(web(c))+'</span><button class="pl9" data-do="jopen">열기</button></div>':'')+
- (c.by===mine()?'<button class="ok pri" data-do="jedit">'+(has({title:c.title||'',memo:c.memo||''})?'수정하기':'제목·메모 적기')+'</button>'+'<button class="del" data-do="jask">지우기</button>'+'':''),calm);
+ (c.by===mine()?'<button class="ok pri" data-do="jedit">수정하기</button>'+'<button class="del" data-do="jask">지우기</button>'+'':''),calm);
 };
 document.addEventListener('scroll',e=>{const r=e.target;if(!r.classList?.contains('jrail')||r.closest('#pal2'))return;const i=Math.round(r.scrollLeft/r.clientWidth),n=r.children.length;r.parentNode.querySelectorAll('u').forEach((u,k)=>u.classList.toggle('on',k===i));r.parentNode.querySelectorAll('button').forEach(b=>b.hidden=b.dataset.v==='1'?i>=n-1:i<=0)},true);
 
@@ -245,8 +245,8 @@ let was='';const plain=x=>JSON.stringify([x.url||'',x.title.trim(),x.memo.trim()
 some=x=>!!(x.url||x.typed||x.title.trim()||x.memo.trim()||x.set.length),
 dirty=()=>pal.querySelector('.jtabs')?!!F&&!F.going&&(F.shots.length>0||some(F.link)||some(F.note)):!!pal.querySelector('.jfix')&&!!pal.querySelector('[data-do=jupd]')&&!!cur&&!!was&&plain(cur)!==was,
 shut0=pal.close;
-pal.close=()=>{if(!pal.open||pal.out||!dirty())return shut0();
- document.activeElement?.blur?.();pal.over(()=>sheet('<h2 id="palt">쓰던 내용이 있어요</h2><p style="margin-top:6px">지금 닫으면 저장되지 않아요.</p><button class="ok pri" data-do="shutpal">계속 쓰기</button><button class="del" data-do="jleave">저장 안 하고 닫기</button>'))};
+pal.close=()=>{const why=pal.open&&!pal.out&&(dirty()?'쓰던 내용이 있어요':pal.lose());if(!why)return shut0();
+ document.activeElement?.blur?.();pal.ask(()=>sheet('<h2 id="palt">'+why+'</h2><p style="margin-top:6px">지금 닫으면 저장되지 않아요.</p><button class="ok pri" data-do="shutpal">계속 쓰기</button><button class="del" data-do="jleave">저장 안 하고 닫기</button>'))};
 // The phone may let go of the page while someone is away to copy a link. The words are kept until then, and wait behind the plus button.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden||!F||F.trial||!pal.open)return;const w=x=>({url:x.url,typed:x.typed||'',title:x.title,memo:x.memo,cat:x.cat});if(some(F.link)||some(F.note))try{localStorage.setItem(DRAFT,JSON.stringify({at:Date.now(),tab:F.tab==='photo'?'link':F.tab,link:w(F.link),note:w(F.note)}))}catch{}});
 const back0=()=>{let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT))}catch{}nodraft();if(!d||Date.now()-d.at>864e5)return false;F.tab=d.tab;for(const k of['link','note'])Object.assign(F[k],d[k]);return some(F.link)||some(F.note)};

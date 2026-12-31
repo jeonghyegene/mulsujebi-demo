@@ -351,7 +351,7 @@ function plan1(){
 let edit1=null;const KEEP1=['nm9','wy9','own9','wyp','shape','since'];
 OB.edit=()=>{const S=a.S;edit1=Object.fromEntries(KEEP1.map(k=>[k,S[k]]));S.wyp=1;form1(true);
  // The sheet lies over the settings and goes without a word of its own, so its going is watched for.
- const id=setInterval(()=>{if(pal.open&&pal.querySelector('.is2'))return;clearInterval(id);if(!edit1)return;for(const k of KEEP1)if(edit1[k]===undefined)delete S[k];else S[k]=edit1[k];edit1=null;a.tint();a.set9();a.isle()},120)};
+ const id=setInterval(()=>{if(pal.out||pal.open&&pal.querySelector('.is2,[data-do=jleave]'))return;clearInterval(id);if(!edit1)return;for(const k of KEEP1)if(edit1[k]===undefined)delete S[k];else S[k]=edit1[k];edit1=null;a.tint();a.set9();a.isle()},120)};
 function form1(ed){
  const S=a.S,flag=s=>"<i style='background-image:"+blend(SHAPES.find(x=>x[0]===s)[2])+"'></i>";
  // Laid out as a promise is: the name large on a line of its own, the rest a row each. What is seldom changed opens only when its row is pressed.
