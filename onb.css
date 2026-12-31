@@ -109,3 +109,8 @@
 .scn{position:absolute;left:0;right:0;top:0;height:46%;pointer-events:none;background:linear-gradient(#0000,color-mix(in srgb,var(--cam) 62%,#0000));border-bottom:2px solid #fff;transform:translateY(-104%)}
 
 #pal .is2 .rw>span{word-break:keep-all}
+
+/* The other way: one fingertip on the date, pressed twice */
+.fg0.tp1 i:is(:nth-child(1),:nth-child(2)){left:var(--x);top:var(--y);width:50px;height:50px;margin:-25px;border-radius:50%;transform:none}.fg0.tp1 i:nth-child(1){background:#ffffff8c;border:3px solid #fff;box-shadow:0 0 0 1.5px #0b1d2a4d,0 4px 18px #0b1d2a66;animation:tpA 1.4s cubic-bezier(.4,0,.3,1) infinite}.fg0.tp1 i:nth-child(2){background:none;border:3px solid var(--me);box-shadow:none;animation:tpB 1.4s ease-out infinite}
+@keyframes tpA{0%,25%{transform:scale(1.18)}45%,55%{transform:scale(.86)}80%,to{transform:scale(1.18)}}@keyframes tpB{0%,45%{transform:scale(.8);opacity:0}50%{opacity:.9}95%,to{transform:scale(1.9);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fg0.tp1 i{animation:none!important}.fg0.tp1 i:nth-child(2){opacity:0}}
