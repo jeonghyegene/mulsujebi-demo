@@ -39,8 +39,8 @@ const pick0=b=>{const T=today(),first=T.slice(0,8)+'01',n=new Date(+T.slice(0,4)
 const im1=n=>'<img src="img/'+n+'.webp" alt="">',map1=(land,road,water,pin)=>'<svg viewBox="0 0 204 176" preserveAspectRatio="xMidYMid slice"><path fill="'+land+'" d="M0 0h204v176H0z"/><path fill="'+water+'" d="M0 128q58-26 104-4t100-14v66H0z"/><g fill="none" stroke="'+road+'" stroke-linecap="round"><path stroke-width="13" d="M-6 62Q70 78 112 40T212 22"/><path stroke-width="9" d="M58-6Q50 60 78 118M150-6q-14 60 14 112M-6 100q50 6 84-6"/></g><path fill="'+pin+'" d="M102 92C88 74 80 65 80 54a22 22 0 0 1 44 0c0 11-8 20-22 38Z"/><circle cx="102" cy="54" r="8.500" fill="#fff"/></svg>',
 // n: the place, i: its share button, v: what it looks like there
 EX=[
-{n:'인스타 릴스',i:'Send',v:()=>im1('o9'),full:true,c:{web:'instagram.com',title:'성수 생면 파스타',set:[{s:'img/o9.webp'}]}},
-{n:'유튜브',i:'Share',v:()=>'<p class="pl">'+im1('o6')+'<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg><u></u></p>',c:{web:'youtube.com',title:'한강 피크닉 명당',set:[{s:'img/o6.webp'}]}},
+{n:'인스타 릴스',i:'Send',v:()=>im1('o9'),full:true,c:{web:'instagram.com',title:'생면 파스타 맛집',set:[{s:'img/o9.webp'}]}},
+{n:'유튜브',i:'Share',v:()=>'<p class="pl">'+im1('o6')+'<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg><u></u></p>',c:{web:'youtube.com',title:'피크닉하기 좋은 곳',set:[{s:'img/o6.webp'}]}},
 {n:'네이버 지도',i:'Share',v:()=>map1('#eef3ea','#fff','#cfe6f5','#03c75a'),c:{web:'map.naver.com',title:'아침 여는 빵집',set:[{s:'img/o1.webp'}]}}],
 SHOT={cat:'놀거리',title:'빛과 꽃 미디어 전시',memo:'1월 9일 토요일 오후 2시 입장',set:[{s:'img/o8.webp'}]},
 // With `ms` the stage is cleared at once and the words come after it, so that what is kept there already is never seen in between.
@@ -186,7 +186,7 @@ function resume(){
  if(s==='cut'&&$('#shot').classList.contains('on')){at=s;return heard()}
  go(s);if(s==='main'&&invited&&!linked){a.show('isle');expired||accept()}
 }
-const HERS=()=>[{by:1,kind:'photo',cat:'맛집',title:'이번 주말 연남동 맛집 후보',memo:'토요일에 갈까?',set:['o9','o1','o7'].map(n=>({s:'img/'+n+'.webp'}))},{by:1,kind:'link',cat:'맛집',web:'instagram.com',reel:'o9',from:'pasta.note',title:'성수에서 꼭 가봐야 할 생면 파스타 5곳',memo:'두 번째 가게에서 트러플 파스타 먹어보자!'},{by:1,kind:'photo',cat:'놀거리',title:'빛이랑 꽃, 전시 데이트',memo:'',set:[{s:'img/o8.webp'}]},{by:1,kind:'memo',cat:'메모',title:'같이 볼 영화',memo:'주말에 하나 골라서 보자'}];
+const HERS=()=>[{by:1,kind:'photo',cat:'맛집',title:'이번 주말 맛집 후보',memo:'토요일에 갈까?',set:['o9','o1','o7'].map(n=>({s:'img/'+n+'.webp'}))},{by:1,kind:'link',cat:'맛집',web:'instagram.com',reel:'o9',from:'pasta.note',title:'꼭 가봐야 할 생면 파스타 맛집 5곳',memo:'두 번째 가게에서 트러플 파스타 먹어보자!'},{by:1,kind:'photo',cat:'놀거리',title:'빛이랑 꽃, 전시 데이트',memo:'',set:[{s:'img/o8.webp'}]},{by:1,kind:'memo',cat:'메모',title:'같이 볼 영화',memo:'주말에 하나 골라서 보자'}];
 
 // ---------- The cover: our month, larger than the page, is the water. A pebble skips across it. Where it first touches, a day takes both our photos and the first line is said; at the second a day turns into a thing kept, with the second line; then it sits down as the app's mark.
 // Afterwards any day may be touched, and the pebble hops there.

@@ -8,17 +8,17 @@ let J=null;try{J=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(!J?.items){
  const S=(ago,by,kind,o)=>({ago,by,kind,ex:1,...o}),I=(...l)=>l.map(n=>({s:'img/'+n+'.webp'}));
  J={look:'grid',v:2,ai:{m:today().slice(0,7),n:0},items:[
-  S(0,1,'link',{cat:'맛집',web:'instagram.com',reel:'o9',from:'pasta.note',title:'성수에서 꼭 가봐야 할 생면 파스타 5곳',memo:'두 번째 가게에서 트러플 파스타 먹어보자!'}),
+  S(0,1,'link',{cat:'맛집',web:'instagram.com',reel:'o9',from:'pasta.note',title:'꼭 가봐야 할 생면 파스타 맛집 5곳',memo:'두 번째 가게에서 트러플 파스타 먹어보자!'}),
   S(0,0,'link',{cat:'여행',web:'lakewalk.example',title:'호수 한 바퀴 산책 코스',memo:'해 질 때쯤 가면 예쁠 듯',set:I('o3')}),
   S(0,1,'link',{cat:'쇼핑',web:'cleanhome.example',title:'무향 세탁세제 리필 2L, 3개 세트'}),
-  S(0,1,'photo',{cat:'맛집',title:'이번 주말 연남동 맛집 후보',set:I('o9','o1','o7')}),
+  S(0,1,'photo',{cat:'맛집',title:'이번 주말 맛집 후보',set:I('o9','o1','o7')}),
   S(0,0,'memo',{cat:'메모',title:'장보기',memo:'우유, 바질, 방울토마토, 올리브오일'}),
   S(0,1,'photo',{cat:'놀거리',title:'빛이랑 꽃, 전시 데이트',set:I('o8')}),
-  S(1,0,'link',{cat:'여행',web:'instagram.com',reel:'o2',from:'busan.walk',title:'부산에서 하루, 바다 보이는 산책 코스',memo:'해 질 때쯤 같이 걷고 싶어'}),
+  S(1,0,'link',{cat:'여행',web:'instagram.com',reel:'o2',from:'sea.walk',title:'바다 보이는 산책 코스',memo:'해 질 때쯤 같이 걷고 싶어'}),
   S(1,1,'link',{cat:'콘텐츠',web:'movienight.example',title:'주말에 같이 볼 영화 목록'}),
   S(2,0,'photo',{cat:'놀거리',title:'물레 체험 예약하기',memo:'토요일 오후 2시, 두 명',set:I('d5')}),
   S(2,0,'memo',{memo:'택배 오면 문 앞에 두라고 하기. 경비실에 맡기면 9시 전에 찾아와야 해'}),
-  S(8,0,'photo',{cat:'놀거리',title:'노을 보러 한강 가자',set:I('o2','d1')}),
+  S(8,0,'photo',{cat:'놀거리',title:'노을 보러 가자',set:I('o2','d1')}),
   S(8,1,'link',{cat:'쇼핑',web:'turntable.example',title:'턴테이블 스피커 세트',memo:'거실에 두면 예쁠 듯',set:I('d3')})
  ].map(({ago,...o},i)=>({id:'e'+i,d:plus(today(),-ago),t:Date.now()-ago*DAY-i*6e4,...o}))};save()
 }
@@ -26,6 +26,8 @@ if(!J?.items){
 {let n=0;for(const c of J.items){if(c.cat==='맛집·카페'){c.cat='맛집';n++}const to=c.kind==='memo'||c.cat==='생활·메모'&&c.kind!=='link'?NOTE:c.kind==='link'&&['생활·메모',NOTE].includes(c.cat)?'':c.cat;if(to!==c.cat){c.cat=to;n++}}if(n)save()}
 // Nothing of an Instagram post is kept here but its address. What an earlier version kept is let go.
 {let n=0;for(const c of J.items)if(gram(c.url||'')&&c.set?.some(p=>p.og)){c.set=c.set.filter(p=>!p.og);if(!c.set.length)delete c.set;n++}if(n)save()}
+// The samples once named real neighbourhoods.
+{const W={'이번 주말 연남동 맛집 후보':'이번 주말 맛집 후보','성수에서 꼭 가봐야 할 생면 파스타 5곳':'꼭 가봐야 할 생면 파스타 맛집 5곳','부산에서 하루, 바다 보이는 산책 코스':'바다 보이는 산책 코스','노을 보러 한강 가자':'노을 보러 가자'};let n=0;for(const c of J.items){if(W[c.title]){c.title=W[c.title];n++}if(c.from==='busan.walk'){c.from='sea.walk';n++}}if(n)save()}
 // The two sample reels had no category at first.
 if(!J.cat0){for(const c of J.items)if(c.ex&&!c.cat&&c.reel)c.cat={o9:'맛집',o2:'여행'}[c.reel]||'';J.cat0=1;save()}
 if(J.v!==2){J.v=2;J.ai={m:today().slice(0,7),n:0};save()}
